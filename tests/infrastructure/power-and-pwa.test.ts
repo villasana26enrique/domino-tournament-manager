@@ -5,6 +5,7 @@ import {
   setKeepAwake
 } from '../../src/infrastructure/power-manager.js';
 import { registerPwaServiceWorker } from '../../src/infrastructure/pwa-register.js';
+import { requestPersistentBrowserStorage } from '../../src/infrastructure/storage-persistence.js';
 
 afterEach(() => {
   resetKeepAwakeStateForTests();
@@ -63,5 +64,46 @@ describe('Web Screen Wake Lock & PWA Service Worker Registration (TDD)', () => {
     delete (window as unknown as { __TAURI_INTERNALS__?: unknown }).__TAURI_INTERNALS__;
     await expect(registerPwaServiceWorker({ isProduction: true })).resolves.toBe(true);
     expect(register).toHaveBeenCalledWith('./sw.js', { scope: './' });
+  });
+
+  it('requests navigator.storage.persist() on web when needed, short-circuits if persisted, and skips in Tauri', async () => {
+    const persisted = vi.fn().mockResolvedValue(false);
+    const persist = vi.fn().mockResolvedValue(true);
+    Object.defineProperty(window.navigator, 'storage', {
+      configurable: true,
+      value: { persisted, persist }
+    });
+
+    // Tauri runtime skips browser storage persistence API
+    (window as unknown as { __TAURI_INTERNALS__?: unknown }).__TAURI_INTERNALS__ = {};
+    await expect(requestPersistentBrowserStorage()).resolves.toEqual({
+      supported: false,
+      persisted: false
+    });
+    expect(persist).not.toHaveBeenCalled();
+
+    // Web runtime when not yet persisted -> requests persist()
+    delete (window as unknown as { __TAURI_INTERNALS__?: unknown }).__TAURI_INTERNALS__;
+    await expect(requestPersistentBrowserStorage()).resolves.toEqual({
+      supported: true,
+      persisted: true
+    });
+    expect(persist).toHaveBeenCalledTimes(1);
+
+    // Already persisted -> short-circuits without calling persist() again
+    persisted.mockResolvedValue(true);
+    persist.mockClear();
+    await expect(requestPersistentBrowserStorage()).resolves.toEqual({
+      supported: true,
+      persisted: true
+    });
+    expect(persist).not.toHaveBeenCalled();
+
+    // Handles rejected navigator.storage calls gracefully
+    persisted.mockRejectedValue(new Error('Storage error'));
+    await expect(requestPersistentBrowserStorage()).resolves.toEqual({
+      supported: true,
+      persisted: false
+    });
   });
 });

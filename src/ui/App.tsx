@@ -632,6 +632,7 @@ function AppContent({
             isPro={hasProAccess}
             {...(effectiveBranding ? { clubBranding: effectiveBranding } : {})}
             onBackHome={() => setScreen('home')}
+            onExportBackup={handleExportBackup}
             onOpenProModal={(reason) => openProModal(reason)}
           />
         )}

@@ -204,6 +204,9 @@ export const es: Translations = {
     downloadReportPdf: 'Descargar reporte PDF',
     downloadRulesPdf: 'Descargar reglamento PDF',
     print: 'Imprimir',
+    saveBackupCopy: 'Guardar copia de respaldo',
+    backupSaved: (n: number) =>
+      `¡Copia de respaldo guardada (${n} ${n === 1 ? 'torneo' : 'torneos'})!`,
     shareCardPng: 'Tarjeta WhatsApp (PNG)',
     shareCardReady: '¡Tarjeta PNG descargada lista para WhatsApp!',
     shareCardShared: '¡Tarjeta PNG compartida!',

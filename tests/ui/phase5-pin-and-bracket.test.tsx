@@ -88,6 +88,15 @@ describe('Fase 5 UI (TDD — Llave visual por fases y herramientas demo)', () =>
 
     expect((await view.findAllByText(/Campeón Individual/i)).length).toBeGreaterThan(0);
     expect(view.getByText(/Llave del torneo/i)).toBeInTheDocument();
+
+    const saveBackupBtn = view.getByRole('button', {
+      name: /Guardar copia de respaldo|Save backup copy/i
+    });
+    expect(saveBackupBtn).toBeInTheDocument();
+    await user.click(saveBackupBtn);
+    expect(
+      await view.findByText(/Copia de respaldo guardada|Backup copy saved/i)
+    ).toBeInTheDocument();
   });
 
   it('hides Simulate results test button when showDemoTools is false and removes PIN completely', async () => {
