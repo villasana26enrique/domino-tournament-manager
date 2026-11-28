@@ -11,7 +11,8 @@ export const es: Translations = {
     unexpectedError: 'Ocurrió un error inesperado.',
     installApp: 'Instalar app',
     getPro: 'Hazte Pro ($10)',
-    proActive: 'Pro'
+    proActive: 'Pro',
+    footerLicense: 'Todos los derechos reservados'
   },
   home: {
     heroTitle: 'Organiza tu torneo de dominó en minutos',

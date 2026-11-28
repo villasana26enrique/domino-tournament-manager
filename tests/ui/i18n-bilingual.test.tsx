@@ -52,6 +52,13 @@ describe('Bilingual EN/ES UI & Auto-detection (TDD)', () => {
     expect(view.container.querySelector('img[src="./icons/logo-128.png"]')).toBeInTheDocument();
     expect(document.documentElement.lang).toBe('en');
 
+    const footer = view.getByRole('contentinfo');
+    expect(footer).toHaveClass('no-print');
+    expect(within(footer).getByText(/v1\.0\.0/)).toBeInTheDocument();
+    expect(within(footer).getByText(/2026/)).toBeInTheDocument();
+    expect(within(footer).getByText(/Enrique Villasana/)).toBeInTheDocument();
+    expect(within(footer).getByText(/All rights reserved/)).toBeInTheDocument();
+
     // Enter tournament and verify English bracket + projection + standings
     await user.click(view.getByRole('button', { name: /Continue tournament/i }));
     await user.click(view.getByRole('button', { name: /^Bracket$/i }));
@@ -87,6 +94,12 @@ describe('Bilingual EN/ES UI & Auto-detection (TDD)', () => {
     const view = render(<App service={service} runtimeLabel="Almacenamiento local" />);
     expect(await view.findByText('Organiza tu torneo de dominó en minutos')).toBeInTheDocument();
     expect(view.getByRole('button', { name: /Crear torneo/i })).toBeInTheDocument();
+
+    const footer = view.getByRole('contentinfo');
+    expect(footer).toHaveClass('no-print');
+    expect(within(footer).getByText(/v1\.0\.0/)).toBeInTheDocument();
+    expect(within(footer).getByText(/Enrique Villasana/)).toBeInTheDocument();
+    expect(within(footer).getByText(/Todos los derechos reservados/)).toBeInTheDocument();
 
     await user.click(view.getByRole('button', { name: /^EN$/ }));
     expect(view.getByText('Run your domino tournament in minutes')).toBeInTheDocument();

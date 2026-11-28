@@ -27,7 +27,7 @@ describe('Fase 2 UI Flow (TDD — Inicio, Registro, Previsualización y Modalida
     const view = render(<App service={service} runtimeLabel="Entorno de pruebas" initialLocale="es" />);
 
     // 1. Inicio screen -> create tournament
-    expect(await view.findByText(/Domino Tournament Manager/i)).toBeInTheDocument();
+    expect(await view.findByText('Domino Tournament Manager')).toBeInTheDocument();
     const nameInput = view.getByLabelText(/Nombre del torneo/i);
     await user.type(nameInput, 'Copa El Cafetal');
     await user.click(view.getByRole('button', { name: /Crear torneo/i }));

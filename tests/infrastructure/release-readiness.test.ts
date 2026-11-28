@@ -1,6 +1,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
+import {
+  APP_AUTHOR,
+  APP_COPYRIGHT_YEAR,
+  APP_VERSION
+} from '../../src/infrastructure/app-metadata.js';
 
 const repoRoot = path.resolve(import.meta.dirname, '../..');
 
@@ -70,5 +75,27 @@ describe('Phase 6 Release Readiness, Tauri Icons, CI & SEO Docs (TDD)', () => {
     expect(robots).toContain(`${baseUrl}sitemap.xml`);
     expect(sitemap).toContain(`<loc>${baseUrl}</loc>`);
     expect(sitemap).toContain('<lastmod>');
+  });
+
+  it('ships a proprietary LICENSE, synchronized v1.0.0 manifests, and app metadata constants', () => {
+    const licensePath = path.join(repoRoot, 'LICENSE');
+    expect(fs.existsSync(licensePath)).toBe(true);
+    const license = readRepoFile('LICENSE');
+    expect(license).toContain('Copyright (c) 2026 Enrique Villasana');
+    expect(license).toContain('All rights reserved');
+
+    const pkg = JSON.parse(readRepoFile('package.json')) as { version?: string };
+    const tauriConf = JSON.parse(readRepoFile('src-tauri/tauri.conf.json')) as {
+      version?: string;
+    };
+    const cargoToml = readRepoFile('src-tauri/Cargo.toml');
+
+    expect(pkg.version).toBe('1.0.0');
+    expect(tauriConf.version).toBe('1.0.0');
+    expect(cargoToml).toMatch(/^version = "1\.0\.0"$/m);
+    expect(APP_VERSION).toBe('1.0.0');
+    expect(APP_VERSION).toBe(pkg.version);
+    expect(APP_COPYRIGHT_YEAR).toBe('2026');
+    expect(APP_AUTHOR).toBe('Enrique Villasana');
   });
 });
