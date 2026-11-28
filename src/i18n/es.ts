@@ -3,25 +3,20 @@ import type { Translations } from './en.js';
 export const es: Translations = {
   app: {
     title: 'Domino Tournament Manager',
-    subtitle: 'Gestión local offline-first',
+    subtitle: 'Torneos de dominó en minutos',
     homeNav: 'Inicio',
     modalitiesNav: 'Modalidades y reglamentos',
     modalitiesShortNav: 'Reglas',
     closeAlert: 'Cerrar aviso',
     unexpectedError: 'Ocurrió un error inesperado.',
-    pinProtect: 'Proteger con PIN',
-    pinShort: 'PIN',
-    pinLocked: 'Bloqueado',
-    pinUnlocked: 'Organizador',
     installApp: 'Instalar app',
     getPro: 'Hazte Pro ($10)',
     proActive: 'Pro'
   },
   home: {
-    badge: 'Offline-first · Parejas rotativas · Justo y explicable',
     heroTitle: 'Organiza tu torneo de dominó en minutos',
     heroDescription:
-      'Inscribe a los jugadores y el motor arma mesas completas, evita compañeros repetidos y genera automáticamente el reglamento oficial listo para empezar.',
+      'Inscribe a los jugadores para armar mesas balanceadas, rotar parejas sin repetir, controlar el reloj y tener el reglamento listo.',
     tournamentNameLabel: 'Nombre del torneo',
     tournamentNamePlaceholder: 'Ej. Copa Vecinos del Sábado',
     createButton: 'Crear torneo',
@@ -45,10 +40,10 @@ export const es: Translations = {
     sidebarModalitiesDesc:
       'Consulta cómo funcionan los torneos Por rondas (solo múltiplos de 4 sin descansos) y Clasificatoria con eliminaciones hasta la Final, además de reglas de tiempo y desempates.',
     viewModalitiesButton: 'Ver modalidades y reglamentos',
-    sidebarBackupTitle: 'Respaldo y portabilidad',
+    sidebarBackupTitle: 'Copia de respaldo',
     sidebarBackupDesc:
-      'Exporta o restaura tus torneos en un archivo JSON local para respaldar o mover datos a otro equipo.',
-    backupButton: 'Respaldo local',
+      'Guarda una copia de respaldo de tus torneos o llévalos a otro teléfono o computadora.',
+    backupButton: 'Copia de respaldo',
     sidebarTimeRuleTitle: 'Regla de cierre por tiempo',
     sidebarTimeRuleDesc:
       'Al agotarse los 25 minutos, se culmina únicamente la mano en curso y se anotan los puntos exactos. Si hay igualdad, queda registrada como empate (sin muerte súbita).',
@@ -136,7 +131,7 @@ export const es: Translations = {
     stageMeta: (p: number, t: number, b: number) =>
       `${p} jug. · ${t} ${t === 1 ? 'mesa' : 'mesas'} · ${b > 0 ? `${b} pase libre` : '0 descansos'}`,
     round1PreviewTitle: (stageName: string) => `Vista previa — ${stageName}`,
-    seedLabel: (seed: string) => `Semilla: ${seed}`,
+    seedLabel: (seed: string) => `Sorteo #${seed}`,
     tableLabel: (n: number) => `Mesa ${n}`,
     pairA: 'Pareja A',
     pairB: 'Pareja B',
@@ -149,7 +144,7 @@ export const es: Translations = {
   active: {
     leaveHome: 'Salir al inicio',
     startedBadge: 'Torneo iniciado',
-    autoSaveBadge: 'Guardado automático local',
+    autoSaveBadge: 'Guardado automático',
     roundProgress: (stage: string, cur: number, total: number, target: number) =>
       `${stage} (Ronda ${cur} de ${total}) · Meta ${target} pts`,
     projectionButton: 'Modo proyección',
@@ -175,7 +170,6 @@ export const es: Translations = {
     winnerTag: '· Ganadora',
     correctResult: 'Corregir resultado',
     recordResult: 'Registrar resultado',
-    correctProtectAction: (table: number) => `corregir la Mesa ${table}`,
     r1ByesQualifying: 'Pase libre al azar en Clasificatoria 1 (avanzan a Ronda 2)',
     byesRegular: (stage: string) => `Descansan en ${stage}`,
     standingsTitle: 'Tabla de clasificación en vivo',
@@ -188,8 +182,6 @@ export const es: Translations = {
     substitutedFor: (name: string) => `Sustituyó a ${name}`,
     substituteBtn: 'Sustituir',
     withdrawBtn: 'Retirar',
-    subProtectAction: (name: string) => `sustituir a ${name}`,
-    withdrawProtectAction: (name: string) => `retirar a ${name}`,
     subNameLabel: (name: string) => `Nombre del sustituto para ${name}`,
     subPlaceholder: 'Ej. Carlos (Sustituto)',
     cancel: 'Cancelar',
@@ -247,7 +239,7 @@ export const es: Translations = {
     title: 'Modalidades y reglamentos',
     subtitle:
       'Guía clara de los formatos disponibles en esta versión y de las modalidades previstas para futuras versiones.',
-    implementedHeading: 'Implementada en el MVP',
+    implementedHeading: 'Disponible ahora',
     availableBadge: 'Disponible',
     roundsTitle: 'Individual con parejas rotativas — Por rondas',
     roundsDesc:
@@ -419,62 +411,34 @@ export const es: Translations = {
     confirmDelete: 'Sí, eliminar'
   },
   backupModal: {
-    title: 'Respaldo y restauración local',
-    subtitle: 'Guarda una copia de tus torneos en un archivo JSON o restáurala en otro equipo.',
+    title: 'Copia de respaldo y restauración',
+    subtitle: 'Guarda una copia de tus torneos o restáurala en otro equipo.',
     closeAria: 'Cerrar',
-    exportHeading: '1. Exportar respaldo',
+    exportHeading: '1. Guardar copia',
     exportCount: (n: number) =>
-      `Actualmente hay ${n} ${n === 1 ? 'torneo guardado' : 'torneos guardados'} localmente.`,
-    exportButton: 'Descargar respaldo (.json)',
+      `Actualmente hay ${n} ${n === 1 ? 'torneo guardado' : 'torneos guardados'} en este equipo.`,
+    exportButton: 'Descargar copia',
     exportedSuccess: (n: number) =>
-      `Respaldo exportado (${n} ${n === 1 ? 'torneo' : 'torneos'}).`,
-    importHeading: '2. Restaurar desde respaldo',
-    selectFileLabel: 'Seleccionar archivo .json',
-    pasteJsonLabel: 'Pegar respaldo JSON',
-    emptyJsonError: 'Selecciona un archivo .json o pega el contenido del respaldo.',
+      `Copia descargada (${n} ${n === 1 ? 'torneo' : 'torneos'}).`,
+    importHeading: '2. Restaurar desde copia',
+    selectFileLabel: 'Seleccionar archivo de respaldo',
+    pasteJsonLabel: 'O pegar respaldo guardado',
+    emptyJsonError: 'Selecciona un archivo de respaldo o pega el texto guardado.',
     restoreSuccess: (imported: number, updated: number, total: number) =>
       `Restauración completada: ${imported} importado(s), ${updated} actualizado(s). Total en equipo: ${total}.`,
     restoreFailed: 'No se pudo restaurar el respaldo.',
     restoreButton: 'Restaurar respaldo',
     closeButton: 'Cerrar'
   },
-  pinModal: {
-    setupTitle: 'Proteger con PIN de organizador',
-    unlockTitle: 'PIN de organizador',
-    manageTitle: 'Modo organizador desbloqueado',
-    setupDesc:
-      'Crea un PIN local de 4 a 6 dígitos (sin cuentas ni login) para ocultar herramientas de prueba y proteger eliminación, correcciones y retiros.',
-    unlockActionDesc: (action: string) => `Ingresa el PIN de organizador para ${action}.`,
-    unlockGenericDesc:
-      'Ingresa tu PIN local de 4 a 6 dígitos para desbloquear acciones de organizador.',
-    manageDesc:
-      'Las acciones sensibles están habilitadas en esta sesión. Puedes volver a bloquearlas en cualquier momento o quitar el PIN.',
-    newPinLabel: 'Nuevo PIN (4 a 6 dígitos)',
-    newPinPlaceholder: 'Ej. 2468',
-    confirmPinLabel: 'Confirmar PIN',
-    confirmPinPlaceholder: 'Repite el PIN',
-    mismatchError: 'Los dos campos de PIN no coinciden.',
-    enterPinLabel: 'Ingresa el PIN',
-    enterPinPlaceholder: '4 a 6 dígitos',
-    wrongPinError: 'PIN incorrecto. Verifica e intenta de nuevo.',
-    clearWrongPinError: 'PIN incorrecto. No se pudo quitar la protección.',
-    cancel: 'Cancelar',
-    saveAndLock: 'Guardar y bloquear',
-    unlockButton: 'Desbloquear',
-    activeBanner: 'Protección activa para esta máquina',
-    lockNow: 'Bloquear ahora',
-    currentPinLabel: 'PIN actual para confirmar (si deseas quitar el PIN)',
-    currentPinPlaceholder: 'PIN actual',
-    close: 'Cerrar',
-    removePin: 'Quitar PIN'
-  },
   proModal: {
     upgradeTitle: 'Domino Tournament Manager Pro',
     activeTitle: 'Licencia Pro y Marca del Club',
     subtitleFree:
       'Organiza torneos 100% justos gratis hasta 16 jugadores, o desbloquea herramientas para clubes de por vida por $10.',
-    subtitlePro: 'Tu licencia Pro offline firmada con Ed25519 está verificada y activa en este equipo.',
+    subtitlePro: 'Tu licencia Pro está verificada y activa en este equipo.',
     closeAria: 'Cerrar ventana Pro',
+    cancel: 'Cancelar',
+    close: 'Cerrar',
     gateReasons: {
       player_limit: (max: number) =>
         `Tu lista superaría el límite gratuito de ${max} jugadores. Activa Pro para organizar torneos de 17+ jugadores.`,
@@ -484,10 +448,10 @@ export const es: Translations = {
     freeHeading: 'Gratis para siempre',
     freeBadge: '$0',
     freeFeatures: [
-      'Hasta 16 jugadores · 100% offline',
+      'Hasta 16 jugadores · Funciona sin internet',
       'Ambas modalidades justas (Por rondas y Eliminaciones)',
       'Cronómetro, llave visual y tabla en vivo',
-      'Respaldo JSON, PIN de organizador y reglamento'
+      'Copia de respaldo y reglamento listo'
     ],
     proHeading: 'Pro de por vida',
     proBadge: '$10 pago único',
@@ -500,7 +464,7 @@ export const es: Translations = {
     paymentMethodsLabel: 'Métodos de pago aceptados en lanzamiento:',
     requestKeyTitle: 'Cómo obtener tu clave de por vida ($10 lanzamiento)',
     requestKeyDesc:
-      'Sin suscripciones ni cuentas. Envía el nombre de tu club u organizador por correo o GitHub/WhatsApp para recibir tu clave firmada offline (DTM-PRO-1...).',
+      'Sin suscripciones ni cuentas. Envía tu nombre o el de tu grupo por correo o WhatsApp para recibir tu clave Pro (DTM-PRO-1...).',
     contactCta: 'Solicitar clave Pro por correo',
     activateSectionTitle: '¿Ya tienes una clave de licencia?',
     keyInputLabel: 'Pega tu clave Pro firmada',

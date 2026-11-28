@@ -62,9 +62,9 @@ describe('Fase 4 UI Features (TDD — Delete with confirmation, Backup/Restore, 
     const view = render(<App service={targetService} runtimeLabel="Entorno de pruebas" initialLocale="es" />);
     expect(await view.findByText('Torneo Local Previo')).toBeInTheDocument();
 
-    await user.click(view.getByRole('button', { name: /Respaldo local/i }));
+    await user.click(view.getByRole('button', { name: /Copia de respaldo/i }));
     const dialog = await view.findByRole('dialog');
-    const jsonBox = within(dialog).getByLabelText(/Pegar respaldo JSON/i);
+    const jsonBox = within(dialog).getByLabelText(/O pegar respaldo guardado/i);
 
     // Invalid JSON shows error without corrupting state
     fireEvent.change(jsonBox, { target: { value: '{not-valid' } });

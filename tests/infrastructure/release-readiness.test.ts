@@ -21,6 +21,8 @@ describe('Phase 6 Release Readiness, Tauri Icons, CI & SEO Docs (TDD)', () => {
     expect(icoBytes[3]).toBe(0);
 
     for (const rel of [
+      'public/favicon.png',
+      'public/icons/logo-128.png',
       'src-tauri/icons/32x32.png',
       'src-tauri/icons/128x128.png',
       'src-tauri/icons/128x128@2x.png',

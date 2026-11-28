@@ -1,25 +1,20 @@
 export const en = {
   app: {
     title: 'Domino Tournament Manager',
-    subtitle: 'Offline-first tournament engine',
+    subtitle: 'Domino tournaments in minutes',
     homeNav: 'Home',
     modalitiesNav: 'Formats & Rules',
     modalitiesShortNav: 'Rules',
     closeAlert: 'Dismiss notice',
     unexpectedError: 'An unexpected error occurred.',
-    pinProtect: 'Protect with PIN',
-    pinShort: 'PIN',
-    pinLocked: 'Locked',
-    pinUnlocked: 'Organizer',
     installApp: 'Install app',
     getPro: 'Get Pro ($10)',
     proActive: 'Pro'
   },
   home: {
-    badge: 'Offline-first · Rotating Pairs · Fair & Auditable',
     heroTitle: 'Run your domino tournament in minutes',
     heroDescription:
-      'Add your players and the engine builds balanced tables, prevents repeat partners, tracks the timer, and generates official rules automatically.',
+      'Add your players to automatically build balanced tables, rotate partners fairly, track round time, and generate official rules.',
     tournamentNameLabel: 'Tournament name',
     tournamentNamePlaceholder: 'e.g. Saturday Club Cup',
     createButton: 'Create tournament',
@@ -43,10 +38,10 @@ export const en = {
     sidebarModalitiesDesc:
       'Learn how Fixed Rounds (multiples of 4, zero byes) and Qualifying + Knockouts work, including timing and tie-breaker rules.',
     viewModalitiesButton: 'View formats & rules',
-    sidebarBackupTitle: 'Backup & portability',
+    sidebarBackupTitle: 'Backup & transfer',
     sidebarBackupDesc:
-      'Export or restore your tournaments as a local JSON file to back up or move data between devices.',
-    backupButton: 'Local backup',
+      'Save a backup copy of your tournaments or move them to another phone or computer.',
+    backupButton: 'Backup copy',
     sidebarTimeRuleTitle: 'Time expiration rule',
     sidebarTimeRuleDesc:
       'When the 25-minute clock expires, tables finish only the hand in progress and record exact points. Tied scores count as a draw (no sudden death).',
@@ -134,7 +129,7 @@ export const en = {
     stageMeta: (p: number, t: number, b: number) =>
       `${p}p · ${t} ${t === 1 ? 'table' : 'tables'} · ${b > 0 ? `${b} free pass` : '0 byes'}`,
     round1PreviewTitle: (stageName: string) => `Preview — ${stageName}`,
-    seedLabel: (seed: string) => `Seed: ${seed}`,
+    seedLabel: (seed: string) => `Draw #${seed}`,
     tableLabel: (n: number) => `Table ${n}`,
     pairA: 'Pair A',
     pairB: 'Pair B',
@@ -147,7 +142,7 @@ export const en = {
   active: {
     leaveHome: 'Exit to home',
     startedBadge: 'Tournament started',
-    autoSaveBadge: 'Auto-saved locally',
+    autoSaveBadge: 'Auto-saved',
     roundProgress: (stage: string, cur: number, total: number, target: number) =>
       `${stage} (Round ${cur} of ${total}) · Target ${target} pts`,
     projectionButton: 'Projection mode',
@@ -173,7 +168,6 @@ export const en = {
     winnerTag: '· Winners',
     correctResult: 'Edit result',
     recordResult: 'Record result',
-    correctProtectAction: (table: number) => `edit Table ${table}`,
     r1ByesQualifying: 'Random free pass in Qualifying 1 (advances to Round 2)',
     byesRegular: (stage: string) => `Byes in ${stage}`,
     standingsTitle: 'Live standings',
@@ -186,8 +180,6 @@ export const en = {
     substitutedFor: (name: string) => `Replaced ${name}`,
     substituteBtn: 'Substitute',
     withdrawBtn: 'Withdraw',
-    subProtectAction: (name: string) => `substitute ${name}`,
-    withdrawProtectAction: (name: string) => `withdraw ${name}`,
     subNameLabel: (name: string) => `Substitute name for ${name}`,
     subPlaceholder: 'e.g. Carlos (Substitute)',
     cancel: 'Cancel',
@@ -413,61 +405,34 @@ export const en = {
     confirmDelete: 'Yes, delete'
   },
   backupModal: {
-    title: 'Local backup & restore',
-    subtitle: 'Save a JSON copy of your tournaments or restore them on another device.',
+    title: 'Backup & restore',
+    subtitle: 'Save a backup file of your tournaments or restore them on another device.',
     closeAria: 'Close',
-    exportHeading: '1. Export backup',
+    exportHeading: '1. Save backup',
     exportCount: (n: number) =>
-      `There ${n === 1 ? 'is' : 'are'} currently ${n} saved ${n === 1 ? 'tournament' : 'tournaments'} locally.`,
-    exportButton: 'Download backup (.json)',
+      `There ${n === 1 ? 'is' : 'are'} currently ${n} saved ${n === 1 ? 'tournament' : 'tournaments'} on this device.`,
+    exportButton: 'Download backup',
     exportedSuccess: (n: number) =>
-      `Backup exported (${n} ${n === 1 ? 'tournament' : 'tournaments'}).`,
+      `Backup saved (${n} ${n === 1 ? 'tournament' : 'tournaments'}).`,
     importHeading: '2. Restore from backup',
-    selectFileLabel: 'Choose .json file',
-    pasteJsonLabel: 'Paste JSON backup',
-    emptyJsonError: 'Choose a .json file or paste the backup content.',
+    selectFileLabel: 'Choose backup file',
+    pasteJsonLabel: 'Or paste backup text',
+    emptyJsonError: 'Choose a backup file or paste the saved backup text.',
     restoreSuccess: (imported: number, updated: number, total: number) =>
       `Restore complete: ${imported} imported, ${updated} updated. Total on device: ${total}.`,
     restoreFailed: 'Could not restore backup.',
     restoreButton: 'Restore backup',
     closeButton: 'Close'
   },
-  pinModal: {
-    setupTitle: 'Protect with Organizer PIN',
-    unlockTitle: 'Organizer PIN',
-    manageTitle: 'Organizer Mode unlocked',
-    setupDesc:
-      'Create a local 4–6 digit PIN (no accounts or login) to hide test tools and guard tournament deletion, score edits, and withdrawals.',
-    unlockActionDesc: (action: string) => `Enter your organizer PIN to ${action}.`,
-    unlockGenericDesc: 'Enter your local 4–6 digit PIN to unlock organizer actions.',
-    manageDesc:
-      'Protected organizer actions are unlocked for this session. You can lock again anytime or remove the PIN.',
-    newPinLabel: 'New PIN (4–6 digits)',
-    newPinPlaceholder: 'e.g. 2468',
-    confirmPinLabel: 'Confirm PIN',
-    confirmPinPlaceholder: 'Repeat PIN',
-    mismatchError: 'The two PIN fields do not match.',
-    enterPinLabel: 'Enter PIN',
-    enterPinPlaceholder: '4–6 digits',
-    wrongPinError: 'Incorrect PIN. Please try again.',
-    clearWrongPinError: 'Incorrect PIN. Could not remove protection.',
-    cancel: 'Cancel',
-    saveAndLock: 'Save & lock',
-    unlockButton: 'Unlock',
-    activeBanner: 'Local PIN protection active on this device',
-    lockNow: 'Lock now',
-    currentPinLabel: 'Current PIN to confirm (to remove PIN)',
-    currentPinPlaceholder: 'Current PIN',
-    close: 'Close',
-    removePin: 'Remove PIN'
-  },
   proModal: {
     upgradeTitle: 'Domino Tournament Manager Pro',
     activeTitle: 'Pro License & Club Branding',
     subtitleFree:
       'Keep tournaments 100% fair for free up to 16 players, or unlock club hosting tools forever with a one-time $10 key.',
-    subtitlePro: 'Your offline Ed25519 Pro license is verified and active on this device.',
+    subtitlePro: 'Your Pro license is active on this device.',
     closeAria: 'Close Pro modal',
+    cancel: 'Cancel',
+    close: 'Close',
     gateReasons: {
       player_limit: (max: number) =>
         `Your roster would exceed the ${max}-player Free limit. Unlock Pro to host 17+ players in rotating pairs or elimination.`,
@@ -477,10 +442,10 @@ export const en = {
     freeHeading: 'Free Forever',
     freeBadge: '$0',
     freeFeatures: [
-      'Up to 16 players · 100% offline',
+      'Up to 16 players · Works without internet',
       'Both fair formats (Fixed Rounds & Knockouts)',
       'Round clock, visual bracket & live standings',
-      'JSON backup, Organizer PIN & clean rules'
+      'Backup copy & printable rules'
     ],
     proHeading: 'Pro Lifetime',
     proBadge: '$10 one-time',
@@ -493,7 +458,7 @@ export const en = {
     paymentMethodsLabel: 'Accepted launch payment methods:',
     requestKeyTitle: 'How to get your lifetime key ($10 launch)',
     requestKeyDesc:
-      'No subscriptions, no login. Send your Club/Organizer Name via email or GitHub/WhatsApp to receive your signed offline key (DTM-PRO-1...).',
+      'No subscriptions, no login. Send your Organizer / Group Name via email or WhatsApp to receive your Pro key (DTM-PRO-1...).',
     contactCta: 'Request Pro Key via Email',
     activateSectionTitle: 'Already have a license key?',
     keyInputLabel: 'Paste your signed Pro key',
