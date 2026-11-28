@@ -13,6 +13,11 @@ import type { TournamentService } from '../application/tournament-service.js';
 import { I18nProvider, useI18n } from '../i18n/context.js';
 import type { Locale } from '../i18n/locale.js';
 import {
+  APP_AUTHOR,
+  APP_COPYRIGHT_YEAR,
+  APP_VERSION
+} from '../infrastructure/app-metadata.js';
+import {
   createClubBrandingStore,
   type ClubBranding
 } from '../infrastructure/club-branding-store.js';
@@ -429,7 +434,7 @@ function AppContent({
   }
 
   return (
-    <div className="min-h-screen bg-stone-50 text-stone-900">
+    <div className="flex min-h-screen flex-col bg-stone-50 text-stone-900">
       {/* Top Navigation */}
       <header className="no-print sticky top-0 z-20 border-b border-stone-200 bg-white/95 backdrop-blur-sm">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-1.5 px-2.5 py-2 sm:gap-4 sm:px-6 sm:py-3">
@@ -534,7 +539,7 @@ function AppContent({
       </header>
 
       {/* Main Content */}
-      <main className="mx-auto max-w-6xl px-3 py-5 sm:px-6 sm:py-8">
+      <main className="mx-auto w-full max-w-6xl flex-1 px-3 py-5 sm:px-6 sm:py-8">
         {errorMessage && (
           <div
             role="alert"
@@ -633,6 +638,17 @@ function AppContent({
 
         {screen === 'modalities' && <ModalitiesScreen onBackHome={() => setScreen('home')} />}
       </main>
+
+      <footer className="no-print border-t border-stone-200 bg-white/80">
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-1 px-3 py-4 text-center text-xs text-stone-500 sm:flex-row sm:px-6 sm:text-left">
+          <p className="font-medium text-stone-600">
+            {t.app.title} · v{APP_VERSION}
+          </p>
+          <p>
+            © {APP_COPYRIGHT_YEAR} {APP_AUTHOR} · {t.app.footerLicense}
+          </p>
+        </div>
+      </footer>
 
       {pendingLeaveTarget && current && (
         <LeaveTournamentModal

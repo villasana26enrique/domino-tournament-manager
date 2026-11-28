@@ -9,7 +9,8 @@ export const en = {
     unexpectedError: 'An unexpected error occurred.',
     installApp: 'Install app',
     getPro: 'Get Pro ($10)',
-    proActive: 'Pro'
+    proActive: 'Pro',
+    footerLicense: 'All rights reserved'
   },
   home: {
     heroTitle: 'Run your domino tournament in minutes',
