@@ -6,6 +6,7 @@ import {
   Crown,
   Download,
   GitBranch,
+  HardDrive,
   History,
   Printer,
   Share2,
@@ -19,6 +20,8 @@ import {
   type StandingRow
 } from '../../core/index.js';
 import type { TournamentRecord } from '../../application/ports/tournament-repository.js';
+import type { TournamentBackupPayload } from '../../application/tournament-service.js';
+import { downloadBackupPayloadFile } from '../../infrastructure/backup-download.js';
 import type { ClubBranding } from '../../infrastructure/club-branding-store.js';
 import {
   downloadFinalReportPdf,
@@ -36,6 +39,7 @@ interface CompletedTournamentScreenProps {
   isPro: boolean;
   clubBranding?: ClubBranding;
   onBackHome: () => void;
+  onExportBackup?: () => Promise<TournamentBackupPayload | null>;
   onOpenProModal: (reason?: 'share_card') => void;
 }
 
@@ -45,11 +49,13 @@ export function CompletedTournamentScreen({
   isPro,
   clubBranding,
   onBackHome,
+  onExportBackup,
   onOpenProModal
 }: CompletedTournamentScreenProps) {
   const { locale, t } = useI18n();
   const [shareStatus, setShareStatus] = useState<string | null>(null);
   const [sharingCard, setSharingCard] = useState(false);
+  const [savingBackup, setSavingBackup] = useState(false);
 
   const participantById = new Map(tournament.participants.map((p) => [p.id, p]));
   const nameOf = (id: string) => {
@@ -131,6 +137,20 @@ export function CompletedTournamentScreen({
     }
   }
 
+  async function handleSaveBackup() {
+    if (!onExportBackup) return;
+    setSavingBackup(true);
+    setShareStatus(null);
+    try {
+      const payload = await onExportBackup();
+      if (!payload) return;
+      downloadBackupPayloadFile(payload, locale);
+      setShareStatus(t.completed.backupSaved(payload.tournaments.length));
+    } finally {
+      setSavingBackup(false);
+    }
+  }
+
   return (
     <div className="space-y-6">
       <div className="no-print flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
@@ -196,6 +216,18 @@ export function CompletedTournamentScreen({
             <Printer className="h-3.5 w-3.5" />
             {t.completed.print}
           </button>
+
+          {onExportBackup && (
+            <button
+              type="button"
+              disabled={savingBackup}
+              onClick={() => void handleSaveBackup()}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-300 bg-emerald-50 px-3.5 py-2 text-xs font-semibold text-emerald-900 transition hover:bg-emerald-100 disabled:opacity-50"
+            >
+              <HardDrive className="h-3.5 w-3.5 text-emerald-700" />
+              {t.completed.saveBackupCopy}
+            </button>
+          )}
         </div>
       </div>
 

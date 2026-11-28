@@ -5,6 +5,7 @@ import type {
   TournamentBackupPayload
 } from '../../application/tournament-service.js';
 import { useI18n } from '../../i18n/context.js';
+import { downloadBackupPayloadFile } from '../../infrastructure/backup-download.js';
 
 interface BackupModalProps {
   busy: boolean;
@@ -32,19 +33,7 @@ export function BackupModal({
     const payload = await onExportBackup();
     if (!payload) return;
 
-    const json = JSON.stringify(payload, null, 2);
-    if (typeof window !== 'undefined' && typeof document !== 'undefined') {
-      const blob = new Blob([json], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      const prefix = locale === 'en' ? 'domino-backup' : 'respaldo-domino';
-      link.download = `${prefix}-${new Date().toISOString().slice(0, 10)}.json`;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-    }
+    downloadBackupPayloadFile(payload, locale);
     setStatusMessage(t.backupModal.exportedSuccess(payload.tournaments.length));
   }
 

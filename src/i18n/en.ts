@@ -202,6 +202,9 @@ export const en = {
     downloadReportPdf: 'Download Report PDF',
     downloadRulesPdf: 'Download Rules PDF',
     print: 'Print',
+    saveBackupCopy: 'Save backup copy',
+    backupSaved: (n: number) =>
+      `Backup copy saved (${n} ${n === 1 ? 'tournament' : 'tournaments'})!`,
     shareCardPng: 'Share WhatsApp Card (PNG)',
     shareCardReady: 'Summary card PNG downloaded!',
     shareCardShared: 'Summary card shared!',
