@@ -4,7 +4,6 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { TournamentService } from '../../src/application/tournament-service.js';
 import { InMemoryTournamentRepository } from '../../src/infrastructure/in-memory-tournament-repository.js';
-import { ORGANIZER_PIN_STORAGE_KEY } from '../../src/infrastructure/organizer-pin.js';
 import { LOCALE_STORAGE_KEY } from '../../src/i18n/locale.js';
 import { App } from '../../src/ui/App.js';
 
@@ -25,14 +24,12 @@ function createTestService(tag = 'i18n'): TournamentService {
 
 beforeEach(() => {
   window.localStorage.removeItem(LOCALE_STORAGE_KEY);
-  window.localStorage.removeItem(ORGANIZER_PIN_STORAGE_KEY);
 });
 
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
   window.localStorage.removeItem(LOCALE_STORAGE_KEY);
-  window.localStorage.removeItem(ORGANIZER_PIN_STORAGE_KEY);
 });
 
 describe('Bilingual EN/ES UI & Auto-detection (TDD)', () => {
@@ -49,7 +46,10 @@ describe('Bilingual EN/ES UI & Auto-detection (TDD)', () => {
 
     expect(await view.findByText('Run your domino tournament in minutes')).toBeInTheDocument();
     expect(view.getByRole('button', { name: /Create tournament/i })).toBeInTheDocument();
-    expect(view.getByRole('button', { name: /Protect with PIN/i })).toBeInTheDocument();
+    expect(view.queryByRole('button', { name: /Protect with PIN/i })).not.toBeInTheDocument();
+    expect(view.queryByText(/Offline-first/i)).not.toBeInTheDocument();
+    expect(view.queryByText('Local browser storage')).not.toBeInTheDocument();
+    expect(view.container.querySelector('img[src="./icons/logo-128.png"]')).toBeInTheDocument();
     expect(document.documentElement.lang).toBe('en');
 
     // Enter tournament and verify English bracket + projection + standings

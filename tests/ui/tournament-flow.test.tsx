@@ -77,7 +77,7 @@ describe('Fase 2 UI Flow (TDD — Inicio, Registro, Previsualización y Modalida
 
     const navButton = (await view.findAllByRole('button', { name: /Modalidades y reglamentos/i }))[0]!;
     await user.click(navButton);
-    expect(await view.findByText(/Implementada en el MVP/i)).toBeInTheDocument();
+    expect(await view.findByText(/Disponible ahora/i)).toBeInTheDocument();
     expect(view.getByText(/Parejas fijas/i)).toBeInTheDocument();
     expect(view.getByText(/Próximamente/i)).toBeInTheDocument();
   });

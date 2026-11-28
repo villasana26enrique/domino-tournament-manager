@@ -1,19 +1,13 @@
 // @vitest-environment jsdom
 import { cleanup, render, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { TournamentService } from '../../src/application/tournament-service.js';
 import { InMemoryTournamentRepository } from '../../src/infrastructure/in-memory-tournament-repository.js';
-import { ORGANIZER_PIN_STORAGE_KEY } from '../../src/infrastructure/organizer-pin.js';
 import { App } from '../../src/ui/App.js';
-
-beforeEach(() => {
-  window.localStorage.removeItem(ORGANIZER_PIN_STORAGE_KEY);
-});
 
 afterEach(() => {
   cleanup();
-  window.localStorage.removeItem(ORGANIZER_PIN_STORAGE_KEY);
 });
 
 function createTestService(tag = 'p5'): TournamentService {
@@ -26,7 +20,7 @@ function createTestService(tag = 'p5'): TournamentService {
   });
 }
 
-describe('Fase 5 UI (TDD — Llave visual por fases y PIN local de organizador)', () => {
+describe('Fase 5 UI (TDD — Llave visual por fases y herramientas demo)', () => {
   it('shows visual bracket ONLY for qualifying_elimination (Active, Projection, Completed) and hides it for rounds_all_play', async () => {
     const user = userEvent.setup();
     const service = createTestService('bracket');
@@ -43,7 +37,9 @@ describe('Fase 5 UI (TDD — Llave visual por fases y PIN local de organizador)'
     await service.updateConfig(elimTrn.id, { format: 'qualifying_elimination' });
     await service.confirmAndStartTournament(elimTrn.id);
 
-    const view = render(<App service={service} runtimeLabel="Entorno de pruebas" initialLocale="es" />);
+    const view = render(
+      <App service={service} runtimeLabel="Entorno de pruebas" initialLocale="es" showDemoTools={true} />
+    );
 
     // Open rounds_all_play tournament -> must NOT show Llave tab
     const roundsHeading = await view.findByText('Torneo Por Rondas');
@@ -94,72 +90,26 @@ describe('Fase 5 UI (TDD — Llave visual por fases y PIN local de organizador)'
     expect(view.getByText(/Llave del torneo/i)).toBeInTheDocument();
   });
 
-  it('protects simulation, match corrections, contingencies and tournament deletion with Organizer PIN', async () => {
+  it('hides Simulate results test button when showDemoTools is false and removes PIN completely', async () => {
     const user = userEvent.setup();
-    const service = createTestService('pin');
+    const service = createTestService('prod-clean');
 
-    const trn = await service.createDraft('Torneo Protegido');
+    const trn = await service.createDraft('Torneo Real');
     await service.addParticipantsBulk(trn.id, 'P1\nP2\nP3\nP4\nP5\nP6\nP7\nP8');
     await service.confirmAndStartTournament(trn.id);
 
-    const view = render(<App service={service} runtimeLabel="Entorno de pruebas" initialLocale="es" />);
-    expect(await view.findByText('Torneo Protegido')).toBeInTheDocument();
+    const view = render(
+      <App
+        service={service}
+        runtimeLabel="Almacenamiento local"
+        initialLocale="es"
+        showDemoTools={false}
+      />
+    );
+    expect(await view.findByText('Torneo Real')).toBeInTheDocument();
+    expect(view.queryByRole('button', { name: /PIN/i })).not.toBeInTheDocument();
 
-    // Configure PIN 2468 from header -> automatically locks organizer mode
-    await user.click(view.getByRole('button', { name: /Proteger con PIN/i }));
-    const setupDialog = await view.findByRole('dialog');
-    await user.type(within(setupDialog).getByLabelText(/Nuevo PIN/i), '2468');
-    await user.type(within(setupDialog).getByLabelText(/Confirmar PIN/i), '2468');
-    await user.click(within(setupDialog).getByRole('button', { name: /Guardar y bloquear/i }));
-
-    expect(await view.findByRole('button', { name: /Bloqueado/i })).toBeInTheDocument();
-
-    // Clicking Delete while locked prompts for PIN first (wrong PIN fails, right PIN unlocks and opens Delete modal)
-    await user.click(view.getByRole('button', { name: /Eliminar Torneo Protegido/i }));
-    const unlockDialog = await view.findByRole('dialog');
-    expect(
-      within(unlockDialog).getByRole('heading', { name: /PIN de organizador/i })
-    ).toBeInTheDocument();
-
-    await user.type(within(unlockDialog).getByLabelText(/Ingresa el PIN/i), '0000');
-    await user.click(within(unlockDialog).getByRole('button', { name: /Desbloquear/i }));
-    expect(within(unlockDialog).getByText(/PIN incorrecto/i)).toBeInTheDocument();
-
-    const pinInput = within(unlockDialog).getByLabelText(/Ingresa el PIN/i);
-    await user.clear(pinInput);
-    await user.type(pinInput, '2468');
-    await user.click(within(unlockDialog).getByRole('button', { name: /Desbloquear/i }));
-
-    // Delete modal should now appear -> cancel it
-    const deleteDialog = await view.findByRole('dialog');
-    expect(within(deleteDialog).getByText(/¿Eliminar torneo\?/i)).toBeInTheDocument();
-    await user.click(within(deleteDialog).getByRole('button', { name: /Cancelar/i }));
-
-    // Re-lock organizer mode from header
-    await user.click(view.getByRole('button', { name: /Organizador/i }));
-    const manageDialog = await view.findByRole('dialog');
-    await user.click(within(manageDialog).getByRole('button', { name: /Bloquear ahora/i }));
-
-    // Enter active tournament while locked -> Simular resultados (Prueba) must be hidden
     await user.click(view.getByRole('button', { name: /Continuar torneo/i }));
     expect(view.queryByRole('button', { name: /Simular resultados/i })).not.toBeInTheDocument();
-
-    // Contingency Retirar requires PIN unlock while locked
-    await user.click(view.getByRole('button', { name: /Participantes/i }));
-    await user.click(view.getAllByRole('button', { name: /^Retirar$/i })[0]!);
-    const guardDialog = await view.findByRole('dialog');
-    expect(
-      within(guardDialog).getByRole('heading', { name: /PIN de organizador/i })
-    ).toBeInTheDocument();
-    await user.type(within(guardDialog).getByLabelText(/Ingresa el PIN/i), '2468');
-    await user.click(within(guardDialog).getByRole('button', { name: /Desbloquear/i }));
-
-    // Now unlocked: Remove PIN completely via header manage modal
-    await user.click(view.getByRole('button', { name: /Organizador/i }));
-    const manageDialog2 = await view.findByRole('dialog');
-    await user.type(within(manageDialog2).getByLabelText(/PIN actual para confirmar/i), '2468');
-    await user.click(within(manageDialog2).getByRole('button', { name: /Quitar PIN/i }));
-
-    expect(await view.findByRole('button', { name: /Proteger con PIN/i })).toBeInTheDocument();
   });
 });

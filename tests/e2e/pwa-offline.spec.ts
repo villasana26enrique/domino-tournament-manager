@@ -24,7 +24,8 @@ test.describe('PWA Installability, SEO/OG Assets & Real Offline Mode', () => {
     for (const assetPath of [
       '/manifest.webmanifest',
       '/sw.js',
-      '/favicon.svg',
+      '/favicon.png',
+      '/icons/logo-128.png',
       '/icons/icon-192.png',
       '/icons/icon-512.png',
       '/icons/apple-touch-icon.png',

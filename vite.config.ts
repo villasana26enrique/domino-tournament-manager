@@ -12,7 +12,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       injectRegister: false,
       includeAssets: [
-        'favicon.svg',
+        'favicon.png',
+        'icons/logo-128.png',
         'icons/icon-192.png',
         'icons/icon-512.png',
         'icons/apple-touch-icon.png',
@@ -25,7 +26,7 @@ export default defineConfig({
         name: 'Domino Tournament Manager',
         short_name: 'Domino TM',
         description:
-          'Offline-first domino tournament manager for rotating pairs, balanced tables, round timer, live brackets, and printable PDF reports.',
+          'Free domino tournament manager for rotating pairs, balanced tables, round timer, live brackets, and printable PDF reports.',
         start_url: './',
         scope: './',
         display: 'standalone',

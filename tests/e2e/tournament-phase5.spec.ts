@@ -9,9 +9,10 @@ test.describe('Domino Tournament Manager — E2E (EN primary + ES)', () => {
     await page.reload();
   });
 
-  test('runs full qualifying_elimination flow in English with visual bracket and live projection', async ({
+  test('runs full qualifying_elimination flow in English with visual bracket and live projection (?demo=1)', async ({
     page
   }) => {
+    await page.goto('/?demo=1');
     await page.getByPlaceholder('e.g. Saturday Club Cup').fill('E2E Bracket Cup');
     await page.getByRole('button', { name: 'Create tournament' }).click();
 
@@ -28,7 +29,7 @@ test.describe('Domino Tournament Manager — E2E (EN primary + ES)', () => {
     await bracketTab.click();
     await expect(page.getByText(/Qualification zone \(Top 4\)/i)).toBeVisible();
 
-    // Advance R1 -> R2 -> Grand Final
+    // Advance R1 -> R2 -> Grand Final using ?demo=1 simulation helper
     await page.getByRole('button', { name: 'Tables & results' }).click();
     await page.getByRole('button', { name: /Simulate results/i }).click();
     await page.getByRole('button', { name: 'Close round & advance' }).click();
@@ -81,54 +82,25 @@ test.describe('Domino Tournament Manager — E2E (EN primary + ES)', () => {
     await expect(page.getByText('Rounds All Play E2E')).toBeVisible();
   });
 
-  test('enforces local Organizer PIN lock across sessions and protects sensitive actions', async ({
+  test('shows clean non-technical UI with new logo, zero PIN clutter, and hides Simulate button in production', async ({
     page
   }) => {
-    await page.getByPlaceholder('e.g. Saturday Club Cup').fill('PIN Protected E2E');
+    // New PNG logo rendered in navbar; technical pills & PIN removed
+    await expect(page.locator('header img[src*="logo-128.png"]')).toBeVisible();
+    await expect(page.getByText(/Offline-first/i)).toHaveCount(0);
+    await expect(page.getByText('Local browser storage')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /Protect with PIN|^PIN$/i })).toHaveCount(0);
+
+    // Start a tournament on normal "/" (without ?demo=1) -> Simulate button must be hidden
+    await page.getByPlaceholder('e.g. Saturday Club Cup').fill('Clean Prod Cup');
     await page.getByRole('button', { name: 'Create tournament' }).click();
     await page.getByLabel('Paste player list').fill('A\nB\nC\nD');
     await page.getByRole('button', { name: 'Add list' }).click();
     await page.getByRole('button', { name: 'Generate tournament' }).click();
     await page.getByRole('button', { name: 'Confirm & start tournament' }).click();
 
-    // Setup PIN 2468 from top bar
-    await page.getByRole('button', { name: /Protect with PIN|^PIN$/i }).click();
-    await page.getByLabel(/New PIN/i).fill('2468');
-    await page.getByLabel(/Confirm PIN/i).fill('2468');
-    await page.getByRole('button', { name: 'Save & lock' }).click();
-
-    await expect(page.getByRole('button', { name: 'Locked' })).toBeVisible();
     await expect(page.getByRole('button', { name: /Simulate results/i })).toHaveCount(0);
-
-    // Exit to home -> try Delete while locked
-    await page.getByRole('button', { name: 'Exit to home' }).click();
-    await page.getByRole('button', { name: 'Yes, exit to home' }).click();
-
-    await page.getByRole('button', { name: 'Delete PIN Protected E2E' }).click();
-    await page.getByLabel(/Enter PIN/i).fill('0000');
-    await page.getByRole('button', { name: 'Unlock' }).click();
-    await expect(page.getByText(/Incorrect PIN/i)).toBeVisible();
-    await page.getByRole('button', { name: 'Cancel' }).click();
-
-    // Reload preserves PIN lock automatically
-    await page.reload();
-    await expect(page.getByRole('button', { name: 'Locked' })).toBeVisible();
-
-    // Unlock and remove PIN cleanly, then delete tournament
-    await page.getByRole('button', { name: 'Locked' }).click();
-    await page.getByLabel(/Enter PIN/i).fill('2468');
-    await page.getByRole('button', { name: 'Unlock' }).click();
-
-    await expect(page.getByRole('button', { name: 'Organizer' })).toBeVisible();
-    await page.getByRole('button', { name: 'Organizer' }).click();
-    await page.getByLabel(/Current PIN/i).fill('2468');
-    await page.getByRole('button', { name: 'Remove PIN' }).click();
-
-    await expect(page.getByRole('button', { name: /Protect with PIN|^PIN$/i })).toBeVisible();
-
-    await page.getByRole('button', { name: 'Delete PIN Protected E2E' }).click();
-    await page.getByRole('button', { name: 'Yes, delete' }).click();
-    await expect(page.getByText(/No tournaments created yet/i)).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Record result' })).toBeVisible();
   });
 
   test('switches EN <-> ES persistently and auto-detects Spanish browser locale', async ({
@@ -139,6 +111,7 @@ test.describe('Domino Tournament Manager — E2E (EN primary + ES)', () => {
 
     await page.getByRole('button', { name: 'ES', exact: true }).click();
     await expect(page.getByText('Organiza tu torneo de dominó en minutos')).toBeVisible();
+    await expect(page.getByText(/offline-first/i)).toHaveCount(0);
 
     await page.reload();
     await expect(page.getByText('Organiza tu torneo de dominó en minutos')).toBeVisible();

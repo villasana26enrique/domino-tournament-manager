@@ -7,7 +7,6 @@ import {
   HardDrive,
   Plus,
   Trash2,
-  Trophy,
   Users
 } from 'lucide-react';
 import type { TournamentRecord } from '../../application/ports/tournament-repository.js';
@@ -67,10 +66,6 @@ export function HomeScreen({
       <section className="rounded-3xl bg-gradient-to-br from-emerald-900 via-emerald-800 to-stone-900 p-5 text-white shadow-lg sm:p-8">
         <div className="grid gap-6 lg:grid-cols-5 lg:items-center lg:gap-8">
           <div className="space-y-3 lg:col-span-3">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-emerald-100">
-              <Trophy className="h-3.5 w-3.5" />
-              {t.home.badge}
-            </span>
             <h1 className="text-2xl font-bold tracking-tight sm:text-4xl">
               {t.home.heroTitle}
             </h1>

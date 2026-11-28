@@ -44,8 +44,7 @@ interface ActiveTournamentScreenProps {
   busy: boolean;
   isPro?: boolean;
   clubBranding?: ClubBranding;
-  organizerLocked?: boolean;
-  onRequireOrganizerAction?: (actionLabel: string, action: () => void) => void;
+  showDemoTools?: boolean;
   onRequestLeave: () => void;
   onStartRoundTimer: () => Promise<void>;
   onPauseRoundTimer: () => Promise<void>;
@@ -70,8 +69,7 @@ export function ActiveTournamentScreen({
   busy,
   isPro = false,
   clubBranding,
-  organizerLocked = false,
-  onRequireOrganizerAction,
+  showDemoTools = false,
   onRequestLeave,
   onStartRoundTimer,
   onPauseRoundTimer,
@@ -139,14 +137,6 @@ export function ActiveTournamentScreen({
         locale
       )
     : null;
-
-  function runProtected(actionLabel: string, action: () => void) {
-    if (organizerLocked && onRequireOrganizerAction) {
-      onRequireOrganizerAction(actionLabel, action);
-      return;
-    }
-    action();
-  }
 
   async function handleSaveMatchResult(input: {
     matchId: string;
@@ -292,7 +282,7 @@ export function ActiveTournamentScreen({
             </div>
 
             <div className="flex flex-wrap items-center gap-2.5">
-              {!allMatchesRecorded && !organizerLocked && (
+              {!allMatchesRecorded && showDemoTools && (
                 <button
                   type="button"
                   disabled={busy}
@@ -393,13 +383,7 @@ export function ActiveTournamentScreen({
                   <button
                     type="button"
                     disabled={busy}
-                    onClick={() =>
-                      completed
-                        ? runProtected(t.active.correctProtectAction(m.tableNumber), () =>
-                            setEditingMatch(m)
-                          )
-                        : setEditingMatch(m)
-                    }
+                    onClick={() => setEditingMatch(m)}
                     className={`mt-4 inline-flex w-full items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold transition ${
                       completed
                         ? 'border border-stone-200 bg-stone-50 text-stone-700 hover:bg-stone-100'
@@ -520,13 +504,11 @@ export function ActiveTournamentScreen({
                     <button
                       type="button"
                       disabled={busy}
-                      onClick={() =>
-                        runProtected(t.active.subProtectAction(p.displayName), () => {
-                          setSubTargetId(p.id);
-                          setSubName('');
-                          setWithdrawTargetId(null);
-                        })
-                      }
+                      onClick={() => {
+                        setSubTargetId(p.id);
+                        setSubName('');
+                        setWithdrawTargetId(null);
+                      }}
                       className="inline-flex items-center gap-1 rounded-lg border border-stone-300 px-2.5 py-1.5 text-xs font-medium text-stone-700 hover:bg-stone-50"
                     >
                       <UserPlus className="h-3.5 w-3.5 text-emerald-700" />
@@ -535,12 +517,10 @@ export function ActiveTournamentScreen({
                     <button
                       type="button"
                       disabled={busy}
-                      onClick={() =>
-                        runProtected(t.active.withdrawProtectAction(p.displayName), () => {
-                          setWithdrawTargetId(p.id);
-                          setSubTargetId(null);
-                        })
-                      }
+                      onClick={() => {
+                        setWithdrawTargetId(p.id);
+                        setSubTargetId(null);
+                      }}
                       className="inline-flex items-center gap-1 rounded-lg border border-rose-200 px-2.5 py-1.5 text-xs font-medium text-rose-700 hover:bg-rose-50"
                     >
                       <UserMinus className="h-3.5 w-3.5" />

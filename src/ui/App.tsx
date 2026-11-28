@@ -3,19 +3,14 @@ import {
   AlertCircle,
   BookOpen,
   Crown,
-  Database,
   Download,
   Home,
-  KeyRound,
-  Lock,
-  Unlock,
   X
 } from 'lucide-react';
 import type { MatchEndReason, TournamentConfig, TournamentPlan } from '../core/index.js';
 import type { TournamentRecord } from '../application/ports/tournament-repository.js';
 import type { TournamentService } from '../application/tournament-service.js';
 import { I18nProvider, useI18n } from '../i18n/context.js';
-import { localizeRuntimeLabel } from '../i18n/domain-labels.js';
 import type { Locale } from '../i18n/locale.js';
 import {
   createClubBrandingStore,
@@ -29,16 +24,11 @@ import {
   createLicenseStore,
   type LicenseState
 } from '../infrastructure/license-store.js';
-import { createOrganizerPinStore } from '../infrastructure/organizer-pin.js';
 import { usePwaInstall } from './hooks/usePwaInstall.js';
 import { BackupModal } from './components/BackupModal.js';
 import { DeleteTournamentModal } from './components/DeleteTournamentModal.js';
 import { DominoLogo } from './components/DominoLogo.js';
 import { LeaveTournamentModal } from './components/LeaveTournamentModal.js';
-import {
-  OrganizerPinModal,
-  type OrganizerPinModalMode
-} from './components/OrganizerPinModal.js';
 import {
   ProLicenseModal,
   type ProModalGateReason
@@ -52,28 +42,39 @@ import { RegistrationScreen } from './screens/RegistrationScreen.js';
 
 type Screen = 'home' | 'register' | 'preview' | 'active' | 'completed' | 'modalities';
 
+function isDemoQueryParam(): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    return new URLSearchParams(window.location.search).get('demo') === '1';
+  } catch {
+    return false;
+  }
+}
+
 export interface AppProps {
   service: TournamentService;
   runtimeLabel: string;
   initialLocale?: Locale;
   licensePublicKey?: string;
   monetizationEnabled?: boolean;
+  showDemoTools?: boolean;
 }
 
 export function App({
   service,
-  runtimeLabel,
+  runtimeLabel: _runtimeLabel,
   initialLocale,
   licensePublicKey,
-  monetizationEnabled
+  monetizationEnabled,
+  showDemoTools
 }: AppProps) {
   return (
     <I18nProvider {...(initialLocale ? { initialLocale } : {})}>
       <AppContent
         service={service}
-        runtimeLabel={runtimeLabel}
         {...(licensePublicKey ? { licensePublicKey } : {})}
         {...(monetizationEnabled !== undefined ? { monetizationEnabled } : {})}
+        {...(showDemoTools !== undefined ? { showDemoTools } : {})}
       />
     </I18nProvider>
   );
@@ -81,14 +82,14 @@ export function App({
 
 function AppContent({
   service,
-  runtimeLabel,
   licensePublicKey,
-  monetizationEnabled
+  monetizationEnabled,
+  showDemoTools
 }: {
   service: TournamentService;
-  runtimeLabel: string;
   licensePublicKey?: string;
   monetizationEnabled?: boolean;
+  showDemoTools?: boolean;
 }) {
   const { locale, setLocale, t } = useI18n();
   const { canInstall, promptInstall } = usePwaInstall();
@@ -133,29 +134,7 @@ function AppContent({
     [monetizationActive]
   );
 
-  const organizerPinStore = useMemo(() => createOrganizerPinStore(), []);
-  const [hasOrganizerPin, setHasOrganizerPin] = useState(() => organizerPinStore.hasPin());
-  const [organizerLocked, setOrganizerLocked] = useState(() => organizerPinStore.hasPin());
-  const [pinModal, setPinModal] = useState<{
-    mode: OrganizerPinModalMode;
-    actionLabel?: string;
-    onUnlocked?: () => void;
-  } | null>(null);
-
-  const requireOrganizerAction = useCallback(
-    (actionLabel: string, action: () => void) => {
-      if (!organizerLocked) {
-        action();
-        return;
-      }
-      setPinModal({
-        mode: 'unlock',
-        actionLabel,
-        onUnlocked: action
-      });
-    },
-    [organizerLocked]
-  );
+  const demoToolsEnabled = showDemoTools ?? (import.meta.env.DEV || isDemoQueryParam());
 
   const refreshList = useCallback(async () => {
     const items = await service.listTournaments();
@@ -472,10 +451,6 @@ function AppContent({
           </button>
 
           <nav className="flex min-w-0 shrink-0 items-center gap-1 sm:gap-2">
-            <span className="hidden items-center gap-1.5 rounded-full border border-stone-200 bg-stone-100 px-3 py-1 text-[11px] font-medium text-stone-600 lg:inline-flex">
-              <Database className="h-3 w-3 text-emerald-700" />
-              {localizeRuntimeLabel(runtimeLabel, locale)}
-            </span>
             {canInstall && (
               <button
                 type="button"
@@ -512,40 +487,6 @@ function AppContent({
             >
               <BookOpen className="h-3.5 w-3.5 shrink-0" />
               <span className="hidden sm:inline">{t.app.modalitiesNav}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() =>
-                setPinModal({
-                  mode: !hasOrganizerPin ? 'setup' : organizerLocked ? 'unlock' : 'manage'
-                })
-              }
-              className={`inline-flex items-center gap-1 rounded-xl border px-2 py-1.5 text-xs font-semibold transition sm:gap-1.5 sm:px-3 ${
-                !hasOrganizerPin
-                  ? 'border-stone-300 bg-white text-stone-700 hover:bg-stone-100'
-                  : organizerLocked
-                    ? 'border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100'
-                    : 'border-emerald-300 bg-emerald-50 text-emerald-900 hover:bg-emerald-100'
-              }`}
-            >
-              {!hasOrganizerPin ? (
-                <>
-                  <KeyRound className="h-3.5 w-3.5 shrink-0 text-stone-600" />
-                  <span className="hidden sm:inline">{t.app.pinProtect}</span>
-                  <span className="sm:hidden">{t.app.pinShort}</span>
-                </>
-              ) : organizerLocked ? (
-                <>
-                  <Lock className="h-3.5 w-3.5 shrink-0 text-amber-700" />
-                  <span>{t.app.pinLocked}</span>
-                </>
-              ) : (
-                <>
-                  <Unlock className="h-3.5 w-3.5 shrink-0 text-emerald-700" />
-                  <span>{t.app.pinUnlocked}</span>
-                </>
-              )}
             </button>
 
             {monetizationActive && (
@@ -622,12 +563,7 @@ function AppContent({
             showProCard={monetizationActive}
             onCreateTournament={handleCreateTournament}
             onOpenTournament={handleOpenTournament}
-            onRequestDeleteTournament={(item) =>
-              requireOrganizerAction(
-                locale === 'en' ? `delete "${item.name}"` : `eliminar "${item.name}"`,
-                () => setPendingDeleteTournament(item)
-              )
-            }
+            onRequestDeleteTournament={(item) => setPendingDeleteTournament(item)}
             onOpenBackup={() => setBackupModalOpen(true)}
             onOpenModalities={() => setScreen('modalities')}
             onOpenProModal={(reason) => openProModal(reason)}
@@ -670,8 +606,7 @@ function AppContent({
             busy={busy}
             isPro={hasProAccess}
             {...(effectiveBranding ? { clubBranding: effectiveBranding } : {})}
-            organizerLocked={organizerLocked}
-            onRequireOrganizerAction={requireOrganizerAction}
+            showDemoTools={demoToolsEnabled}
             onRequestLeave={() => navigateWithGuard('home')}
             onStartRoundTimer={handleStartRoundTimer}
             onPauseRoundTimer={handlePauseRoundTimer}
@@ -731,34 +666,6 @@ function AppContent({
         />
       )}
 
-      {pinModal && (
-        <OrganizerPinModal
-          mode={pinModal.mode}
-          {...(pinModal.actionLabel ? { actionDescription: pinModal.actionLabel } : {})}
-          onClose={() => setPinModal(null)}
-          onSetPin={(pin) => {
-            organizerPinStore.setPin(pin);
-            setHasOrganizerPin(true);
-            setOrganizerLocked(true);
-          }}
-          onVerifyAndUnlock={(pin) => {
-            const ok = organizerPinStore.verifyPin(pin);
-            if (!ok) return false;
-            setOrganizerLocked(false);
-            const callback = pinModal.onUnlocked;
-            if (callback) callback();
-            return true;
-          }}
-          onLockNow={() => setOrganizerLocked(true)}
-          onClearPin={(currentPin) => {
-            const ok = organizerPinStore.clearPin(currentPin);
-            if (!ok) return false;
-            setHasOrganizerPin(false);
-            setOrganizerLocked(false);
-            return true;
-          }}
-        />
-      )}
       {monetizationActive && proModalState && (
         <ProLicenseModal
           isPro={licenseState.tier === 'pro'}
