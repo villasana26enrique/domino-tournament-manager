@@ -88,4 +88,5 @@ export interface TournamentRepository {
   getById(id: string): Promise<TournamentRecord | null>;
   list(): Promise<TournamentRecord[]>;
   delete(id: string): Promise<void>;
+  subscribeExternalChanges?(listener: () => void): () => void;
 }

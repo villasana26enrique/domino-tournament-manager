@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
   BookOpen,
@@ -149,6 +149,29 @@ function AppContent({
   useEffect(() => {
     void refreshList();
   }, [refreshList]);
+
+  const currentRef = useRef<TournamentRecord | null>(null);
+  currentRef.current = current;
+
+  useEffect(() => {
+    return service.subscribeExternalChanges(() => {
+      void (async () => {
+        await refreshList();
+        const active = currentRef.current;
+        if (!active) return;
+        const latest = await service.getTournament(active.id);
+        if (!latest) {
+          setCurrent(null);
+          setPreviewPlan(null);
+          setScreen('home');
+          return;
+        }
+        if (latest.updatedAt >= active.updatedAt) {
+          setCurrent(latest);
+        }
+      })();
+    });
+  }, [refreshList, service]);
 
   const currentRoundRunning = useMemo(() => {
     if (!current || current.status !== 'in_progress') return false;
