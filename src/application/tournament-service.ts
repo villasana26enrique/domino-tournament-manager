@@ -202,6 +202,10 @@ export class TournamentService {
     return this.repository.getById(id);
   }
 
+  public subscribeExternalChanges(listener: () => void): () => void {
+    return this.repository.subscribeExternalChanges?.(listener) ?? (() => {});
+  }
+
   public async createDraft(name: string): Promise<TournamentRecord> {
     const trimmed = name.trim();
     if (trimmed.length === 0) {
