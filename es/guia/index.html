@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="index, follow" />
+    <meta name="theme-color" content="#065f46" />
+    <title>Cómo organizar un torneo de dominó con parejas rotativas — Guía</title>
+    <meta
+      name="description"
+      content="Guía práctica para organizadores de torneos de dominó con parejas rotativas: diferencias entre Por rondas y Clasificatoria + Eliminaciones, cálculo de rondas, descansos y desempates."
+    />
+    <meta
+      name="keywords"
+      content="como organizar torneo de domino, parejas rotativas domino, calculo rondas domino, descansos byes domino, desempates domino"
+    />
+    <link
+      rel="canonical"
+      href="https://villasana26enrique.github.io/domino-tournament-manager/es/guia/"
+    />
+    <link
+      rel="alternate"
+      hreflang="en"
+      href="https://villasana26enrique.github.io/domino-tournament-manager/guide/"
+    />
+    <link
+      rel="alternate"
+      hreflang="es"
+      href="https://villasana26enrique.github.io/domino-tournament-manager/es/guia/"
+    />
+    <link
+      rel="alternate"
+      hreflang="x-default"
+      href="https://villasana26enrique.github.io/domino-tournament-manager/guide/"
+    />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Domino Tournament Manager" />
+    <meta
+      property="og:title"
+      content="Cómo organizar un torneo de dominó con parejas rotativas — Guía"
+    />
+    <meta
+      property="og:description"
+      content="Guía completa de parejas rotativas, elección de modalidad, cálculo de rondas, rotación justa de descansos y criterios de clasificación."
+    />
+    <meta
+      property="og:url"
+      content="https://villasana26enrique.github.io/domino-tournament-manager/es/guia/"
+    />
+    <meta
+      property="og:image"
+      content="https://villasana26enrique.github.io/domino-tournament-manager/og-card.png"
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content="es_ES" />
+    <meta property="og:locale:alternate" content="en_US" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:title"
+      content="Cómo organizar un torneo de dominó con parejas rotativas — Guía"
+    />
+    <meta
+      name="twitter:description"
+      content="Guía práctica de parejas rotativas, formatos de torneo de dominó, cálculo de rondas, descansos y clasificación."
+    />
+    <meta
+      name="twitter:image"
+      content="https://villasana26enrique.github.io/domino-tournament-manager/og-card.png"
+    />
+    <link rel="icon" type="image/png" href="../../favicon.png" />
+    <link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png" />
+    <link rel="manifest" href="../../manifest.webmanifest" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "headline": "Cómo organizar un torneo de dominó con parejas rotativas",
+        "description": "Guía práctica para organizadores sobre parejas rotativas, elección entre Por rondas y Clasificatoria + Eliminaciones, cálculo de rondas, descansos y tabla de posiciones.",
+        "inLanguage": "es",
+        "author": {
+          "@type": "Person",
+          "name": "Enrique Villasana"
+        },
+        "mainEntityOfPage": "https://villasana26enrique.github.io/domino-tournament-manager/es/guia/"
+      }
+    </script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Inicio",
+            "item": "https://villasana26enrique.github.io/domino-tournament-manager/es/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Guía del organizador",
+            "item": "https://villasana26enrique.github.io/domino-tournament-manager/es/guia/"
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body class="flex min-h-screen flex-col bg-stone-50 text-stone-900 antialiased">
+    <header class="sticky top-0 z-20 border-b border-stone-200 bg-white/95 backdrop-blur-sm">
+      <div class="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-3 sm:px-6">
+        <a href="../" class="flex min-w-0 items-center gap-2.5">
+          <img
+            src="../../icons/logo-128.png"
+            alt="Emblema de Domino Tournament Manager"
+            width="36"
+            height="36"
+            class="h-9 w-9 shrink-0 object-contain"
+          />
+          <div class="min-w-0">
+            <p class="truncate text-sm font-bold tracking-tight text-stone-900">
+              Domino Tournament Manager
+            </p>
+            <p class="hidden truncate text-[11px] text-stone-500 sm:block">Guía del organizador</p>
+          </div>
+        </a>
+
+        <nav class="flex shrink-0 items-center gap-2 sm:gap-3" aria-label="Navegación de guía">
+          <a
+            href="../"
+            class="hidden rounded-xl px-3 py-1.5 text-xs font-semibold text-stone-600 hover:bg-stone-100 hover:text-stone-900 sm:inline-flex"
+          >
+            Inicio
+          </a>
+          <div
+            class="inline-flex rounded-xl border border-stone-200 bg-stone-100 p-0.5 text-[11px] font-bold"
+            role="group"
+            aria-label="Selector de idioma"
+          >
+            <a
+              href="../../guide/"
+              hreflang="en"
+              class="rounded-lg px-2 py-1 text-stone-600 transition hover:text-stone-900"
+            >
+              EN
+            </a>
+            <span class="rounded-lg bg-white px-2 py-1 text-emerald-900 shadow-xs">ES</span>
+          </div>
+          <a
+            href="../../app/?lang=es"
+            class="inline-flex items-center rounded-xl bg-emerald-800 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-emerald-700"
+          >
+            Abrir app
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="flex-1">
+      <article class="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-12">
+        <nav aria-label="Ruta de navegación" class="mb-4 text-xs text-stone-500">
+          <a href="../" class="hover:text-emerald-800 hover:underline">Inicio</a>
+          <span class="mx-1.5">/</span>
+          <span class="font-medium text-stone-800">Guía del organizador</span>
+        </nav>
+
+        <h1 class="text-3xl font-extrabold tracking-tight text-stone-900 sm:text-4xl">
+          Cómo organizar un torneo de dominó con parejas rotativas
+        </h1>
+        <p class="mt-3 text-sm leading-relaxed text-stone-600 sm:text-base">
+          Un torneo social o de club fluye bien cuando nadie espera sin sentido, los cruces se
+          arman rápido y las reglas de tiempo y desempate están claras desde el minuto cero. Aquí
+          te explicamos de forma práctica cómo funcionan los criterios implementados en Domino
+          Tournament Manager.
+        </p>
+
+        <section class="mt-8 space-y-3 rounded-2xl border border-stone-200 bg-white p-6">
+          <h2 class="text-xl font-bold text-emerald-950">1. ¿Qué son las parejas rotativas?</h2>
+          <p class="text-sm leading-relaxed text-stone-700">
+            En un torneo individual con parejas rotativas, cada jugador se inscribe por su cuenta en
+            lugar de inscribir una pareja fija para toda la jornada. En cada ronda se arman mesas de
+            4 jugadores (Pareja A vs Pareja B) con un compañero distinto, y el puntaje de cada
+            partida se suma a la tabla individual de cada persona.
+          </p>
+          <p class="text-sm leading-relaxed text-stone-700">
+            <strong>Expectativa realista sobre repeticiones:</strong> El sistema prioriza evitar
+            compañeros repetidos mientras la combinatoria lo permita (por ejemplo, hasta 5 rondas con
+            12 o 16 jugadores logran cero compañeros repetidos). En grupos pequeños con muchas
+            rondas, o en semifinales/finales donde ya quedan 4 u 8 jugadores, algunas repeticiones
+            se vuelven matemáticamente inevitables; en esos casos se minimizan de forma justa en
+            lugar de bloquear el torneo.
+          </p>
+        </section>
+
+        <section class="mt-6 space-y-3 rounded-2xl border border-stone-200 bg-white p-6">
+          <h2 class="text-xl font-bold text-emerald-950">
+            2. Qué modalidad elegir: Por rondas vs. Clasificatoria + Eliminaciones
+          </h2>
+          <p class="text-sm leading-relaxed text-stone-700">
+            La elección depende principalmente de la cantidad de inscritos y de si quieres que todos
+            jueguen hasta el cierre o prefieres una llave eliminatoria hacia la Gran Final:
+          </p>
+          <ul class="list-disc space-y-2 pl-5 text-sm leading-relaxed text-stone-700">
+            <li>
+              <strong>Por rondas (solo múltiplos exactos de 4: 8, 12, 16, 20, 24+):</strong> Todos
+              disputan la misma cantidad de rondas al mismo tiempo, sin descansos ni eliminados. Es
+              la opción más recomendada para tardes entre amigos y clubes donde nadie quiere quedar
+              fuera antes de tiempo.
+            </li>
+            <li>
+              <strong>Clasificatoria + Eliminaciones (cualquier cantidad desde 4 jugadores):</strong>
+              Arranca con 2 rondas clasificatorias, hace un corte limpio a múltiplo de 4 (16 → 8 → 4
+              según los inscritos) para jugar eliminaciones sin descansos y termina con una Gran
+              Final de 1 partida decisiva entre los 4 mejores.
+            </li>
+          </ul>
+        </section>
+
+        <section class="mt-6 space-y-3 rounded-2xl border border-stone-200 bg-white p-6">
+          <h2 class="text-xl font-bold text-emerald-950">
+            3. Cómo se calculan las rondas y la duración total
+          </h2>
+          <p class="text-sm leading-relaxed text-stone-700">
+            En torneos cortos de una jornada a 100 puntos, cada ronda funciona muy bien con un reloj
+            de <strong>25 minutos</strong> (con alerta previa a los 2 minutos del cierre) más unos 4
+            minutos de transición entre rondas para anotar marcadores y ubicar nuevas mesas.
+          </p>
+          <ul class="list-disc space-y-2 pl-5 text-sm leading-relaxed text-stone-700">
+            <li>
+              <strong>Por rondas (8 a 24 jugadores):</strong> Entre 4 y 5 rondas suelen tomar entre
+              2 horas y 2 horas y media en total, suficiente para separar la tabla con justicia sin
+              cansar al grupo.
+            </li>
+            <li>
+              <strong>Clasificatoria + Eliminaciones:</strong> 4 jugadores disputan 3 rondas; de 5 a
+              8 jugadores disputan 3 rondas (R1, R2 corte a 4 y Gran Final); de 9 a 16 jugadores
+              disputan 4 rondas (R1, R2 corte a 8, Semifinal y Final); y de 17+ jugadores disputan 5
+              rondas (corte a 16 → 8 → 4).
+            </li>
+          </ul>
+        </section>
+
+        <section class="mt-6 space-y-3 rounded-2xl border border-stone-200 bg-white p-6">
+          <h2 class="text-xl font-bold text-emerald-950">
+            4. Cuándo se necesitan descansos y cómo mantenerlos justos
+          </h2>
+          <p class="text-sm leading-relaxed text-stone-700">
+            Como cada mesa de dominó necesita 4 jugadores, solo se puede jugar sin descansos cuando
+            el número de jugadores activos es divisible entre 4 y hay suficientes mesas físicas.
+          </p>
+          <p class="text-sm leading-relaxed text-stone-700">
+            Por ejemplo, con <strong>15 jugadores</strong> se arman 3 mesas activas (12 en juego) y
+            <strong>3 jugadores descansan en esa ronda</strong>. El planificador reparte esos
+            descansos con diferencia máxima de 1 entre participantes y evitando descansos en rondas
+            seguidas siempre que haya jugadores suficientes. Además, en
+            <em>Clasificatoria + Eliminaciones</em> quienes descansan al azar en Ronda 1 reciben
+            prioridad para pasar activos a Ronda 2 y no quedar rezagados injustamente.
+          </p>
+        </section>
+
+        <section class="mt-6 space-y-3 rounded-2xl border border-stone-200 bg-white p-6">
+          <h2 class="text-xl font-bold text-emerald-950">
+            5. Puntuación, empates por tiempo y desempates
+          </h2>
+          <p class="text-sm leading-relaxed text-stone-700">
+            Las partidas se juegan a <strong>100 puntos sin recorte artificial</strong>: si una
+            pareja cierra la última mano ganando 134 a 82, se registran exactamente 134 y 82 porque
+            cada tanto cuenta para el diferencial individual.
+          </p>
+          <ul class="list-disc space-y-2 pl-5 text-sm leading-relaxed text-stone-700">
+            <li>
+              <strong>Al cumplirse los 25 minutos:</strong> Suena el aviso, cada mesa culmina
+              únicamente la mano que está en curso y anota los tantos reales. Si hay empate en
+              tantos, queda registrado como empate oficial (0.5 puntos de partida, sin muerte
+              súbita).
+            </li>
+            <li>
+              <strong>Orden oficial de clasificación:</strong> Puntos de partida (Victoria = 1,
+              Empate = 0.5, Derrota = 0) → Diferencial de puntos (PF − PC) → Puntos a favor (PF) →
+              Victorias.
+            </li>
+          </ul>
+        </section>
+
+        <div class="mt-10 rounded-3xl bg-emerald-900 p-7 text-white shadow-lg sm:flex sm:items-center sm:justify-between sm:gap-6">
+          <div>
+            <h2 class="text-xl font-bold">¿Quieres aplicar estas reglas sin hacer cálculos a mano?</h2>
+            <p class="mt-1 text-xs text-emerald-100/90">
+              Inscribe a tus jugadores y deja que la app arme mesas, reloj y reportes PDF al
+              instante.
+            </p>
+          </div>
+          <a
+            href="../../app/?lang=es"
+            class="mt-4 inline-flex shrink-0 items-center rounded-xl bg-amber-400 px-5 py-3 text-sm font-bold text-stone-950 transition hover:bg-amber-300 sm:mt-0"
+          >
+            Crear torneo gratis
+          </a>
+        </div>
+      </article>
+    </main>
+
+    <footer class="border-t border-stone-200 bg-white">
+      <div class="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-4 py-6 text-center text-xs text-stone-500 sm:flex-row sm:px-6 sm:text-left">
+        <p class="font-medium text-stone-700">
+          Domino Tournament Manager · v1.0.0 · © 2026 Enrique Villasana · Todos los derechos
+          reservados
+        </p>
+        <div class="flex flex-wrap items-center gap-4">
+          <a href="../" class="hover:text-stone-900 hover:underline">Inicio</a>
+          <a href="../../app/?lang=es" class="font-medium text-emerald-800 hover:underline">
+            Abrir app
+          </a>
+          <a href="../../guide/" hreflang="en" class="hover:text-stone-900 hover:underline">
+            English Guide
+          </a>
+        </div>
+      </div>
+    </footer>
+
+    <script type="module" src="/src/marketing/landing.ts"></script>
+  </body>
+</html>

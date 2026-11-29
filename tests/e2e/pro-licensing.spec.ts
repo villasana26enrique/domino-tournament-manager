@@ -9,7 +9,7 @@ const hasLocalPrivateKey = fs.existsSync(localPrivateKeyPath);
 
 test.describe('Pro Licensing, Club Branding & Free >16 Gate (E2E)', () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/app/');
     await page.evaluate(() => {
       window.localStorage.clear();
     });
@@ -120,7 +120,7 @@ test.describe('Pro Licensing, Club Branding & Free >16 Gate (E2E)', () => {
   }) => {
     for (const width of [375, 390]) {
       await page.setViewportSize({ width, height: 667 });
-      await page.goto('/');
+      await page.goto('/app/');
 
       // Check zero horizontal overflow in English
       const enMetrics = await page.evaluate(() => ({

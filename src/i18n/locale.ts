@@ -6,12 +6,14 @@ export const LOCALE_STORAGE_KEY = 'domino_tm_locale_v1';
 
 interface MinimalStorage {
   getItem: (key: string) => string | null;
+  setItem?: (key: string, value: string) => void;
 }
 
 interface DetectLocaleInput {
   storage?: MinimalStorage | null;
   languages?: readonly string[];
   language?: string;
+  search?: string;
 }
 
 export function detectInitialLocale(input?: DetectLocaleInput): Locale {
@@ -21,6 +23,29 @@ export function detectInitialLocale(input?: DetectLocaleInput): Locale {
       : typeof window !== 'undefined' && window.localStorage
         ? window.localStorage
         : null;
+
+  const search =
+    input?.search !== undefined
+      ? input.search
+      : typeof window !== 'undefined'
+        ? window.location.search
+        : '';
+
+  if (search) {
+    try {
+      const langParam = new URLSearchParams(search).get('lang')?.trim().toLowerCase();
+      if (langParam === 'en' || langParam === 'es') {
+        try {
+          storage?.setItem?.(LOCALE_STORAGE_KEY, langParam);
+        } catch {
+          // Ignore storage write failures in restricted environments
+        }
+        return langParam;
+      }
+    } catch {
+      // Ignore malformed query strings
+    }
+  }
 
   try {
     const saved = storage?.getItem(LOCALE_STORAGE_KEY);

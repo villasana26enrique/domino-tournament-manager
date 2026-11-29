@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 test.describe('Domino Tournament Manager — E2E (EN primary + ES)', () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/app/');
     await page.evaluate(() => {
       window.localStorage.clear();
     });
@@ -12,7 +12,7 @@ test.describe('Domino Tournament Manager — E2E (EN primary + ES)', () => {
   test('runs full qualifying_elimination flow in English with visual bracket and live projection (?demo=1)', async ({
     page
   }) => {
-    await page.goto('/?demo=1');
+    await page.goto('/app/?demo=1');
     await page.getByPlaceholder('e.g. Saturday Club Cup').fill('E2E Bracket Cup');
     await page.getByRole('button', { name: 'Create tournament' }).click();
 
@@ -122,7 +122,7 @@ test.describe('Domino Tournament Manager — E2E (EN primary + ES)', () => {
     // Separate Spanish-locale browser context auto-detects Spanish on first load
     const esContext = await browser.newContext({ locale: 'es-ES' });
     const esPage = await esContext.newPage();
-    await esPage.goto('/');
+    await esPage.goto('/app/');
     await expect(esPage.getByText('Organiza tu torneo de dominó en minutos')).toBeVisible();
     await expect(esPage.getByRole('button', { name: 'Crear torneo' })).toBeVisible();
     await esContext.close();

@@ -42,19 +42,27 @@ describe('i18n Core, Locale Detection, Rules & PDFs (TDD)', () => {
     });
 
     // Saved preference wins over navigator languages
-    expect(detectInitialLocale({ storage: makeStorage('en'), languages: ['es-VE'] })).toBe('en');
-    expect(detectInitialLocale({ storage: makeStorage('es'), languages: ['en-US'] })).toBe('es');
+    expect(detectInitialLocale({ storage: makeStorage('en'), languages: ['es-VE'], search: '' })).toBe('en');
+    expect(detectInitialLocale({ storage: makeStorage('es'), languages: ['en-US'], search: '' })).toBe('es');
+
+    // Explicit ?lang= query param overrides saved/navigator locale
+    expect(
+      detectInitialLocale({ storage: makeStorage('en'), languages: ['en-US'], search: '?lang=es' })
+    ).toBe('es');
+    expect(
+      detectInitialLocale({ storage: makeStorage('es'), languages: ['es-VE'], search: '?lang=en' })
+    ).toBe('en');
 
     // Auto-detection from navigator languages
-    expect(detectInitialLocale({ storage: makeStorage(null), languages: ['es-VE', 'en-US'] })).toBe('es');
-    expect(detectInitialLocale({ storage: makeStorage(null), languages: ['es-ES'] })).toBe('es');
-    expect(detectInitialLocale({ storage: makeStorage(null), language: 'es' })).toBe('es');
+    expect(detectInitialLocale({ storage: makeStorage(null), languages: ['es-VE', 'en-US'], search: '' })).toBe('es');
+    expect(detectInitialLocale({ storage: makeStorage(null), languages: ['es-ES'], search: '' })).toBe('es');
+    expect(detectInitialLocale({ storage: makeStorage(null), language: 'es', search: '' })).toBe('es');
 
     // English primary default for EN, unsupported, or empty
-    expect(detectInitialLocale({ storage: makeStorage(null), languages: ['en-US'] })).toBe('en');
-    expect(detectInitialLocale({ storage: makeStorage(null), languages: ['fr-FR'] })).toBe('en');
-    expect(detectInitialLocale({ storage: makeStorage(null), languages: [] })).toBe('en');
-    expect(detectInitialLocale({ storage: makeStorage(null) })).toBe('en');
+    expect(detectInitialLocale({ storage: makeStorage(null), languages: ['en-US'], search: '' })).toBe('en');
+    expect(detectInitialLocale({ storage: makeStorage(null), languages: ['fr-FR'], search: '' })).toBe('en');
+    expect(detectInitialLocale({ storage: makeStorage(null), languages: [], search: '' })).toBe('en');
+    expect(detectInitialLocale({ storage: makeStorage(null), search: '' })).toBe('en');
   });
 
   it('maintains exact structural key parity between English and Spanish dictionaries', () => {
