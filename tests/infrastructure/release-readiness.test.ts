@@ -158,4 +158,43 @@ describe('Release Readiness, Multi-page SEO, Landing Assets & Tauri Config (TDD)
     expect(APP_COPYRIGHT_YEAR).toBe('2026');
     expect(APP_AUTHOR).toBe('Enrique Villasana');
   });
+
+  it('pins tauri crate, @tauri-apps/api, and @tauri-apps/cli to the same tilde major.minor version', () => {
+    const cargoToml = readRepoFile('src-tauri/Cargo.toml');
+    const tauriCrateMatch = cargoToml.match(/^tauri\s*=\s*\{\s*version\s*=\s*"([^"]+)"/m);
+    expect(tauriCrateMatch).not.toBeNull();
+    const crateVersionSpec = tauriCrateMatch?.[1] ?? '';
+    const crateSemverMatch = crateVersionSpec.match(/^~(\d+)\.(\d+)\.\d+$/);
+    expect(
+      crateSemverMatch,
+      `Cargo.toml tauri version "${crateVersionSpec}" must use tilde ~major.minor.patch pinning`
+    ).not.toBeNull();
+    const expectedMajorMinor = `${crateSemverMatch![1]}.${crateSemverMatch![2]}`;
+
+    const pkg = JSON.parse(readRepoFile('package.json')) as {
+      dependencies?: Record<string, string>;
+      devDependencies?: Record<string, string>;
+    };
+    const apiSpec = pkg.dependencies?.['@tauri-apps/api'] ?? '';
+    const cliSpec = pkg.devDependencies?.['@tauri-apps/cli'] ?? '';
+    const packageSpecs: Array<[string, string]> = [
+      ['@tauri-apps/api', apiSpec],
+      ['@tauri-apps/cli', cliSpec]
+    ];
+    for (const [pkgName, spec] of packageSpecs) {
+      const m = spec.match(/^~(\d+\.\d+)\.\d+$/);
+      expect(m, `package.json ${pkgName} "${spec}" must be tilde-pinned`).not.toBeNull();
+      expect(m![1]).toBe(expectedMajorMinor);
+    }
+
+    const lock = JSON.parse(readRepoFile('package-lock.json')) as {
+      packages?: Record<string, { version?: string }>;
+    };
+    for (const lockKey of ['node_modules/@tauri-apps/api', 'node_modules/@tauri-apps/cli']) {
+      const resolved = lock.packages?.[lockKey]?.version ?? '';
+      expect(resolved.startsWith(`${expectedMajorMinor}.`), `${lockKey} resolved "${resolved}" must match ${expectedMajorMinor}.x`).toBe(
+        true
+      );
+    }
+  });
 });
