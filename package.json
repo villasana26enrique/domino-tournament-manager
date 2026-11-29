@@ -22,7 +22,7 @@
     "license:issue": "node scripts/issue-license.mjs"
   },
   "dependencies": {
-    "@tauri-apps/api": "^2.3.0",
+    "@tauri-apps/api": "~2.13.0",
     "jspdf": "^4.2.1",
     "jspdf-autotable": "^5.0.9",
     "lucide-react": "^0.479.0",
@@ -33,7 +33,7 @@
   "devDependencies": {
     "@playwright/test": "^1.65.1",
     "@tailwindcss/vite": "^4.0.12",
-    "@tauri-apps/cli": "^2.3.0",
+    "@tauri-apps/cli": "~2.13.0",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^6.6.3",
     "@testing-library/react": "^16.2.0",
