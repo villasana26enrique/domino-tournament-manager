@@ -60,10 +60,20 @@ describe('Web Screen Wake Lock & PWA Service Worker Registration (TDD)', () => {
     await expect(registerPwaServiceWorker({ isProduction: true })).resolves.toBe(false);
     expect(register).not.toHaveBeenCalled();
 
-    // Web production registers ./sw.js with scope ./
+    // Web production at root registers ./sw.js with scope ./
     delete (window as unknown as { __TAURI_INTERNALS__?: unknown }).__TAURI_INTERNALS__;
-    await expect(registerPwaServiceWorker({ isProduction: true })).resolves.toBe(true);
+    await expect(registerPwaServiceWorker({ isProduction: true, pathname: '/' })).resolves.toBe(true);
     expect(register).toHaveBeenCalledWith('./sw.js', { scope: './' });
+
+    // Web production under /app/ registers ../sw.js with scope ../ to keep root PWA scope
+    register.mockClear();
+    await expect(
+      registerPwaServiceWorker({
+        isProduction: true,
+        pathname: '/domino-tournament-manager/app/'
+      })
+    ).resolves.toBe(true);
+    expect(register).toHaveBeenCalledWith('../sw.js', { scope: '../' });
   });
 
   it('requests navigator.storage.persist() on web when needed, short-circuits if persisted, and skips in Tauri', async () => {

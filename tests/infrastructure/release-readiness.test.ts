@@ -13,12 +13,11 @@ function readRepoFile(relPath: string): string {
   return fs.readFileSync(path.join(repoRoot, relPath), 'utf8');
 }
 
-describe('Phase 6 Release Readiness, Tauri Icons, CI & SEO Docs (TDD)', () => {
-  it('provides valid Windows .ico, macOS .icns, and PNG icon assets configured in tauri.conf.json', () => {
+describe('Release Readiness, Multi-page SEO, Landing Assets & Tauri Config (TDD)', () => {
+  it('provides valid Windows .ico, macOS .icns, and PNG icon assets configured in tauri.conf.json pointing to app/index.html', () => {
     const icoPath = path.join(repoRoot, 'src-tauri/icons/icon.ico');
     expect(fs.existsSync(icoPath)).toBe(true);
     const icoBytes = fs.readFileSync(icoPath);
-    // Windows ICO header: reserved 0x0000, type 0x0001 (little-endian)
     expect(icoBytes.byteLength).toBeGreaterThan(256);
     expect(icoBytes[0]).toBe(0);
     expect(icoBytes[1]).toBe(0);
@@ -28,19 +27,29 @@ describe('Phase 6 Release Readiness, Tauri Icons, CI & SEO Docs (TDD)', () => {
     for (const rel of [
       'public/favicon.png',
       'public/icons/logo-128.png',
+      'public/screenshots/registration.png',
+      'public/screenshots/tables.png',
+      'public/screenshots/timer.png',
+      'public/screenshots/standings.png',
+      'public/screenshots/completed.png',
       'src-tauri/icons/32x32.png',
       'src-tauri/icons/128x128.png',
       'src-tauri/icons/128x128@2x.png',
       'src-tauri/icons/icon.icns'
     ]) {
       const fullPath = path.join(repoRoot, rel);
-      expect(fs.existsSync(fullPath)).toBe(true);
+      expect(fs.existsSync(fullPath), `${rel} must exist`).toBe(true);
       expect(fs.statSync(fullPath).size).toBeGreaterThan(100);
     }
 
     const tauriConf = JSON.parse(readRepoFile('src-tauri/tauri.conf.json')) as {
+      build?: { devUrl?: string; frontendDist?: string };
+      app?: { windows?: Array<{ url?: string }> };
       bundle?: { targets?: string[]; icon?: string[] };
     };
+    expect(tauriConf.build?.devUrl).toBe('http://127.0.0.1:1420/app/');
+    expect(tauriConf.build?.frontendDist).toBe('../dist');
+    expect(tauriConf.app?.windows?.[0]?.url).toBe('app/index.html');
     expect(tauriConf.bundle?.targets).toContain('nsis');
     expect(tauriConf.bundle?.icon).toContain('icons/icon.ico');
   });
@@ -64,16 +73,66 @@ describe('Phase 6 Release Readiness, Tauri Icons, CI & SEO Docs (TDD)', () => {
     expect(seoGuide).toContain('sitemap.xml');
   });
 
-  it('keeps SEO metadata, robots.txt, and sitemap.xml aligned with the production GitHub Pages URL', () => {
+  it('keeps bilingual landing, guides, /app/ entry, SEO metadata, hreflang, sitemap, and robots aligned', () => {
     const baseUrl = 'https://villasana26enrique.github.io/domino-tournament-manager/';
-    const html = readRepoFile('index.html');
+    const landingEn = readRepoFile('index.html');
+    const landingEs = readRepoFile('es/index.html');
+    const guideEn = readRepoFile('guide/index.html');
+    const guideEs = readRepoFile('es/guia/index.html');
+    const appHtml = readRepoFile('app/index.html');
     const robots = readRepoFile('public/robots.txt');
     const sitemap = readRepoFile('public/sitemap.xml');
 
-    expect(html).toContain('<meta name="robots" content="index, follow" />');
-    expect(html).toContain(baseUrl);
+    // Root index keeps Search Console verification, standalone PWA guard & EN/ES hreflang
+    expect(landingEn).toContain('google-site-verification');
+    expect(landingEn).toContain('display-mode: standalone');
+    expect(landingEn).toContain('Organize Domino Tournaments in Minutes');
+    expect(landingEs).toContain('Organiza torneos de dominó en minutos');
+
+    // Verify canonical + OG + no Pro pricing leak on public landing/guide pages
+    const pageSpecs = [
+      { html: landingEn, canonical: baseUrl, lang: 'en', hasHreflang: true },
+      { html: landingEs, canonical: `${baseUrl}es/`, lang: 'es', hasHreflang: true },
+      { html: guideEn, canonical: `${baseUrl}guide/`, lang: 'en', hasHreflang: true },
+      { html: guideEs, canonical: `${baseUrl}es/guia/`, lang: 'es', hasHreflang: true },
+      { html: appHtml, canonical: `${baseUrl}app/`, lang: 'en', hasHreflang: false }
+    ];
+
+    for (const spec of pageSpecs) {
+      expect(spec.html).toContain(`<html lang="${spec.lang}">`);
+      expect(spec.html).toContain('<meta name="robots" content="index, follow" />');
+      expect(spec.html).toContain(`href="${spec.canonical}"`);
+      expect(spec.html).toMatch(/<meta\s+property="og:title"/);
+      expect(spec.html).toContain('<meta name="twitter:card" content="summary_large_image" />');
+      expect(spec.html).toContain('<script type="application/ld+json">');
+      expect(spec.html).not.toMatch(/\bHazte Pro\b|\bGet Pro\b|\$10\b/i);
+      if (spec.hasHreflang) {
+        expect(spec.html).toContain('hreflang="en"');
+        expect(spec.html).toContain('hreflang="es"');
+        expect(spec.html).toContain('hreflang="x-default"');
+      }
+    }
+
+    // All images on landing pages must carry non-empty alt attributes
+    for (const html of [landingEn, landingEs]) {
+      const imgTags = html.match(/<img\b[^>]*>/g) ?? [];
+      expect(imgTags.length).toBeGreaterThanOrEqual(6);
+      for (const tag of imgTags) {
+        expect(tag).toMatch(/\balt="[^"]+"/);
+      }
+    }
+
+    // Robots + Sitemap include all 5 public canonical URLs
     expect(robots).toContain(`${baseUrl}sitemap.xml`);
-    expect(sitemap).toContain(`<loc>${baseUrl}</loc>`);
+    for (const url of [
+      baseUrl,
+      `${baseUrl}es/`,
+      `${baseUrl}guide/`,
+      `${baseUrl}es/guia/`,
+      `${baseUrl}app/`
+    ]) {
+      expect(sitemap).toContain(`<loc>${url}</loc>`);
+    }
     expect(sitemap).toContain('<lastmod>');
   });
 

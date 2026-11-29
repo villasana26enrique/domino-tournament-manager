@@ -44,10 +44,18 @@ const server = http.createServer(async (req, res) => {
     try {
       const stat = await fs.stat(filePath);
       if (stat.isDirectory()) {
+        if (!reqUrl.pathname.endsWith('/')) {
+          res.writeHead(301, { Location: `${reqUrl.pathname}/${reqUrl.search}` });
+          res.end();
+          return;
+        }
         filePath = path.join(filePath, 'index.html');
+        await fs.access(filePath);
       }
     } catch {
-      filePath = path.join(distDir, 'index.html');
+      res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+      res.end('Not Found');
+      return;
     }
 
     const content = await fs.readFile(filePath);

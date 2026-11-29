@@ -1,7 +1,11 @@
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 export default defineConfig({
   base: './',
@@ -27,7 +31,7 @@ export default defineConfig({
         short_name: 'Domino TM',
         description:
           'Free domino tournament manager for rotating pairs, balanced tables, round timer, live brackets, and printable PDF reports.',
-        start_url: './',
+        start_url: './app/',
         scope: './',
         display: 'standalone',
         orientation: 'any',
@@ -52,14 +56,28 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,ico,webmanifest}'],
+        globIgnores: ['screenshots/**'],
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
-        navigateFallback: 'index.html',
+        navigateFallback: 'app/index.html',
+        navigateFallbackAllowlist: [/\/app(\/|$)/],
+        ignoreURLParametersMatching: [/^lang$/, /^demo$/],
         cleanupOutdatedCaches: true,
         clientsClaim: true,
         skipWaiting: true
       }
     })
   ],
+  build: {
+    rollupOptions: {
+      input: {
+        landingEn: path.resolve(__dirname, 'index.html'),
+        landingEs: path.resolve(__dirname, 'es/index.html'),
+        guideEn: path.resolve(__dirname, 'guide/index.html'),
+        guideEs: path.resolve(__dirname, 'es/guia/index.html'),
+        app: path.resolve(__dirname, 'app/index.html')
+      }
+    }
+  },
   clearScreen: false,
   server: {
     port: 1420,

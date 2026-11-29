@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="index, follow" />
+    <meta name="theme-color" content="#065f46" />
+    <title>How to Organize a Rotating-Pairs Domino Tournament — Guide</title>
+    <meta
+      name="description"
+      content="Practical organizer guide for rotating-pairs domino tournaments: choosing Fixed Rounds vs Qualifying + Knockouts, calculating rounds, handling byes, and tie-breaker standings."
+    />
+    <meta
+      name="keywords"
+      content="how to organize domino tournament, rotating pairs domino rules, domino byes schedule, domino standings tiebreaker"
+    />
+    <link
+      rel="canonical"
+      href="https://villasana26enrique.github.io/domino-tournament-manager/guide/"
+    />
+    <link
+      rel="alternate"
+      hreflang="en"
+      href="https://villasana26enrique.github.io/domino-tournament-manager/guide/"
+    />
+    <link
+      rel="alternate"
+      hreflang="es"
+      href="https://villasana26enrique.github.io/domino-tournament-manager/es/guia/"
+    />
+    <link
+      rel="alternate"
+      hreflang="x-default"
+      href="https://villasana26enrique.github.io/domino-tournament-manager/guide/"
+    />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Domino Tournament Manager" />
+    <meta
+      property="og:title"
+      content="How to Organize a Rotating-Pairs Domino Tournament — Guide"
+    />
+    <meta
+      property="og:description"
+      content="Complete practical guide on rotating-pair tables, round calculations, fair resting byes, and standings tie-breakers for club and social domino events."
+    />
+    <meta
+      property="og:url"
+      content="https://villasana26enrique.github.io/domino-tournament-manager/guide/"
+    />
+    <meta
+      property="og:image"
+      content="https://villasana26enrique.github.io/domino-tournament-manager/og-card.png"
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:locale:alternate" content="es_ES" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:title"
+      content="How to Organize a Rotating-Pairs Domino Tournament — Guide"
+    />
+    <meta
+      name="twitter:description"
+      content="Practical guide for rotating pairs, domino tournament formats, round math, byes, and standings."
+    />
+    <meta
+      name="twitter:image"
+      content="https://villasana26enrique.github.io/domino-tournament-manager/og-card.png"
+    />
+    <link rel="icon" type="image/png" href="../favicon.png" />
+    <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png" />
+    <link rel="manifest" href="../manifest.webmanifest" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "headline": "How to Organize a Rotating-Pairs Domino Tournament",
+        "description": "Practical organizer guide covering rotating pairs, Fixed Rounds vs Qualifying + Knockouts, round counts, bye scheduling, and tie-breaker standings.",
+        "inLanguage": "en",
+        "author": {
+          "@type": "Person",
+          "name": "Enrique Villasana"
+        },
+        "mainEntityOfPage": "https://villasana26enrique.github.io/domino-tournament-manager/guide/"
+      }
+    </script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://villasana26enrique.github.io/domino-tournament-manager/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Organizer Guide",
+            "item": "https://villasana26enrique.github.io/domino-tournament-manager/guide/"
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body class="flex min-h-screen flex-col bg-stone-50 text-stone-900 antialiased">
+    <header class="sticky top-0 z-20 border-b border-stone-200 bg-white/95 backdrop-blur-sm">
+      <div class="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-3 sm:px-6">
+        <a href="../" class="flex min-w-0 items-center gap-2.5">
+          <img
+            src="../icons/logo-128.png"
+            alt="Domino Tournament Manager emblem"
+            width="36"
+            height="36"
+            class="h-9 w-9 shrink-0 object-contain"
+          />
+          <div class="min-w-0">
+            <p class="truncate text-sm font-bold tracking-tight text-stone-900">
+              Domino Tournament Manager
+            </p>
+            <p class="hidden truncate text-[11px] text-stone-500 sm:block">Organizer Guide</p>
+          </div>
+        </a>
+
+        <nav class="flex shrink-0 items-center gap-2 sm:gap-3" aria-label="Guide navigation">
+          <a
+            href="../"
+            class="hidden rounded-xl px-3 py-1.5 text-xs font-semibold text-stone-600 hover:bg-stone-100 hover:text-stone-900 sm:inline-flex"
+          >
+            Overview
+          </a>
+          <div
+            class="inline-flex rounded-xl border border-stone-200 bg-stone-100 p-0.5 text-[11px] font-bold"
+            role="group"
+            aria-label="Language switcher"
+          >
+            <span class="rounded-lg bg-white px-2 py-1 text-emerald-900 shadow-xs">EN</span>
+            <a
+              href="../es/guia/"
+              hreflang="es"
+              class="rounded-lg px-2 py-1 text-stone-600 transition hover:text-stone-900"
+            >
+              ES
+            </a>
+          </div>
+          <a
+            href="../app/?lang=en"
+            class="inline-flex items-center rounded-xl bg-emerald-800 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-emerald-700"
+          >
+            Open App
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="flex-1">
+      <article class="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-12">
+        <nav aria-label="Breadcrumb" class="mb-4 text-xs text-stone-500">
+          <a href="../" class="hover:text-emerald-800 hover:underline">Home</a>
+          <span class="mx-1.5">/</span>
+          <span class="font-medium text-stone-800">Organizer Guide</span>
+        </nav>
+
+        <h1 class="text-3xl font-extrabold tracking-tight text-stone-900 sm:text-4xl">
+          How to Organize a Rotating-Pairs Domino Tournament
+        </h1>
+        <p class="mt-3 text-sm leading-relaxed text-stone-600 sm:text-base">
+          Social and club domino tournaments run smoothly when every player stays engaged, tables
+          start on time, and nobody has to argue over pairings or tie-breakers. This guide explains
+          the practical mechanics used inside Domino Tournament Manager.
+        </p>
+
+        <section class="mt-8 space-y-3 rounded-2xl border border-stone-200 bg-white p-6">
+          <h2 class="text-xl font-bold text-emerald-950">1. What are rotating pairs?</h2>
+          <p class="text-sm leading-relaxed text-stone-700">
+            In an individual rotating-pairs tournament, players sign up solo instead of bringing a
+            permanent partner. Every round, players are seated into 4-player tables (Pair A vs Pair
+            B) with a new partner. Even though dominoes are played in pairs at each table, results
+            and standings accumulate individually for every participant.
+          </p>
+          <p class="text-sm leading-relaxed text-stone-700">
+            <strong>Realistic pairing expectations:</strong> A well-designed scheduler avoids
+            repeating the same partner as long as combinatorics allow (for example, up to 5 rounds
+            with 12 or 16 players cleanly yield zero partner repeats). With smaller groups playing
+            many rounds—or late knockout rounds with only 4 or 8 remaining players—some repeats
+            become mathematically unavoidable, so the goal shifts to keeping repeats rare and evenly
+            spread.
+          </p>
+        </section>
+
+        <section class="mt-6 space-y-3 rounded-2xl border border-stone-200 bg-white p-6">
+          <h2 class="text-xl font-bold text-emerald-950">
+            2. Choosing a format: Fixed Rounds vs. Qualifying + Knockouts
+          </h2>
+          <p class="text-sm leading-relaxed text-stone-700">
+            Pick your tournament structure based on headcount and whether your group wants everyone
+            playing until the final buzzer or prefers a bracket rush toward a Grand Final:
+          </p>
+          <ul class="list-disc space-y-2 pl-5 text-sm leading-relaxed text-stone-700">
+            <li>
+              <strong>Fixed Rounds (multiples of 4 only: 8, 12, 16, 20, 24+):</strong> Every player
+              competes in all rounds at the same time with zero byes and no eliminations. Best for
+              friendly gatherings where nobody wants to be knocked out early.
+            </li>
+            <li>
+              <strong>Qualifying + Knockouts (any roster from 4 upward):</strong> Starts with 2
+              qualifying rounds to seed the field, cuts to an exact multiple of 4 (16 → 8 → 4
+              depending on roster size) so knockout tables always have 0 byes, and concludes with a
+              single decisive 4-player Grand Final match.
+            </li>
+          </ul>
+        </section>
+
+        <section class="mt-6 space-y-3 rounded-2xl border border-stone-200 bg-white p-6">
+          <h2 class="text-xl font-bold text-emerald-950">
+            3. How rounds and session duration are calculated
+          </h2>
+          <p class="text-sm leading-relaxed text-stone-700">
+            A typical short club match to 100 points runs comfortably with a <strong>25-minute
+            round timer</strong> (with a 2-minute warning so players know the closing hands are near)
+            plus roughly 4 minutes between rounds for score collection and moving seats.
+          </p>
+          <ul class="list-disc space-y-2 pl-5 text-sm leading-relaxed text-stone-700">
+            <li>
+              <strong>Fixed Rounds (8–24 players):</strong> 4 to 5 rounds usually run ~2 to 2.5
+              hours total—enough separation on the leaderboard without exhausting the group.
+            </li>
+            <li>
+              <strong>Qualifying + Knockouts:</strong> 4 players play 3 rounds; 5–8 players play 3
+              rounds (R1, R2 cut to 4, Grand Final); 9–16 players play 4 rounds (R1, R2 cut to 8,
+              Semifinal, Grand Final); 17+ players cut to 16 → 8 → 4 across 5 rounds.
+            </li>
+          </ul>
+        </section>
+
+        <section class="mt-6 space-y-3 rounded-2xl border border-stone-200 bg-white p-6">
+          <h2 class="text-xl font-bold text-emerald-950">
+            4. When byes are needed and how they stay fair
+          </h2>
+          <p class="text-sm leading-relaxed text-stone-700">
+            Because every domino table seats 4 players, a round can run without byes only when
+            <code>activePlayers</code> is divisible by 4 (or when there is no physical table limit
+            below <code>activePlayers / 4</code>).
+          </p>
+          <p class="text-sm leading-relaxed text-stone-700">
+            For example, with <strong>15 players</strong>, 3 tables seat 12 players and
+            <strong>3 players rest per round</strong>. Fair scheduling tracks cumulative byes per
+            person so nobody rests twice before others rest once (maximum difference of 1 bye), and
+            avoids assigning back-to-back rests whenever enough active players are available. In
+            <em>Qualifying + Knockouts</em>, players resting in Round 1 are prioritized for a
+            qualifying pass or active Round 2 rotation so they are not penalized unfairly.
+          </p>
+        </section>
+
+        <section class="mt-6 space-y-3 rounded-2xl border border-stone-200 bg-white p-6">
+          <h2 class="text-xl font-bold text-emerald-950">
+            5. Scoring, time draws &amp; tie-breaker standings
+          </h2>
+          <p class="text-sm leading-relaxed text-stone-700">
+            Matches play to a <strong>100-point target without artificial capping</strong>: if a
+            pair reaches 134 to 82 on the winning hand, both full scores (134 and 82) count toward
+            point differential.
+          </p>
+          <ul class="list-disc space-y-2 pl-5 text-sm leading-relaxed text-stone-700">
+            <li>
+              <strong>Time expiration (25 min):</strong> When time runs out, tables finish only the
+              hand currently on the table and record exact totals. Equal scores count as a draw (0.5
+              match points each, no sudden death).
+            </li>
+            <li>
+              <strong>Standings tie-breaker order:</strong> Match points (Win = 1, Draw = 0.5, Loss
+              = 0) → Point Differential (PF − PA) → Total Points For (PF) → Wins.
+            </li>
+          </ul>
+        </section>
+
+        <div class="mt-10 rounded-3xl bg-emerald-900 p-7 text-white shadow-lg sm:flex sm:items-center sm:justify-between sm:gap-6">
+          <div>
+            <h2 class="text-xl font-bold">Ready to run these rules automatically?</h2>
+            <p class="mt-1 text-xs text-emerald-100/90">
+              Skip manual pairing sheets — generate tables, timer, and PDF reports in minutes.
+            </p>
+          </div>
+          <a
+            href="../app/?lang=en"
+            class="mt-4 inline-flex shrink-0 items-center rounded-xl bg-amber-400 px-5 py-3 text-sm font-bold text-stone-950 transition hover:bg-amber-300 sm:mt-0"
+          >
+            Create a Free Tournament
+          </a>
+        </div>
+      </article>
+    </main>
+
+    <footer class="border-t border-stone-200 bg-white">
+      <div class="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-4 py-6 text-center text-xs text-stone-500 sm:flex-row sm:px-6 sm:text-left">
+        <p class="font-medium text-stone-700">
+          Domino Tournament Manager · v1.0.0 · © 2026 Enrique Villasana · All rights reserved
+        </p>
+        <div class="flex flex-wrap items-center gap-4">
+          <a href="../" class="hover:text-stone-900 hover:underline">Home</a>
+          <a href="../app/?lang=en" class="font-medium text-emerald-800 hover:underline">
+            Open App
+          </a>
+          <a href="../es/guia/" hreflang="es" class="hover:text-stone-900 hover:underline">
+            Versión en Español
+          </a>
+        </div>
+      </div>
+    </footer>
+
+    <script type="module" src="/src/marketing/landing.ts"></script>
+  </body>
+</html>

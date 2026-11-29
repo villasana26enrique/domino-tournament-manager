@@ -1,7 +1,9 @@
 import { isTauriRuntime } from './runtime-repository.js';
+import { resolveSiteRootPrefix } from './site-paths.js';
 
 export interface RegisterPwaOptions {
   isProduction?: boolean;
+  pathname?: string;
 }
 
 export async function registerPwaServiceWorker(
@@ -31,7 +33,8 @@ export async function registerPwaServiceWorker(
         window.location.reload();
       });
     }
-    await sw.register('./sw.js', { scope: './' });
+    const rootPrefix = resolveSiteRootPrefix(options?.pathname);
+    await sw.register(`${rootPrefix}sw.js`, { scope: rootPrefix });
     return true;
   } catch {
     return false;
