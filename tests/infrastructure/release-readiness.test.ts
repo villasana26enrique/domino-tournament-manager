@@ -73,33 +73,34 @@ describe('Release Readiness, Multi-page SEO, Landing Assets & Tauri Config (TDD)
     expect(seoGuide).toContain('sitemap.xml');
   });
 
-  it('keeps bilingual landing, guides, /app/ entry, SEO metadata, hreflang, sitemap, and robots aligned', () => {
+  it('keeps Spanish-first landing, guides, /app/ entry, dark-default script, SEO metadata, hreflang, sitemap, and robots aligned', () => {
     const baseUrl = 'https://villasana26enrique.github.io/domino-tournament-manager/';
-    const landingEn = readRepoFile('index.html');
-    const landingEs = readRepoFile('es/index.html');
-    const guideEn = readRepoFile('guide/index.html');
-    const guideEs = readRepoFile('es/guia/index.html');
+    const landingEs = readRepoFile('index.html');
+    const guideEs = readRepoFile('guia/index.html');
+    const landingEn = readRepoFile('en/index.html');
+    const guideEn = readRepoFile('en/guide/index.html');
     const appHtml = readRepoFile('app/index.html');
     const robots = readRepoFile('public/robots.txt');
     const sitemap = readRepoFile('public/sitemap.xml');
 
-    // Root index keeps Search Console verification, standalone PWA guard & EN/ES hreflang
-    expect(landingEn).toContain('google-site-verification');
-    expect(landingEn).toContain('display-mode: standalone');
-    expect(landingEn).toContain('Organize Domino Tournaments in Minutes');
+    // Root index is Spanish default, keeps Search Console verification, standalone guard (bypassed with view=landing), and dark-mode bootstrap
+    expect(landingEs).toContain('google-site-verification');
+    expect(landingEs).toContain('display-mode: standalone');
+    expect(landingEs).toContain('view=landing');
     expect(landingEs).toContain('Organiza torneos de dominó en minutos');
+    expect(landingEn).toContain('Organize Domino Tournaments in Minutes');
 
-    // Verify canonical + OG + no Pro pricing leak on public landing/guide pages
     const pageSpecs = [
-      { html: landingEn, canonical: baseUrl, lang: 'en', hasHreflang: true },
-      { html: landingEs, canonical: `${baseUrl}es/`, lang: 'es', hasHreflang: true },
-      { html: guideEn, canonical: `${baseUrl}guide/`, lang: 'en', hasHreflang: true },
-      { html: guideEs, canonical: `${baseUrl}es/guia/`, lang: 'es', hasHreflang: true },
-      { html: appHtml, canonical: `${baseUrl}app/`, lang: 'en', hasHreflang: false }
+      { html: landingEs, canonical: baseUrl, lang: 'es', hasHreflang: true },
+      { html: guideEs, canonical: `${baseUrl}guia/`, lang: 'es', hasHreflang: true },
+      { html: landingEn, canonical: `${baseUrl}en/`, lang: 'en', hasHreflang: true },
+      { html: guideEn, canonical: `${baseUrl}en/guide/`, lang: 'en', hasHreflang: true },
+      { html: appHtml, canonical: `${baseUrl}app/`, lang: 'es', hasHreflang: false }
     ];
 
     for (const spec of pageSpecs) {
-      expect(spec.html).toContain(`<html lang="${spec.lang}">`);
+      expect(spec.html).toMatch(new RegExp(`<html\\s+[^>]*lang="${spec.lang}"`));
+      expect(spec.html).toContain('domino_tm_theme_v1');
       expect(spec.html).toContain('<meta name="robots" content="index, follow" />');
       expect(spec.html).toContain(`href="${spec.canonical}"`);
       expect(spec.html).toMatch(/<meta\s+property="og:title"/);
@@ -107,14 +108,14 @@ describe('Release Readiness, Multi-page SEO, Landing Assets & Tauri Config (TDD)
       expect(spec.html).toContain('<script type="application/ld+json">');
       expect(spec.html).not.toMatch(/\bHazte Pro\b|\bGet Pro\b|\$10\b/i);
       if (spec.hasHreflang) {
-        expect(spec.html).toContain('hreflang="en"');
         expect(spec.html).toContain('hreflang="es"');
+        expect(spec.html).toContain('hreflang="en"');
         expect(spec.html).toContain('hreflang="x-default"');
       }
     }
 
     // All images on landing pages must carry non-empty alt attributes
-    for (const html of [landingEn, landingEs]) {
+    for (const html of [landingEs, landingEn]) {
       const imgTags = html.match(/<img\b[^>]*>/g) ?? [];
       expect(imgTags.length).toBeGreaterThanOrEqual(6);
       for (const tag of imgTags) {
@@ -122,13 +123,13 @@ describe('Release Readiness, Multi-page SEO, Landing Assets & Tauri Config (TDD)
       }
     }
 
-    // Robots + Sitemap include all 5 public canonical URLs
+    // Robots + Sitemap include all 5 canonical URLs
     expect(robots).toContain(`${baseUrl}sitemap.xml`);
     for (const url of [
       baseUrl,
-      `${baseUrl}es/`,
-      `${baseUrl}guide/`,
-      `${baseUrl}es/guia/`,
+      `${baseUrl}guia/`,
+      `${baseUrl}en/`,
+      `${baseUrl}en/guide/`,
       `${baseUrl}app/`
     ]) {
       expect(sitemap).toContain(`<loc>${url}</loc>`);

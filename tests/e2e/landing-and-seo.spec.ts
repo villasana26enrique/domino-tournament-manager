@@ -2,8 +2,8 @@ import { expect, test } from '@playwright/test';
 
 const BASE_PROD_URL = 'https://villasana26enrique.github.io/domino-tournament-manager/';
 
-test.describe('Landing Pages, Bilingual Guides, SEO & Legacy Standalone Transition (E2E)', () => {
-  test('renders /, /es/, /guide/, /es/guia/ with valid SEO metadata, real screenshots, zero console errors, and 0px mobile overflow', async ({
+test.describe('Spanish-Default Landing, Guides, Dark Mode, SEO & /app/ Navigation (E2E)', () => {
+  test('renders /, /guia/, /en/, /en/guide/ in default dark mode with valid SEO metadata, real screenshots, zero console errors, and 0px mobile overflow', async ({
     page
   }) => {
     const errors: string[] = [];
@@ -17,30 +17,30 @@ test.describe('Landing Pages, Bilingual Guides, SEO & Legacy Standalone Transiti
     const pagesToVerify = [
       {
         path: '/',
-        lang: 'en',
-        expectedHeading: 'Organize Domino Tournaments in Minutes',
+        lang: 'es',
+        expectedHeading: 'Organiza torneos de dominó en minutos',
         canonical: BASE_PROD_URL,
         expectScreenshots: true
       },
       {
-        path: '/es/',
+        path: '/guia/',
         lang: 'es',
-        expectedHeading: 'Organiza torneos de dominó en minutos',
-        canonical: `${BASE_PROD_URL}es/`,
-        expectScreenshots: true
-      },
-      {
-        path: '/guide/',
-        lang: 'en',
-        expectedHeading: 'How to Organize a Rotating-Pairs Domino Tournament',
-        canonical: `${BASE_PROD_URL}guide/`,
+        expectedHeading: 'Cómo organizar un torneo de dominó con parejas rotativas',
+        canonical: `${BASE_PROD_URL}guia/`,
         expectScreenshots: false
       },
       {
-        path: '/es/guia/',
-        lang: 'es',
-        expectedHeading: 'Cómo organizar un torneo de dominó con parejas rotativas',
-        canonical: `${BASE_PROD_URL}es/guia/`,
+        path: '/en/',
+        lang: 'en',
+        expectedHeading: 'Organize Domino Tournaments in Minutes',
+        canonical: `${BASE_PROD_URL}en/`,
+        expectScreenshots: true
+      },
+      {
+        path: '/en/guide/',
+        lang: 'en',
+        expectedHeading: 'How to Organize a Rotating-Pairs Domino Tournament',
+        canonical: `${BASE_PROD_URL}en/guide/`,
         expectScreenshots: false
       }
     ];
@@ -49,11 +49,12 @@ test.describe('Landing Pages, Bilingual Guides, SEO & Legacy Standalone Transiti
       const response = await page.goto(target.path, { waitUntil: 'networkidle' });
       expect(response?.status(), `HTTP status for ${target.path}`).toBe(200);
       await expect(page.locator('html')).toHaveAttribute('lang', target.lang);
+      await expect(page.locator('html')).toHaveClass(/dark/);
       await expect(page.getByRole('heading', { level: 1 })).toContainText(target.expectedHeading);
 
       await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', target.canonical);
-      await expect(page.locator('link[rel="alternate"][hreflang="en"]')).toHaveCount(1);
       await expect(page.locator('link[rel="alternate"][hreflang="es"]')).toHaveCount(1);
+      await expect(page.locator('link[rel="alternate"][hreflang="en"]')).toHaveCount(1);
       await expect(page.locator('link[rel="alternate"][hreflang="x-default"]')).toHaveCount(1);
       await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
         'content',
@@ -64,7 +65,7 @@ test.describe('Landing Pages, Bilingual Guides, SEO & Legacy Standalone Transiti
       // No Pro upsells/pricing leaked on landing pages
       await expect(page.getByText(/Hazte Pro|Get Pro|\$10/i)).toHaveCount(0);
 
-      // Verify zero horizontal overflow across current viewport (runs on both desktop 1280px & mobile 390px)
+      // Zero horizontal overflow in dark mode on desktop & mobile viewports
       const docOverflow = await page.evaluate(
         () => document.documentElement.scrollWidth - window.innerWidth
       );
@@ -93,22 +94,42 @@ test.describe('Landing Pages, Bilingual Guides, SEO & Legacy Standalone Transiti
     expect(errors, `Console/page errors detected: ${errors.join('; ')}`).toEqual([]);
   });
 
-  test('switches cleanly between EN/ES pages and launches /app/ in the chosen language', async ({
+  test('toggles dark <-> light theme persistently across landing & /app/, switches ES <-> EN, and navigates back via footer Acerca de link', async ({
     page
   }) => {
     await page.goto('/');
-    await page.getByRole('link', { name: 'ES', exact: true }).click();
-    await expect(page).toHaveURL(/\/es\/$/);
-    await expect(page.getByRole('heading', { level: 1 })).toContainText(
-      'Organiza torneos de dominó en minutos'
-    );
+    await expect(page.locator('html')).toHaveClass(/dark/);
+
+    // Switch landing to Light mode -> persists across navigation to /app/?lang=es
+    await page.getByRole('button', { name: 'Cambiar a modo claro' }).click();
+    await expect(page.locator('html')).not.toHaveClass(/dark/);
 
     await page.getByRole('link', { name: 'Crear torneo gratis' }).first().click();
     await expect(page).toHaveURL(/\/app\/\?lang=es$/);
     await expect(page.getByText('Organiza tu torneo de dominó en minutos')).toBeVisible();
+    await expect(page.locator('html')).not.toHaveClass(/dark/);
+
+    // Toggle back to Dark mode inside /app/
+    await page.getByRole('button', { name: 'Cambiar a modo oscuro' }).click();
+    await expect(page.locator('html')).toHaveClass(/dark/);
+
+    // Footer "Acerca de" navigates cleanly back to Spanish landing (?view=landing)
+    await page.getByRole('contentinfo').getByRole('link', { name: 'Acerca de' }).click();
+    await expect(page).toHaveURL(/\?view=landing$/);
+    await expect(page.getByRole('heading', { level: 1 })).toContainText(
+      'Organiza torneos de dominó en minutos'
+    );
+    await expect(page.locator('html')).toHaveClass(/dark/);
+
+    // Switch to English landing /en/ and launch /app/?lang=en
+    await page.getByRole('link', { name: 'EN', exact: true }).click();
+    await expect(page).toHaveURL(/\/en\/$/);
+    await page.getByRole('link', { name: 'Create a Free Tournament' }).first().click();
+    await expect(page).toHaveURL(/\/app\/\?lang=en$/);
+    await expect(page.getByText('Run your domino tournament in minutes')).toBeVisible();
   });
 
-  test('shows returning-user banner when local tournaments exist and redirects legacy standalone PWAs straight to /app/', async ({
+  test('shows returning-user banner on /, respects ?view=landing in standalone, and auto-routes legacy standalone PWAs to /app/', async ({
     page
   }) => {
     // Seed an existing tournament at "/" (exact pre-migration origin storage)
@@ -151,12 +172,14 @@ test.describe('Landing Pages, Bilingual Guides, SEO & Legacy Standalone Transiti
     });
 
     await page.reload();
-    await expect(page.getByText(/1 saved tournament\(s\)/i)).toBeVisible();
-    await page.getByRole('link', { name: /Resume my tournaments/i }).click();
-    await expect(page).toHaveURL(/\/app\/$/);
+    await expect(page.getByText(/1 torneo\(s\) guardado\(s\)/i)).toBeVisible();
+    await page.getByRole('link', { name: /Ir a mis torneos/i }).click();
+    await expect(page).toHaveURL(/\/app\/\?lang=es$/);
     await expect(page.getByText('Copa Legacy Vecinos')).toBeVisible();
 
-    // Emulate an already-installed standalone PWA opening "/" -> auto-routes cleanly to /app/
+    // Emulate an already-installed standalone PWA:
+    // - "/?view=landing" stays on landing (so footer "Acerca de" works inside installed PWA!)
+    // - "/" without ?view=landing auto-routes directly to /app/ preserving saved data
     await page.addInitScript(() => {
       window.matchMedia = ((query: string) =>
         ({
@@ -170,6 +193,12 @@ test.describe('Landing Pages, Bilingual Guides, SEO & Legacy Standalone Transiti
           dispatchEvent: () => false
         }) as MediaQueryList) as typeof window.matchMedia;
     });
+
+    await page.goto('/?view=landing');
+    await expect(page).toHaveURL(/\?view=landing$/);
+    await expect(page.getByRole('heading', { level: 1 })).toContainText(
+      'Organiza torneos de dominó en minutos'
+    );
 
     await page.goto('/');
     await expect(page).toHaveURL(/\/app\/$/);

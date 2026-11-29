@@ -5,36 +5,36 @@
 >
   <url>
     <loc>https://villasana26enrique.github.io/domino-tournament-manager/</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://villasana26enrique.github.io/domino-tournament-manager/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://villasana26enrique.github.io/domino-tournament-manager/es/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://villasana26enrique.github.io/domino-tournament-manager/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://villasana26enrique.github.io/domino-tournament-manager/en/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://villasana26enrique.github.io/domino-tournament-manager/" />
     <lastmod>2026-11-29</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://villasana26enrique.github.io/domino-tournament-manager/es/</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://villasana26enrique.github.io/domino-tournament-manager/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://villasana26enrique.github.io/domino-tournament-manager/es/" />
+    <loc>https://villasana26enrique.github.io/domino-tournament-manager/en/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://villasana26enrique.github.io/domino-tournament-manager/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://villasana26enrique.github.io/domino-tournament-manager/en/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://villasana26enrique.github.io/domino-tournament-manager/" />
     <lastmod>2026-11-29</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://villasana26enrique.github.io/domino-tournament-manager/guide/</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://villasana26enrique.github.io/domino-tournament-manager/guide/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://villasana26enrique.github.io/domino-tournament-manager/es/guia/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://villasana26enrique.github.io/domino-tournament-manager/guide/" />
+    <loc>https://villasana26enrique.github.io/domino-tournament-manager/guia/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://villasana26enrique.github.io/domino-tournament-manager/guia/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://villasana26enrique.github.io/domino-tournament-manager/en/guide/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://villasana26enrique.github.io/domino-tournament-manager/guia/" />
     <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://villasana26enrique.github.io/domino-tournament-manager/es/guia/</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://villasana26enrique.github.io/domino-tournament-manager/guide/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://villasana26enrique.github.io/domino-tournament-manager/es/guia/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://villasana26enrique.github.io/domino-tournament-manager/guide/" />
+    <loc>https://villasana26enrique.github.io/domino-tournament-manager/en/guide/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://villasana26enrique.github.io/domino-tournament-manager/guia/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://villasana26enrique.github.io/domino-tournament-manager/en/guide/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://villasana26enrique.github.io/domino-tournament-manager/guia/" />
     <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>

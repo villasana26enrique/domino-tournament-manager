@@ -30,14 +30,14 @@ export default defineConfig({
         name: 'Domino Tournament Manager',
         short_name: 'Domino TM',
         description:
-          'Free domino tournament manager for rotating pairs, balanced tables, round timer, live brackets, and printable PDF reports.',
+          'Organizador gratuito de torneos de dominó con parejas rotativas, mesas automáticas, cronómetro, llave visual y reportes PDF sin internet.',
         start_url: './app/',
         scope: './',
         display: 'standalone',
         orientation: 'any',
         theme_color: '#065f46',
-        background_color: '#fafaf9',
-        lang: 'en',
+        background_color: '#0b1210',
+        lang: 'es',
         categories: ['games', 'sports', 'utilities'],
         icons: [
           {
@@ -70,10 +70,10 @@ export default defineConfig({
   build: {
     rollupOptions: {
       input: {
-        landingEn: path.resolve(__dirname, 'index.html'),
-        landingEs: path.resolve(__dirname, 'es/index.html'),
-        guideEn: path.resolve(__dirname, 'guide/index.html'),
-        guideEs: path.resolve(__dirname, 'es/guia/index.html'),
+        landingEs: path.resolve(__dirname, 'index.html'),
+        guideEs: path.resolve(__dirname, 'guia/index.html'),
+        landingEn: path.resolve(__dirname, 'en/index.html'),
+        guideEn: path.resolve(__dirname, 'en/guide/index.html'),
         app: path.resolve(__dirname, 'app/index.html')
       }
     }

@@ -12,6 +12,10 @@ export const es: Translations = {
     installApp: 'Instalar app',
     getPro: 'Hazte Pro ($10)',
     proActive: 'Pro',
+    switchToLight: 'Cambiar a modo claro',
+    switchToDark: 'Cambiar a modo oscuro',
+    footerAbout: 'Acerca de',
+    footerGuide: 'Guía de torneos',
     footerLicense: 'Todos los derechos reservados'
   },
   home: {

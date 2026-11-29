@@ -10,6 +10,10 @@ export const en = {
     installApp: 'Install app',
     getPro: 'Get Pro ($10)',
     proActive: 'Pro',
+    switchToLight: 'Switch to light mode',
+    switchToDark: 'Switch to dark mode',
+    footerAbout: 'About',
+    footerGuide: 'Tournament Guide',
     footerLicense: 'All rights reserved'
   },
   home: {

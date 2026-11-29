@@ -1,24 +1,35 @@
 <!doctype html>
-<html lang="en">
+<html lang="es" class="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="index, follow" />
     <meta name="theme-color" content="#065f46" />
+    <script>
+      (function () {
+        try {
+          var saved = window.localStorage && window.localStorage.getItem('domino_tm_theme_v1');
+          var theme = saved === 'light' ? 'light' : 'dark';
+          document.documentElement.classList.toggle('dark', theme === 'dark');
+          document.documentElement.dataset.theme = theme;
+          document.documentElement.style.colorScheme = theme;
+        } catch (e) {}
+      })();
+    </script>
     <meta
       name="keywords"
-      content="domino tournament manager, rotating pairs domino, torneo de domino, parejas rotativas, bracket generator, domino pwa"
+      content="domino tournament manager, parejas rotativas, torneo de domino, generador de mesas, pwa domino"
     />
     <meta
       name="description"
-      content="Launch Domino Tournament Manager offline in your browser or installable PWA: rotating pairs, automatic tables, 25-minute round timer, live standings, and PDF reports."
+      content="Abre Domino Tournament Manager sin internet en tu navegador o PWA instalada: parejas rotativas, mesas automáticas, reloj de 25 minutos, clasificación en vivo y reportes PDF."
     />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Domino Tournament Manager" />
-    <meta property="og:title" content="Domino Tournament Manager App — Rotating Pairs &amp; Brackets" />
+    <meta property="og:title" content="Domino Tournament Manager App — Parejas Rotativas y Llaves" />
     <meta
       property="og:description"
-      content="Run rotating-pair domino tournaments in minutes: balanced tables, 25-minute timer, live standings, and printable PDF reports."
+      content="Organiza torneos de dominó con parejas rotativas en minutos: mesas balanceadas, cronómetro de 25 min, tabla en vivo y reportes PDF."
     />
     <meta
       property="og:url"
@@ -30,13 +41,13 @@
     />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:locale" content="en_US" />
-    <meta property="og:locale:alternate" content="es_ES" />
+    <meta property="og:locale" content="es_ES" />
+    <meta property="og:locale:alternate" content="en_US" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Domino Tournament Manager App — Rotating Pairs &amp; Brackets" />
+    <meta name="twitter:title" content="Domino Tournament Manager App — Parejas Rotativas y Llaves" />
     <meta
       name="twitter:description"
-      content="Rotating-pair domino tournament generator with live brackets, round timer, and printable PDF reports."
+      content="Generador gratuito de torneos de dominó con parejas rotativas, llave en vivo, cronómetro y reportes PDF."
     />
     <meta
       name="twitter:image"
@@ -49,7 +60,7 @@
       rel="canonical"
       href="https://villasana26enrique.github.io/domino-tournament-manager/app/"
     />
-    <title>Domino Tournament Manager App — Rotating Pairs &amp; Brackets</title>
+    <title>Domino Tournament Manager App — Parejas Rotativas y Llaves</title>
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -57,13 +68,13 @@
         "name": "Domino Tournament Manager",
         "applicationCategory": "SportsApplication",
         "operatingSystem": "Web, Windows, Android, iOS, macOS",
-        "inLanguage": ["en", "es"],
+        "inLanguage": ["es", "en"],
         "offers": {
           "@type": "Offer",
           "price": "0",
           "priceCurrency": "USD"
         },
-        "description": "Offline-capable domino tournament manager for rotating pairs with balanced tables, round timer, live brackets, and printable PDF reports.",
+        "description": "Aplicación offline para organizar torneos de dominó con parejas rotativas, mesas balanceadas, cronómetro de 25 minutos, llaves en vivo y reportes PDF.",
         "url": "https://villasana26enrique.github.io/domino-tournament-manager/app/"
       }
     </script>

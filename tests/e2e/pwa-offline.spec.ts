@@ -42,10 +42,11 @@ test.describe('PWA Installability, /app/ Route, IndexedDB Recovery & Real Offlin
       expect(response.status(), `Expected 200 for ${assetPath}`).toBe(200);
     }
 
-    const manifestResp = await page.request.get('/manifest.webmanifest');
+      const manifestResp = await page.request.get('/manifest.webmanifest');
     const manifestJson = (await manifestResp.json()) as {
       id: string;
       name: string;
+      lang: string;
       start_url: string;
       scope: string;
       display: string;
@@ -53,6 +54,7 @@ test.describe('PWA Installability, /app/ Route, IndexedDB Recovery & Real Offlin
     };
     expect(manifestJson.id).toBe('./');
     expect(manifestJson.name).toBe('Domino Tournament Manager');
+    expect(manifestJson.lang).toBe('es');
     expect(manifestJson.start_url).toBe('./app/');
     expect(manifestJson.scope).toBe('./');
     expect(manifestJson.display).toBe('standalone');

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="es" class="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -12,23 +12,32 @@
     <script>
       (function () {
         try {
+          var saved = window.localStorage && window.localStorage.getItem('domino_tm_theme_v1');
+          var theme = saved === 'light' ? 'light' : 'dark';
+          document.documentElement.classList.toggle('dark', theme === 'dark');
+          document.documentElement.dataset.theme = theme;
+          document.documentElement.style.colorScheme = theme;
+
+          var wantsLanding =
+            window.location.search &&
+            new URLSearchParams(window.location.search).get('view') === 'landing';
           var standalone =
             (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
             window.navigator.standalone === true;
-          if (standalone) {
+          if (standalone && !wantsLanding) {
             window.location.replace('./app/' + (window.location.search || ''));
           }
         } catch (e) {}
       })();
     </script>
-    <title>Organize Domino Tournaments in Minutes — Domino Tournament Manager</title>
+    <title>Organiza torneos de dominó en minutos — Domino Tournament Manager</title>
     <meta
       name="description"
-      content="Free offline-ready domino tournament organizer for rotating pairs: automatic balanced tables, fair byes, 25-minute round timer, live standings, and PDF reports."
+      content="Organizador gratuito de torneos de dominó con parejas rotativas: mesas automáticas balanceadas, descansos justos, cronómetro de 25 minutos, clasificación en vivo y reportes PDF sin internet."
     />
     <meta
       name="keywords"
-      content="domino tournament manager, rotating pairs domino generator, domino bracket maker, domino table scheduler, offline domino PWA"
+      content="organizar torneo de domino, parejas rotativas domino, generador de mesas domino, torneo domino gratis, aplicacion domino sin internet"
     />
     <link
       rel="canonical"
@@ -36,13 +45,13 @@
     />
     <link
       rel="alternate"
-      hreflang="en"
+      hreflang="es"
       href="https://villasana26enrique.github.io/domino-tournament-manager/"
     />
     <link
       rel="alternate"
-      hreflang="es"
-      href="https://villasana26enrique.github.io/domino-tournament-manager/es/"
+      hreflang="en"
+      href="https://villasana26enrique.github.io/domino-tournament-manager/en/"
     />
     <link
       rel="alternate"
@@ -53,11 +62,11 @@
     <meta property="og:site_name" content="Domino Tournament Manager" />
     <meta
       property="og:title"
-      content="Organize Domino Tournaments in Minutes — Domino Tournament Manager"
+      content="Organiza torneos de dominó en minutos — Domino Tournament Manager"
     />
     <meta
       property="og:description"
-      content="Automatic balanced tables, rotating pairs, round timer, live standings, and printable PDF rules &amp; reports — free and offline-ready."
+      content="Arma mesas balanceadas con parejas rotativas, controla el reloj de 25 min, sigue la clasificación en vivo y descarga reglamentos y reportes PDF gratis."
     />
     <meta
       property="og:url"
@@ -69,16 +78,16 @@
     />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:locale" content="en_US" />
-    <meta property="og:locale:alternate" content="es_ES" />
+    <meta property="og:locale" content="es_ES" />
+    <meta property="og:locale:alternate" content="en_US" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta
       name="twitter:title"
-      content="Organize Domino Tournaments in Minutes — Domino Tournament Manager"
+      content="Organiza torneos de dominó en minutos — Domino Tournament Manager"
     />
     <meta
       name="twitter:description"
-      content="Rotating-pair domino tournament generator with balanced tables, 25-minute timer, live standings, and PDF reports."
+      content="Generador gratuito de torneos de dominó con parejas rotativas, mesas automáticas, cronómetro y reportes PDF."
     />
     <meta
       name="twitter:image"
@@ -94,14 +103,14 @@
         "name": "Domino Tournament Manager",
         "applicationCategory": "SportsApplication",
         "operatingSystem": "Web, Windows, Android, iOS, macOS",
-        "inLanguage": ["en", "es"],
+        "inLanguage": ["es", "en"],
         "offers": {
           "@type": "Offer",
           "price": "0",
           "priceCurrency": "USD"
         },
-        "description": "Free rotating-pairs domino tournament manager with automatic balanced tables, fair bye scheduling, 25-minute round timer, live standings, and printable PDF reports.",
-        "url": "https://villasana26enrique.github.io/domino-tournament-manager/app/"
+        "description": "Organizador gratuito de torneos de dominó con parejas rotativas, mesas balanceadas, descansos justos, cronómetro de 25 minutos, clasificación en vivo y reportes PDF sin internet.",
+        "url": "https://villasana26enrique.github.io/domino-tournament-manager/app/?lang=es"
       }
     </script>
     <script type="application/ld+json">
@@ -111,34 +120,34 @@
         "mainEntity": [
           {
             "@type": "Question",
-            "name": "How many participants can join a tournament?",
+            "name": "¿Cuántos jugadores pueden participar en un torneo?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Any number from 4 players upward. Multiples of 4 (8, 12, 16, 20, 24+) fill exact 4-player tables with zero byes, while non-multiples of 4 automatically use Qualifying + Knockouts with balanced resting rotations."
+              "text": "Cualquier cantidad desde 4 jugadores en adelante. Los múltiplos de 4 (8, 12, 16, 20, 24+) arman mesas exactas sin descansos, y las cantidades no divisibles entre 4 usan automáticamente Clasificatoria + Eliminaciones con rotación justa de descansos."
             }
           },
           {
             "@type": "Question",
-            "name": "How do rotating pairs work?",
+            "name": "¿Cómo funcionan las parejas rotativas?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Each player registers individually and receives a new partner every round. The pairing engine scores candidate tables to minimize repeated partners and repeated opponents based on player count and round count."
+              "text": "Cada participante se inscribe de forma individual y cambia de compañero en cada ronda. El motor evalúa miles de mesas candidatas para minimizar compañeros y rivales repetidos según el número de jugadores y rondas."
             }
           },
           {
             "@type": "Question",
-            "name": "Does it work without internet and can I install it as a PWA?",
+            "name": "¿Funciona sin internet y se puede instalar como PWA?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Yes. Once opened in your browser or installed as a Progressive Web App on Android, iPhone, macOS, or Windows, tournaments, timers, standings, and PDF exports run 100% offline."
+              "text": "Sí. Una vez abierta en Chrome, Edge o Safari, puedes instalarla en la pantalla de inicio de tu teléfono o computadora y dirigir el torneo entero completamente sin internet."
             }
           },
           {
             "@type": "Question",
-            "name": "Where are tournaments stored and can I back them up?",
+            "name": "¿Dónde se guardan los torneos y cómo se respaldan?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Tournaments are auto-saved locally in your device browser using both localStorage and an IndexedDB mirror, with one-click JSON backup export and import so you can transfer or archive any tournament."
+              "text": "Cada cambio se guarda automáticamente en el dispositivo mediante localStorage más un espejo en IndexedDB, y puedes descargar una copia de respaldo en archivo JSON con un toque para transferir o archivar tus torneos."
             }
           }
         ]
@@ -146,13 +155,12 @@
     </script>
   </head>
   <body class="flex min-h-screen flex-col bg-stone-50 text-stone-900 antialiased">
-    <!-- Top Header -->
     <header class="sticky top-0 z-20 border-b border-stone-200 bg-white/95 backdrop-blur-sm">
-      <div class="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-3 sm:px-6">
-        <a href="./" class="flex min-w-0 items-center gap-2.5">
+      <div class="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3 py-3 sm:px-6">
+        <a href="./?view=landing" class="flex min-w-0 items-center gap-2.5">
           <img
             src="./icons/logo-128.png"
-            alt="Domino Tournament Manager crown and dominoes emblem"
+            alt="Emblema de Domino Tournament Manager con corona y fichas de dominó"
             width="36"
             height="36"
             class="h-9 w-9 shrink-0 object-contain"
@@ -162,94 +170,133 @@
               Domino Tournament Manager
             </p>
             <p class="hidden truncate text-[11px] text-stone-500 sm:block">
-              Rotating pairs · Built for clubs &amp; social tournaments
+              Parejas rotativas · Para clubes y torneos entre amigos
             </p>
           </div>
         </a>
 
-        <nav class="flex shrink-0 items-center gap-2 sm:gap-3" aria-label="Primary navigation">
+        <nav class="flex shrink-0 items-center gap-1.5 sm:gap-2.5" aria-label="Navegación principal">
           <a
-            href="./guide/"
+            href="./guia/"
             class="hidden rounded-xl px-3 py-1.5 text-xs font-semibold text-stone-600 transition hover:bg-stone-100 hover:text-stone-900 sm:inline-flex"
           >
-            Tournament Guide
+            Guía de torneos
           </a>
+          <button
+            type="button"
+            data-theme-toggle
+            aria-label="Cambiar a modo claro"
+            aria-pressed="true"
+            class="inline-flex items-center justify-center rounded-xl border border-stone-200 bg-stone-100 p-1.5 text-stone-600 transition hover:bg-stone-200 hover:text-stone-900"
+          >
+            <svg
+              data-theme-icon="sun"
+              class="h-4 w-4 text-amber-400"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2" />
+              <path d="M12 20v2" />
+              <path d="m4.93 4.93 1.41 1.41" />
+              <path d="m17.66 17.66 1.41 1.41" />
+              <path d="M2 12h2" />
+              <path d="M20 12h2" />
+              <path d="m6.34 17.66-1.41 1.41" />
+              <path d="m19.07 4.93-1.41 1.41" />
+            </svg>
+            <svg
+              data-theme-icon="moon"
+              class="hidden h-4 w-4 text-stone-700"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+            </svg>
+          </button>
           <div
             class="inline-flex rounded-xl border border-stone-200 bg-stone-100 p-0.5 text-[11px] font-bold"
             role="group"
-            aria-label="Language switcher"
+            aria-label="Selector de idioma"
           >
-            <span class="rounded-lg bg-white px-2 py-1 text-emerald-900 shadow-xs">EN</span>
             <a
-              href="./es/"
-              hreflang="es"
+              href="./en/"
+              hreflang="en"
               class="rounded-lg px-2 py-1 text-stone-600 transition hover:text-stone-900"
             >
-              ES
+              EN
             </a>
+            <span class="rounded-lg bg-white px-2 py-1 text-emerald-900 shadow-xs">ES</span>
           </div>
           <a
-            href="./app/?lang=en"
-            class="inline-flex items-center rounded-xl bg-emerald-800 px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-emerald-700"
+            href="./app/?lang=es"
+            class="inline-flex items-center rounded-xl bg-emerald-800 px-3 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-emerald-700 sm:px-3.5"
           >
-            Open App
+            Abrir app
           </a>
         </nav>
       </div>
     </header>
 
-    <!-- Returning User Banner (only shown if existing localStorage tournaments exist) -->
     <div
       data-returning-banner
       class="hidden border-b border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs text-emerald-950 sm:px-6"
     >
       <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2">
         <p class="font-medium">
-          You have <strong data-returning-count>0</strong> saved tournament(s) stored on this
-          browser.
+          Tienes <strong data-returning-count>0</strong> torneo(s) guardado(s) en este navegador.
         </p>
         <a
-          href="./app/"
+          href="./app/?lang=es"
           class="inline-flex items-center rounded-lg bg-emerald-800 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-emerald-700"
         >
-          Resume my tournaments →
+          Ir a mis torneos →
         </a>
       </div>
     </div>
 
     <main class="flex-1">
-      <!-- Hero Section -->
       <section class="mx-auto max-w-6xl px-4 pt-8 pb-12 sm:px-6 sm:pt-12 sm:pb-16">
         <div class="rounded-3xl bg-gradient-to-br from-emerald-950 via-emerald-900 to-stone-900 p-6 text-white shadow-xl sm:p-10">
           <div class="grid items-center gap-8 lg:grid-cols-12">
             <div class="space-y-5 lg:col-span-6">
               <span class="inline-flex items-center rounded-full border border-amber-400/30 bg-amber-400/15 px-3 py-1 text-xs font-semibold text-amber-300">
-                Free · Rotating Pairs · Offline PWA
+                Gratis · Parejas rotativas · PWA sin internet
               </span>
               <h1 class="text-3xl font-extrabold tracking-tight sm:text-5xl">
-                Organize Domino Tournaments in Minutes
+                Organiza torneos de dominó en minutos
               </h1>
               <p class="max-w-xl text-sm leading-relaxed text-emerald-100/90 sm:text-base">
-                Register individual players, generate balanced 4-player tables with rotating
-                partners each round, run a synchronized 25-minute clock, and follow live standings
-                all the way to the champion.
+                Inscribe a cada jugador, arma mesas automáticas de 4 personas con parejas rotativas
+                en cada ronda, controla el reloj de 25 minutos y sigue la clasificación en vivo
+                hasta conocer al campeón.
               </p>
               <div class="flex flex-wrap items-center gap-3 pt-1">
                 <a
-                  href="./app/?lang=en"
+                  href="./app/?lang=es"
                   class="inline-flex items-center justify-center rounded-xl bg-amber-400 px-5 py-3 text-sm font-bold text-stone-950 shadow-sm transition hover:bg-amber-300"
                 >
-                  Create a Free Tournament
+                  Crear torneo gratis
                 </a>
                 <a
-                  href="./guide/"
+                  href="./guia/"
                   class="inline-flex items-center justify-center rounded-xl border border-white/25 bg-white/10 px-5 py-3 text-sm font-semibold text-white transition hover:bg-white/20"
                 >
-                  Read Organizer Guide
+                  Leer guía del organizador
                 </a>
               </div>
               <p class="text-xs text-emerald-200/80">
-                No account required · Auto-saved locally in your device · Printable PDF reports
+                Sin registro ni cuentas · Guardado automático en tu equipo · Reportes en PDF
               </p>
             </div>
 
@@ -257,7 +304,7 @@
               <div class="overflow-hidden rounded-2xl border border-white/15 bg-stone-950/40 shadow-2xl">
                 <img
                   src="./screenshots/timer.png"
-                  alt="Active domino tournament screen showing balanced rotating-pair tables and a live 25-minute round timer"
+                  alt="Pantalla activa del torneo mostrando mesas equilibradas con parejas rotativas y el cronómetro de 25 minutos en marcha"
                   width="1280"
                   height="820"
                   class="h-auto w-full object-cover"
@@ -268,80 +315,78 @@
         </div>
       </section>
 
-      <!-- Key Benefits -->
       <section class="mx-auto max-w-6xl px-4 py-10 sm:px-6">
         <div class="max-w-2xl space-y-2">
           <h2 class="text-2xl font-bold tracking-tight text-stone-900 sm:text-3xl">
-            Everything an organizer needs at the tables
+            Todo lo que necesitas para dirigir las mesas sin enredos
           </h2>
           <p class="text-sm text-stone-600 sm:text-base">
-            Replace messy spreadsheets and hand-written slips with clear pairings, built-in timing,
-            and verifiable tie-breakers.
+            Olvida las hojas en blanco y los sorteos lentos: emparejamientos claros, reloj visible y
+            criterios de desempate transparentes.
           </p>
         </div>
 
         <div class="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <article class="rounded-2xl border border-stone-200 bg-white p-5 shadow-xs">
-            <h3 class="text-sm font-bold text-emerald-900">Automatic balanced tables</h3>
+            <h3 class="text-sm font-bold text-emerald-900">Organización automática de mesas</h3>
             <p class="mt-1.5 text-xs leading-relaxed text-stone-600">
-              Builds 4-player tables (Pair A vs Pair B) automatically from your player roster and
-              supports optional physical table limits.
+              Crea mesas de 4 jugadores (Pareja A vs Pareja B) al instante y respeta un límite de
+              mesas físicas si el local tiene pocas mesas.
             </p>
           </article>
           <article class="rounded-2xl border border-stone-200 bg-white p-5 shadow-xs">
-            <h3 class="text-sm font-bold text-emerald-900">Fair rotating partners</h3>
+            <h3 class="text-sm font-bold text-emerald-900">Parejas rotativas justas</h3>
             <p class="mt-1.5 text-xs leading-relaxed text-stone-600">
-              Everyone enters solo and rotates partners every round, scoring pairings to minimize
-              repeat teammates and opponents.
+              Todos entran de forma individual y rotan de compañero cada ronda, priorizando reducir
+              compañeros y rivales repetidos.
             </p>
           </article>
           <article class="rounded-2xl border border-stone-200 bg-white p-5 shadow-xs">
-            <h3 class="text-sm font-bold text-emerald-900">Smart rounds &amp; byes</h3>
+            <h3 class="text-sm font-bold text-emerald-900">Rondas y descansos equilibrados</h3>
             <p class="mt-1.5 text-xs leading-relaxed text-stone-600">
-              Exact multiples of 4 play with zero byes; uneven rosters rotate rests fairly without
-              penalizing consecutive rounds when avoidable.
+              Con múltiplos de 4 hay cero descansos; si sobran jugadores, reparte descansos con
+              diferencia máxima de 1 y evitando descansos seguidos.
             </p>
           </article>
           <article class="rounded-2xl border border-stone-200 bg-white p-5 shadow-xs">
-            <h3 class="text-sm font-bold text-emerald-900">25-min timer &amp; alerts</h3>
+            <h3 class="text-sm font-bold text-emerald-900">Cronómetro y avisos</h3>
             <p class="mt-1.5 text-xs leading-relaxed text-stone-600">
-              Built-in round clock with timestamp-safe pause/resume, audio alerts at the 2-minute
-              warning and expiration, plus TV projection mode.
+              Reloj de 25 minutos con pausa segura por marca horaria, aviso a los 2 minutos del
+              cierre, sonido al expirar y modo proyección en TV.
             </p>
           </article>
           <article class="rounded-2xl border border-stone-200 bg-white p-5 shadow-xs">
-            <h3 class="text-sm font-bold text-emerald-900">Transparent standings</h3>
+            <h3 class="text-sm font-bold text-emerald-900">Clasificaciones claras</h3>
             <p class="mt-1.5 text-xs leading-relaxed text-stone-600">
-              Ranks players by match points (win = 1, draw = 0.5), uncapped point differential, and
-              points for, plus recorded audit trail for score edits.
+              Ordena por puntos de partida (victoria = 1, empate = 0.5), diferencia exacta de puntos
+              sin recorte y puntos a favor, con historial de correcciones.
             </p>
           </article>
           <article class="rounded-2xl border border-stone-200 bg-white p-5 shadow-xs">
-            <h3 class="text-sm font-bold text-emerald-900">Rules &amp; PDF reports</h3>
+            <h3 class="text-sm font-bold text-emerald-900">Reglamentos y reportes PDF</h3>
             <p class="mt-1.5 text-xs leading-relaxed text-stone-600">
-              Freezes the official rules snapshot at kick-off and exports printable PDF documents
-              for players and final tournament results.
+              Congela las reglas oficiales al arrancar el torneo y descarga el reglamento y el
+              informe final listos para imprimir o compartir.
             </p>
           </article>
           <article class="rounded-2xl border border-stone-200 bg-white p-5 shadow-xs sm:col-span-2">
-            <h3 class="text-sm font-bold text-emerald-900">Offline-ready &amp; installable</h3>
+            <h3 class="text-sm font-bold text-emerald-900">Funcionamiento sin internet</h3>
             <p class="mt-1.5 text-xs leading-relaxed text-stone-600">
-              Runs in your browser without internet once loaded, installs cleanly as a PWA on phone
-              or laptop, and protects data with IndexedDB mirroring and JSON backups.
+              Se instala como app (PWA) en Android, iPhone, Mac o Windows, opera sin conexión a
+              internet y protege tus torneos con IndexedDB y copias de respaldo JSON.
             </p>
           </article>
         </div>
       </section>
 
-      <!-- How It Works -->
       <section class="border-y border-stone-200 bg-white py-12">
         <div class="mx-auto max-w-6xl px-4 sm:px-6">
           <div class="max-w-2xl space-y-2">
             <h2 class="text-2xl font-bold tracking-tight text-stone-900 sm:text-3xl">
-              How it works in 3 steps
+              Cómo funciona en 3 pasos
             </h2>
             <p class="text-sm text-stone-600">
-              From blank roster to Round 1 tables in less than two minutes.
+              De una lista de nombres a mesas jugando en menos de dos minutos.
             </p>
           </div>
 
@@ -350,20 +395,20 @@
               <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-900 text-sm font-bold text-amber-300">
                 1
               </span>
-              <h3 class="mt-3 text-base font-bold text-stone-900">Register the players</h3>
+              <h3 class="mt-3 text-base font-bold text-stone-900">Registra los jugadores</h3>
               <p class="mt-1.5 text-xs leading-relaxed text-stone-600">
-                Add players one by one or paste a whole WhatsApp list at once. Edit names or remove
-                duplicates before locking the draw.
+                Añade jugadores uno a uno o pega directamente la lista desde WhatsApp. Puedes editar
+                nombres o quitar duplicados antes del sorteo.
               </p>
             </div>
             <div class="rounded-2xl border border-stone-200 bg-stone-50 p-6">
               <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-900 text-sm font-bold text-amber-300">
                 2
               </span>
-              <h3 class="mt-3 text-base font-bold text-stone-900">Generate the tournament</h3>
+              <h3 class="mt-3 text-base font-bold text-stone-900">Genera el torneo</h3>
               <p class="mt-1.5 text-xs leading-relaxed text-stone-600">
-                Preview round counts, estimated time, and Format options (<em>Fixed Rounds</em> or
-                <em>Qualifying + Knockouts</em>), reshuffle if desired, and confirm.
+                Revisa rondas, duración estimada y modalidad (<em>Por rondas</em> o
+                <em>Clasificatoria + Eliminaciones</em>), re-sortea si deseas y confirma.
               </p>
             </div>
             <div class="rounded-2xl border border-stone-200 bg-stone-50 p-6">
@@ -371,25 +416,24 @@
                 3
               </span>
               <h3 class="mt-3 text-base font-bold text-stone-900">
-                Play, score &amp; crown the champion
+                Juega, registra resultados y descubre al campeón
               </h3>
               <p class="mt-1.5 text-xs leading-relaxed text-stone-600">
-                Start the 25-minute clock, record exact table scores, monitor live standings and
-                brackets, and export PDF or PNG results at the finish.
+                Inicia el reloj de 25 minutos, anota los puntajes reales de cada mesa, consulta tabla
+                y llave en vivo y guarda tu PDF o respaldo al cierre.
               </p>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- Real Product Screenshots -->
       <section class="mx-auto max-w-6xl px-4 py-12 sm:px-6">
         <div class="max-w-2xl space-y-2">
           <h2 class="text-2xl font-bold tracking-tight text-stone-900 sm:text-3xl">
-            Real views from the tournament app
+            Capturas reales de la aplicación
           </h2>
           <p class="text-sm text-stone-600">
-            Actual screens captured directly from Domino Tournament Manager.
+            Vistas tomadas directamente dentro de Domino Tournament Manager.
           </p>
         </div>
 
@@ -397,67 +441,67 @@
           <figure class="overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-xs">
             <img
               src="./screenshots/registration.png"
-              alt="Player registration screen with 12 auto-numbered players and quick list paste"
+              alt="Pantalla de registro de participantes con 12 jugadores numerados y pegado rápido de lista"
               width="1280"
               height="820"
               loading="lazy"
               class="h-auto w-full border-b border-stone-100 object-cover"
             />
             <figcaption class="p-4 text-xs text-stone-600">
-              <strong class="font-semibold text-stone-900">1. Player registration:</strong> add
-              individuals or paste rosters line by line with automatic table count feedback.
+              <strong class="font-semibold text-stone-900">1. Registro de participantes:</strong>
+              agrega jugadores uno a uno o pega listas completas con cálculo inmediato de mesas.
             </figcaption>
           </figure>
 
           <figure class="overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-xs">
             <img
               src="./screenshots/tables.png"
-              alt="Tournament preview screen comparing Fixed Rounds and Qualifying plus Knockouts formats"
+              alt="Previsualización de torneo con comparación entre Por rondas y Clasificatoria más Eliminaciones"
               width="1280"
               height="820"
               loading="lazy"
               class="h-auto w-full border-b border-stone-100 object-cover"
             />
             <figcaption class="p-4 text-xs text-stone-600">
-              <strong class="font-semibold text-stone-900">2. Format preview &amp; tables:</strong>
-              review round count, estimated duration, and Round 1 matchups before locking rules.
+              <strong class="font-semibold text-stone-900">2. Modalidad y mesas iniciales:</strong>
+              consulta mesas, tiempo estimado y cruces de Ronda 1 antes de iniciar.
             </figcaption>
           </figure>
 
           <figure class="overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-xs">
             <img
               src="./screenshots/timer.png"
-              alt="Active round view with running 25-minute countdown clock and three balanced tables"
+              alt="Ronda activa con reloj de 25 minutos en cuenta regresiva y tres mesas equilibradas"
               width="1280"
               height="820"
               loading="lazy"
               class="h-auto w-full border-b border-stone-100 object-cover"
             />
             <figcaption class="p-4 text-xs text-stone-600">
-              <strong class="font-semibold text-stone-900">3. Timer &amp; live tables:</strong>
-              countdown clock with 2-minute alert, alarm test, and score entry per table.
+              <strong class="font-semibold text-stone-900">3. Cronómetro y mesas en vivo:</strong>
+              reloj con alerta automática a los 2 minutos y carga directa de resultados por mesa.
             </figcaption>
           </figure>
 
           <figure class="overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-xs">
             <img
               src="./screenshots/standings.png"
-              alt="Live standings table ranking players by match points, wins, draws, points for and against, and differential"
+              alt="Tabla de clasificación en vivo ordenada por puntos de partida, victorias, empates y diferencial"
               width="1280"
               height="820"
               loading="lazy"
               class="h-auto w-full border-b border-stone-100 object-cover"
             />
             <figcaption class="p-4 text-xs text-stone-600">
-              <strong class="font-semibold text-stone-900">4. Live standings:</strong> sorted
-              automatically by match points, point differential, and total points scored.
+              <strong class="font-semibold text-stone-900">4. Clasificación en vivo:</strong>
+              ordenada por puntos de partida, diferencial real de tantos y puntos a favor.
             </figcaption>
           </figure>
 
           <figure class="overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-xs md:col-span-2">
             <img
               src="./screenshots/completed.png"
-              alt="Completed tournament summary showing Individual Champion, Grand Final Winning Pair, statistics, and PDF export buttons"
+              alt="Pantalla final del torneo mostrando Campeón Individual, Pareja Ganadora de la Final, estadísticas y botones PDF y respaldo"
               width="1280"
               height="820"
               loading="lazy"
@@ -465,179 +509,179 @@
             />
             <figcaption class="p-4 text-xs text-stone-600">
               <strong class="font-semibold text-stone-900">
-                5. Final champion screen &amp; exports:
+                5. Pantalla final y descargas:
               </strong>
-              celebrates the Individual Champion and Winning Pair with PDF report, bracket view,
-              WhatsApp summary card, and JSON backup copy.
+              muestra el Campeón Individual, la Pareja Ganadora de la Final, estadísticas, reporte
+              PDF y copia de respaldo JSON.
             </figcaption>
           </figure>
         </div>
       </section>
 
-      <!-- Modalities -->
       <section class="border-y border-stone-200 bg-white py-12">
         <div class="mx-auto max-w-6xl px-4 sm:px-6">
           <div class="flex flex-wrap items-end justify-between gap-4">
             <div class="max-w-2xl space-y-2">
               <h2 class="text-2xl font-bold tracking-tight text-stone-900 sm:text-3xl">
-                Tournament formats built in
+                Modalidades disponibles
               </h2>
               <p class="text-sm text-stone-600">
-                Choose between pure rotating-pair rounds or qualifying into knockout stages.
+                Escoge el formato ideal según la cantidad de participantes y el ambiente de tu
+                jornada.
               </p>
             </div>
             <a
-              href="./guide/"
+              href="./guia/"
               class="text-xs font-semibold text-emerald-800 underline underline-offset-4 hover:text-emerald-950"
             >
-              Read full rules &amp; pairing guide →
+              Leer guía completa de parejas y formatos →
             </a>
           </div>
 
           <div class="mt-7 grid gap-6 md:grid-cols-2">
             <article class="rounded-2xl border border-emerald-200 bg-emerald-50/40 p-6">
               <span class="inline-flex rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-emerald-900">
-                Multiples of 4 · Zero byes
+                Múltiplos de 4 · Cero descansos
               </span>
-              <h3 class="mt-3 text-lg font-bold text-stone-900">Fixed Rounds</h3>
+              <h3 class="mt-3 text-lg font-bold text-stone-900">Por rondas</h3>
               <p class="mt-2 text-xs leading-relaxed text-stone-700">
-                Best when you have 8, 12, 16, 20, or 24+ players. Every participant plays the exact
-                same number of rounds simultaneously with zero byes and no early eliminations.
-                Standings at the end of the final round determine the champion.
+                Ideal cuando son 8, 12, 16, 20 o 24+ jugadores. Todos juegan exactamente la misma
+                cantidad de rondas al mismo tiempo sin descansos ni eliminados. Al cerrar la última
+                ronda, la tabla general define al campeón.
               </p>
             </article>
 
             <article class="rounded-2xl border border-amber-200 bg-amber-50/40 p-6">
               <span class="inline-flex rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-bold text-amber-900">
-                4+ players · Any count
+                Desde 4 jugadores · Cualquier número
               </span>
-              <h3 class="mt-3 text-lg font-bold text-stone-900">Qualifying + Knockouts</h3>
+              <h3 class="mt-3 text-lg font-bold text-stone-900">
+                Clasificatoria + Eliminaciones
+              </h3>
               <p class="mt-2 text-xs leading-relaxed text-stone-700">
-                Works for any roster size from 4 upward (ideal for 10, 15, or 25 players). Opens
-                with 2 qualifying rounds (assigning random R1 resting players a qualifying bye
-                when not divisible by 4), cuts cleanly to a multiple-of-4 knockout bracket (up to 16
-                → 8 → 4), and closes with a 1-match Grand Final.
+                Funciona para cualquier grupo (ideal para 10, 15 o 25 personas). Arranca con 2 rondas
+                clasificatorias (quienes descansan en R1 pasan automáticamente a R2), recorta a un
+                cuadro múltiplo de 4 (hasta 16 → 8 → 4) sin descansos y culmina en una Gran Final de
+                1 partida decisiva.
               </p>
             </article>
           </div>
         </div>
       </section>
 
-      <!-- FAQ -->
       <section class="mx-auto max-w-4xl px-4 py-12 sm:px-6">
         <h2 class="text-2xl font-bold tracking-tight text-stone-900 sm:text-3xl">
-          Frequently asked questions
+          Preguntas frecuentes
         </h2>
         <div class="mt-6 space-y-3">
           <details class="group rounded-2xl border border-stone-200 bg-white p-5">
             <summary class="cursor-pointer list-none font-semibold text-stone-900">
-              How many players do I need to run a tournament?
+              ¿Cuántos participantes se necesitan para crear un torneo?
             </summary>
             <p class="mt-2 text-xs leading-relaxed text-stone-600">
-              At least 4 players (1 domino table). Multiples of 4 unlock <em>Fixed Rounds</em>
-              without byes, while any other number from 4 onward runs <em>Qualifying + Knockouts</em>.
+              Mínimo 4 jugadores (1 mesa). Si la cantidad es múltiplo de 4 puedes elegir
+              <em>Por rondas</em> sin descansos; con cualquier cantidad desde 4 en adelante puedes
+              jugar <em>Clasificatoria + Eliminaciones</em>.
             </p>
           </details>
 
           <details class="group rounded-2xl border border-stone-200 bg-white p-5">
             <summary class="cursor-pointer list-none font-semibold text-stone-900">
-              Does the algorithm guarantee nobody ever repeats a partner?
+              ¿El sistema promete cero compañeros repetidos en todos los casos?
             </summary>
             <p class="mt-2 text-xs leading-relaxed text-stone-600">
-              It prioritizes zero partner repeats first and checks thousands of candidate tables,
-              avoiding repeats whenever mathematically possible (for example, up to 5 rounds with
-              12 or 16 players). When round count exceeds distinct available pairs, it minimizes
-              repeats fairly instead of failing.
+              Prioriza evitar repetir compañero y evalúa miles de combinaciones por ronda; cuando el
+              número de jugadores y rondas lo permite matemáticamente (por ejemplo, hasta 5 rondas
+              con 12 o 16 jugadores), logra cero repeticiones. Si juegan muchas rondas con pocos
+              participantes, minimiza las repeticiones de forma equilibrada.
             </p>
           </details>
 
           <details class="group rounded-2xl border border-stone-200 bg-white p-5">
             <summary class="cursor-pointer list-none font-semibold text-stone-900">
-              When do byes happen and how are they handled?
+              ¿Cuándo hay descansos y cómo se asignan?
             </summary>
             <p class="mt-2 text-xs leading-relaxed text-stone-600">
-              Byes only occur when the active player count is not a multiple of 4 (or if physical
-              tables are capped). The scheduler spreads byes evenly (maximum spread of 1 between
-              players) and avoids back-to-back rests whenever possible.
+              Solo hay descansos cuando el número de jugadores activos no es múltiplo de 4 o cuando
+              limitas la cantidad de mesas físicas. La rotación reparte descansos con diferencia
+              máxima de 1 y evitando descansos consecutivos siempre que sea posible.
             </p>
           </details>
 
           <details class="group rounded-2xl border border-stone-200 bg-white p-5">
             <summary class="cursor-pointer list-none font-semibold text-stone-900">
-              Can I install it as a PWA and use it completely offline?
+              ¿Puedo usarla sin internet e instalarla como PWA?
             </summary>
             <p class="mt-2 text-xs leading-relaxed text-stone-600">
-              Yes. Open the app in Chrome, Edge, or Safari and install it to your home screen or
-              desktop. Once cached, creating tournaments, running the timer, scoring, and exporting
-              PDFs work with zero internet connection.
+              Sí. Abre la aplicación en Chrome, Edge o Safari e instálala en tu pantalla de inicio o
+              escritorio. Una vez cargada, las rondas, el reloj, las tablas y los PDFs funcionan
+              100% sin internet.
             </p>
           </details>
 
           <details class="group rounded-2xl border border-stone-200 bg-white p-5">
             <summary class="cursor-pointer list-none font-semibold text-stone-900">
-              Where are my tournaments saved? Will closing the browser lose them?
+              ¿Cómo se guardan los torneos si cierro el navegador?
             </summary>
             <p class="mt-2 text-xs leading-relaxed text-stone-600">
-              Every action is auto-saved locally on your device using both <code>localStorage</code>
-              and an automatic <code>IndexedDB</code> mirror. Closing the browser does not erase
-              your data, and you can download a JSON backup file anytime to move tournaments to
-              another device.
+              Cada cambio se guarda automáticamente en tu equipo usando <code>localStorage</code> y
+              un espejo automático en <code>IndexedDB</code>. Además puedes descargar una copia de
+              respaldo en JSON al cerrar el torneo para llevar tus datos a otro equipo.
             </p>
           </details>
 
           <details class="group rounded-2xl border border-stone-200 bg-white p-5">
             <summary class="cursor-pointer list-none font-semibold text-stone-900">
-              What happens if the 25-minute round timer expires during a match?
+              ¿Qué ocurre si se agota el reloj de 25 minutos?
             </summary>
             <p class="mt-2 text-xs leading-relaxed text-stone-600">
-              An alert triggers at 2 minutes remaining and again at 00:00. Tables finish only the
-              hand currently in progress and record exact accumulated points; tied scores count as
-              an official draw (0.5 match points each, no sudden death).
+              Suena una alerta previa a los 2 minutos restantes y otra al llegar a 00:00. Cada mesa
+              termina únicamente la mano en curso y registra sus puntos reales; si terminan empatadas
+              queda registrado empate (0.5 puntos de partida, sin muerte súbita).
             </p>
           </details>
         </div>
       </section>
 
-      <!-- Final CTA -->
       <section class="mx-auto max-w-6xl px-4 pb-14 sm:px-6">
         <div class="rounded-3xl border border-emerald-200 bg-emerald-900 p-8 text-center text-white shadow-lg sm:p-12">
           <h2 class="text-2xl font-extrabold tracking-tight sm:text-3xl">
-            Ready for your next domino night?
+            ¿Listo para tu próximo torneo de dominó?
           </h2>
           <p class="mx-auto mt-2 max-w-xl text-sm text-emerald-100/90">
-            Set up players, generate balanced tables, and run the whole tournament right from your
-            phone or laptop.
+            Inscribe a tus jugadores, genera mesas justas y dirige toda la jornada directo desde tu
+            teléfono o laptop.
           </p>
           <div class="mt-6 flex flex-wrap justify-center gap-3">
             <a
-              href="./app/?lang=en"
+              href="./app/?lang=es"
               class="inline-flex items-center rounded-xl bg-amber-400 px-6 py-3 text-sm font-bold text-stone-950 transition hover:bg-amber-300"
             >
-              Create a Free Tournament
+              Crear torneo gratis
             </a>
             <a
-              href="./guide/"
+              href="./guia/"
               class="inline-flex items-center rounded-xl border border-white/25 bg-white/10 px-5 py-3 text-sm font-semibold text-white transition hover:bg-white/20"
             >
-              How Rotating Pairs Work
+              Ver guía de parejas rotativas
             </a>
           </div>
         </div>
       </section>
     </main>
 
-    <!-- Footer -->
     <footer class="border-t border-stone-200 bg-white">
       <div class="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-4 py-6 text-center text-xs text-stone-500 sm:flex-row sm:px-6 sm:text-left">
         <p class="font-medium text-stone-700">
-          Domino Tournament Manager · v1.0.0 · © 2026 Enrique Villasana · All rights reserved
+          Domino Tournament Manager · v1.0.0 · © 2026 Enrique Villasana · Todos los derechos
+          reservados
         </p>
         <div class="flex flex-wrap items-center gap-4">
-          <a href="./app/?lang=en" class="font-medium text-emerald-800 hover:underline">
-            Open App
+          <a href="./app/?lang=es" class="font-medium text-emerald-800 hover:underline">
+            Abrir app
           </a>
-          <a href="./guide/" class="hover:text-stone-900 hover:underline">Tournament Guide</a>
-          <a href="./es/" hreflang="es" class="hover:text-stone-900 hover:underline">Español</a>
+          <a href="./guia/" class="hover:text-stone-900 hover:underline">Guía de torneos</a>
+          <a href="./en/" hreflang="en" class="hover:text-stone-900 hover:underline">English</a>
         </div>
       </div>
     </footer>

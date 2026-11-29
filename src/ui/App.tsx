@@ -5,6 +5,8 @@ import {
   Crown,
   Download,
   Home,
+  Moon,
+  Sun,
   X
 } from 'lucide-react';
 import type { MatchEndReason, TournamentConfig, TournamentPlan } from '../core/index.js';
@@ -29,6 +31,14 @@ import {
   createLicenseStore,
   type LicenseState
 } from '../infrastructure/license-store.js';
+import { isTauriRuntime } from '../infrastructure/runtime-repository.js';
+import { resolveSiteRootPrefix } from '../infrastructure/site-paths.js';
+import {
+  applyThemeToDocument,
+  detectInitialTheme,
+  saveTheme,
+  type ThemeMode
+} from '../infrastructure/theme-store.js';
 import { usePwaInstall } from './hooks/usePwaInstall.js';
 import { BackupModal } from './components/BackupModal.js';
 import { DeleteTournamentModal } from './components/DeleteTournamentModal.js';
@@ -97,7 +107,20 @@ function AppContent({
   showDemoTools?: boolean;
 }) {
   const { locale, setLocale, t } = useI18n();
+  const [theme, setTheme] = useState<ThemeMode>(() => detectInitialTheme());
   const { canInstall, promptInstall } = usePwaInstall();
+  const isTauri = isTauriRuntime();
+  const rootPrefix = resolveSiteRootPrefix();
+
+  useEffect(() => {
+    applyThemeToDocument(theme);
+  }, [theme]);
+
+  const toggleTheme = () => {
+    const next: ThemeMode = theme === 'dark' ? 'light' : 'dark';
+    saveTheme(next);
+    setTheme(next);
+  };
   const [screen, setScreen] = useState<Screen>('home');
   const [tournaments, setTournaments] = useState<TournamentRecord[]>([]);
   const [current, setCurrent] = useState<TournamentRecord | null>(null);
@@ -536,6 +559,21 @@ function AppContent({
               </button>
             )}
 
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={theme === 'dark' ? t.app.switchToLight : t.app.switchToDark}
+              title={theme === 'dark' ? t.app.switchToLight : t.app.switchToDark}
+              aria-pressed={theme === 'dark'}
+              className="inline-flex items-center justify-center rounded-xl border border-stone-200 bg-stone-100 p-1.5 text-stone-600 transition hover:bg-stone-200 hover:text-stone-900"
+            >
+              {theme === 'dark' ? (
+                <Sun className="h-3.5 w-3.5 text-amber-400" />
+              ) : (
+                <Moon className="h-3.5 w-3.5 text-stone-700" />
+              )}
+            </button>
+
             <div
               role="group"
               aria-label="Language / Idioma"
@@ -664,13 +702,31 @@ function AppContent({
       </main>
 
       <footer className="no-print border-t border-stone-200 bg-white/80">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-1 px-3 py-4 text-center text-xs text-stone-500 sm:flex-row sm:px-6 sm:text-left">
-          <p className="font-medium text-stone-600">
-            {t.app.title} · v{APP_VERSION}
-          </p>
-          <p>
-            © {APP_COPYRIGHT_YEAR} {APP_AUTHOR} · {t.app.footerLicense}
-          </p>
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-3 py-4 text-center text-xs text-stone-500 sm:flex-row sm:px-6 sm:text-left">
+          <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 sm:justify-start">
+            <p className="font-medium text-stone-600">
+              {t.app.title} · v{APP_VERSION}
+            </p>
+            <p>
+              © {APP_COPYRIGHT_YEAR} {APP_AUTHOR} · {t.app.footerLicense}
+            </p>
+          </div>
+          {!isTauri && (
+            <div className="flex items-center gap-4">
+              <a
+                href={locale === 'es' ? `${rootPrefix}?view=landing` : `${rootPrefix}en/`}
+                className="font-medium text-emerald-800 hover:underline"
+              >
+                {t.app.footerAbout}
+              </a>
+              <a
+                href={locale === 'es' ? `${rootPrefix}guia/` : `${rootPrefix}en/guide/`}
+                className="hover:text-stone-900 hover:underline"
+              >
+                {t.app.footerGuide}
+              </a>
+            </div>
+          )}
         </div>
       </footer>
 
