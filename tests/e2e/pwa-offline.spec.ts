@@ -92,4 +92,60 @@ test.describe('PWA Installability, /app/ Route, IndexedDB Recovery & Real Offlin
       await context.setOffline(false);
     }
   });
+
+  test('synchronizes creations and tombstone deletions live across two real Chromium tabs without overwriting or resurrecting records', async ({
+    page,
+    context
+  }) => {
+    await page.goto('/app/');
+    await page.evaluate(async () => {
+      window.localStorage.clear();
+      await new Promise<void>((resolve) => {
+        const req = window.indexedDB.deleteDatabase('domino-tournament-manager-db');
+        req.onsuccess = () => resolve();
+        req.onerror = () => resolve();
+        req.onblocked = () => resolve();
+      });
+    });
+    await page.reload();
+
+    const tabB = await context.newPage();
+    try {
+      await tabB.goto('/app/');
+
+      // 1. Tab A creates "Tab A Open" and returns Home -> Tab B sees it automatically
+      await page.getByPlaceholder('e.g. Saturday Club Cup').fill('Tab A Open');
+      await page.getByRole('button', { name: 'Create tournament' }).click();
+      await page.getByRole('button', { name: 'Back to home' }).click();
+      await expect(tabB.getByText('Tab A Open')).toBeVisible();
+
+      // 2. Tab B creates "Tab B Open" -> both tournaments persist in both tabs (no overwrite)
+      await tabB.getByPlaceholder('e.g. Saturday Club Cup').fill('Tab B Open');
+      await tabB.getByRole('button', { name: 'Create tournament' }).click();
+      await tabB.getByRole('button', { name: 'Back to home' }).click();
+
+      await expect(page.getByText('Tab A Open')).toBeVisible();
+      await expect(page.getByText('Tab B Open')).toBeVisible();
+      await expect(tabB.getByText('Tab A Open')).toBeVisible();
+      await expect(tabB.getByText('Tab B Open')).toBeVisible();
+
+      // 3. Tab B deletes "Tab A Open" -> disappears live in Tab A
+      await tabB.getByRole('button', { name: 'Delete Tab A Open' }).click();
+      await tabB.getByRole('button', { name: 'Yes, delete' }).click();
+      await expect(tabB.getByText('Tab A Open')).toHaveCount(0);
+      await expect(page.getByText('Tab A Open')).toHaveCount(0);
+      await expect(page.getByText('Tab B Open')).toBeVisible();
+
+      // 4. Simulate full localStorage eviction on Tab A -> IndexedDB heals "Tab B Open" and tombstone keeps "Tab A Open" deleted
+      await page.evaluate(() => {
+        window.localStorage.removeItem('domino-tournament-manager::tournaments::v1');
+        window.localStorage.removeItem('domino-tournament-manager::tombstones::v1');
+      });
+      await page.reload();
+      await expect(page.getByText('Tab B Open')).toBeVisible();
+      await expect(page.getByText('Tab A Open')).toHaveCount(0);
+    } finally {
+      await tabB.close();
+    }
+  });
 });
