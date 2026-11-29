@@ -77,8 +77,8 @@ export function detectInitialLocale(input?: DetectLocaleInput): Locale {
     }
   }
 
-  // English is the canonical fallback for unsupported or unspecified browser locales
-  return 'en';
+  // Spanish is the default fallback for unspecified or unsupported browser locales
+  return 'es';
 }
 
 export function saveLocale(locale: Locale): void {

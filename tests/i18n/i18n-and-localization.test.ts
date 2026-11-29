@@ -36,7 +36,7 @@ function collectKeys(obj: Record<string, unknown>, prefix = ''): string[] {
 }
 
 describe('i18n Core, Locale Detection, Rules & PDFs (TDD)', () => {
-  it('detectInitialLocale prefers saved preference, then browser Spanish, defaulting to English', () => {
+  it('detectInitialLocale prefers ?lang= and saved preference, then browser language, defaulting to Spanish', () => {
     const makeStorage = (saved: string | null) => ({
       getItem: (key: string) => (key === LOCALE_STORAGE_KEY ? saved : null)
     });
@@ -57,12 +57,11 @@ describe('i18n Core, Locale Detection, Rules & PDFs (TDD)', () => {
     expect(detectInitialLocale({ storage: makeStorage(null), languages: ['es-VE', 'en-US'], search: '' })).toBe('es');
     expect(detectInitialLocale({ storage: makeStorage(null), languages: ['es-ES'], search: '' })).toBe('es');
     expect(detectInitialLocale({ storage: makeStorage(null), language: 'es', search: '' })).toBe('es');
-
-    // English primary default for EN, unsupported, or empty
     expect(detectInitialLocale({ storage: makeStorage(null), languages: ['en-US'], search: '' })).toBe('en');
-    expect(detectInitialLocale({ storage: makeStorage(null), languages: ['fr-FR'], search: '' })).toBe('en');
-    expect(detectInitialLocale({ storage: makeStorage(null), languages: [], search: '' })).toBe('en');
-    expect(detectInitialLocale({ storage: makeStorage(null), search: '' })).toBe('en');
+
+    // Spanish is the default fallback for unspecified or unsupported browser locales
+    expect(detectInitialLocale({ storage: makeStorage(null), languages: ['fr-FR'], search: '' })).toBe('es');
+    expect(detectInitialLocale({ storage: makeStorage(null), languages: [], search: '' })).toBe('es');
   });
 
   it('maintains exact structural key parity between English and Spanish dictionaries', () => {

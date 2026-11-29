@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { TournamentService } from '../../src/application/tournament-service.js';
 import { InMemoryTournamentRepository } from '../../src/infrastructure/in-memory-tournament-repository.js';
+import { THEME_STORAGE_KEY } from '../../src/infrastructure/theme-store.js';
 import { LOCALE_STORAGE_KEY } from '../../src/i18n/locale.js';
 import { App } from '../../src/ui/App.js';
 
@@ -24,12 +25,17 @@ function createTestService(tag = 'i18n'): TournamentService {
 
 beforeEach(() => {
   window.localStorage.removeItem(LOCALE_STORAGE_KEY);
+  window.localStorage.removeItem(THEME_STORAGE_KEY);
+  document.documentElement.classList.remove('dark');
 });
 
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
   window.localStorage.removeItem(LOCALE_STORAGE_KEY);
+  window.localStorage.removeItem(THEME_STORAGE_KEY);
+  document.documentElement.classList.remove('dark');
+  delete (window as unknown as { __TAURI_INTERNALS__?: unknown }).__TAURI_INTERNALS__;
 });
 
 describe('Bilingual EN/ES UI & Auto-detection (TDD)', () => {
@@ -58,6 +64,19 @@ describe('Bilingual EN/ES UI & Auto-detection (TDD)', () => {
     expect(within(footer).getByText(/2026/)).toBeInTheDocument();
     expect(within(footer).getByText(/Enrique Villasana/)).toBeInTheDocument();
     expect(within(footer).getByText(/All rights reserved/)).toBeInTheDocument();
+    expect(within(footer).getByRole('link', { name: 'About' })).toHaveAttribute('href', './en/');
+    expect(within(footer).getByRole('link', { name: 'Tournament Guide' })).toHaveAttribute(
+      'href',
+      './en/guide/'
+    );
+
+    // Defaults to dark mode and toggles to light mode persistently
+    expect(document.documentElement.classList.contains('dark')).toBe(true);
+    await user.click(view.getByRole('button', { name: /Switch to light mode/i }));
+    expect(document.documentElement.classList.contains('dark')).toBe(false);
+    expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBe('light');
+    await user.click(view.getByRole('button', { name: /Switch to dark mode/i }));
+    expect(document.documentElement.classList.contains('dark')).toBe(true);
 
     // Enter tournament and verify English bracket + projection + standings
     await user.click(view.getByRole('button', { name: /Continue tournament/i }));
@@ -100,6 +119,14 @@ describe('Bilingual EN/ES UI & Auto-detection (TDD)', () => {
     expect(within(footer).getByText(/v1\.0\.0/)).toBeInTheDocument();
     expect(within(footer).getByText(/Enrique Villasana/)).toBeInTheDocument();
     expect(within(footer).getByText(/Todos los derechos reservados/)).toBeInTheDocument();
+    expect(within(footer).getByRole('link', { name: 'Acerca de' })).toHaveAttribute(
+      'href',
+      './?view=landing'
+    );
+    expect(within(footer).getByRole('link', { name: 'Guía de torneos' })).toHaveAttribute(
+      'href',
+      './guia/'
+    );
 
     await user.click(view.getByRole('button', { name: /^EN$/ }));
     expect(view.getByText('Run your domino tournament in minutes')).toBeInTheDocument();
@@ -109,5 +136,17 @@ describe('Bilingual EN/ES UI & Auto-detection (TDD)', () => {
       'aria-pressed',
       'true'
     );
+  });
+
+  it('hides web landing links in footer when running inside Tauri desktop runtime', async () => {
+    (window as unknown as { __TAURI_INTERNALS__?: unknown }).__TAURI_INTERNALS__ = {};
+    mockNavigatorLanguages(['es-VE']);
+    const service = createTestService('tauri');
+    const view = render(<App service={service} runtimeLabel="SQLite local (Tauri)" />);
+
+    expect(await view.findByText('Organiza tu torneo de dominó en minutos')).toBeInTheDocument();
+    const footer = view.getByRole('contentinfo');
+    expect(within(footer).queryByRole('link', { name: 'Acerca de' })).not.toBeInTheDocument();
+    expect(within(footer).queryByRole('link', { name: 'Guía de torneos' })).not.toBeInTheDocument();
   });
 });

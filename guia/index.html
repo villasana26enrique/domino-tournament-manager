@@ -1,10 +1,21 @@
 <!doctype html>
-<html lang="es">
+<html lang="es" class="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="index, follow" />
     <meta name="theme-color" content="#065f46" />
+    <script>
+      (function () {
+        try {
+          var saved = window.localStorage && window.localStorage.getItem('domino_tm_theme_v1');
+          var theme = saved === 'light' ? 'light' : 'dark';
+          document.documentElement.classList.toggle('dark', theme === 'dark');
+          document.documentElement.dataset.theme = theme;
+          document.documentElement.style.colorScheme = theme;
+        } catch (e) {}
+      })();
+    </script>
     <title>Cómo organizar un torneo de dominó con parejas rotativas — Guía</title>
     <meta
       name="description"
@@ -16,22 +27,22 @@
     />
     <link
       rel="canonical"
-      href="https://villasana26enrique.github.io/domino-tournament-manager/es/guia/"
-    />
-    <link
-      rel="alternate"
-      hreflang="en"
-      href="https://villasana26enrique.github.io/domino-tournament-manager/guide/"
+      href="https://villasana26enrique.github.io/domino-tournament-manager/guia/"
     />
     <link
       rel="alternate"
       hreflang="es"
-      href="https://villasana26enrique.github.io/domino-tournament-manager/es/guia/"
+      href="https://villasana26enrique.github.io/domino-tournament-manager/guia/"
+    />
+    <link
+      rel="alternate"
+      hreflang="en"
+      href="https://villasana26enrique.github.io/domino-tournament-manager/en/guide/"
     />
     <link
       rel="alternate"
       hreflang="x-default"
-      href="https://villasana26enrique.github.io/domino-tournament-manager/guide/"
+      href="https://villasana26enrique.github.io/domino-tournament-manager/guia/"
     />
     <meta property="og:type" content="article" />
     <meta property="og:site_name" content="Domino Tournament Manager" />
@@ -45,7 +56,7 @@
     />
     <meta
       property="og:url"
-      content="https://villasana26enrique.github.io/domino-tournament-manager/es/guia/"
+      content="https://villasana26enrique.github.io/domino-tournament-manager/guia/"
     />
     <meta
       property="og:image"
@@ -68,9 +79,9 @@
       name="twitter:image"
       content="https://villasana26enrique.github.io/domino-tournament-manager/og-card.png"
     />
-    <link rel="icon" type="image/png" href="../../favicon.png" />
-    <link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png" />
-    <link rel="manifest" href="../../manifest.webmanifest" />
+    <link rel="icon" type="image/png" href="../favicon.png" />
+    <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png" />
+    <link rel="manifest" href="../manifest.webmanifest" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -82,7 +93,7 @@
           "@type": "Person",
           "name": "Enrique Villasana"
         },
-        "mainEntityOfPage": "https://villasana26enrique.github.io/domino-tournament-manager/es/guia/"
+        "mainEntityOfPage": "https://villasana26enrique.github.io/domino-tournament-manager/guia/"
       }
     </script>
     <script type="application/ld+json">
@@ -94,13 +105,13 @@
             "@type": "ListItem",
             "position": 1,
             "name": "Inicio",
-            "item": "https://villasana26enrique.github.io/domino-tournament-manager/es/"
+            "item": "https://villasana26enrique.github.io/domino-tournament-manager/"
           },
           {
             "@type": "ListItem",
             "position": 2,
             "name": "Guía del organizador",
-            "item": "https://villasana26enrique.github.io/domino-tournament-manager/es/guia/"
+            "item": "https://villasana26enrique.github.io/domino-tournament-manager/guia/"
           }
         ]
       }
@@ -108,10 +119,10 @@
   </head>
   <body class="flex min-h-screen flex-col bg-stone-50 text-stone-900 antialiased">
     <header class="sticky top-0 z-20 border-b border-stone-200 bg-white/95 backdrop-blur-sm">
-      <div class="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-3 sm:px-6">
-        <a href="../" class="flex min-w-0 items-center gap-2.5">
+      <div class="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3 py-3 sm:px-6">
+        <a href="../?view=landing" class="flex min-w-0 items-center gap-2.5">
           <img
-            src="../../icons/logo-128.png"
+            src="../icons/logo-128.png"
             alt="Emblema de Domino Tournament Manager"
             width="36"
             height="36"
@@ -125,20 +136,62 @@
           </div>
         </a>
 
-        <nav class="flex shrink-0 items-center gap-2 sm:gap-3" aria-label="Navegación de guía">
+        <nav class="flex shrink-0 items-center gap-1.5 sm:gap-2.5" aria-label="Navegación de guía">
           <a
-            href="../"
+            href="../?view=landing"
             class="hidden rounded-xl px-3 py-1.5 text-xs font-semibold text-stone-600 hover:bg-stone-100 hover:text-stone-900 sm:inline-flex"
           >
             Inicio
           </a>
+          <button
+            type="button"
+            data-theme-toggle
+            aria-label="Cambiar a modo claro"
+            aria-pressed="true"
+            class="inline-flex items-center justify-center rounded-xl border border-stone-200 bg-stone-100 p-1.5 text-stone-600 transition hover:bg-stone-200 hover:text-stone-900"
+          >
+            <svg
+              data-theme-icon="sun"
+              class="h-4 w-4 text-amber-400"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2" />
+              <path d="M12 20v2" />
+              <path d="m4.93 4.93 1.41 1.41" />
+              <path d="m17.66 17.66 1.41 1.41" />
+              <path d="M2 12h2" />
+              <path d="M20 12h2" />
+              <path d="m6.34 17.66-1.41 1.41" />
+              <path d="m19.07 4.93-1.41 1.41" />
+            </svg>
+            <svg
+              data-theme-icon="moon"
+              class="hidden h-4 w-4 text-stone-700"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+            </svg>
+          </button>
           <div
             class="inline-flex rounded-xl border border-stone-200 bg-stone-100 p-0.5 text-[11px] font-bold"
             role="group"
             aria-label="Selector de idioma"
           >
             <a
-              href="../../guide/"
+              href="../en/guide/"
               hreflang="en"
               class="rounded-lg px-2 py-1 text-stone-600 transition hover:text-stone-900"
             >
@@ -147,8 +200,8 @@
             <span class="rounded-lg bg-white px-2 py-1 text-emerald-900 shadow-xs">ES</span>
           </div>
           <a
-            href="../../app/?lang=es"
-            class="inline-flex items-center rounded-xl bg-emerald-800 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-emerald-700"
+            href="../app/?lang=es"
+            class="inline-flex items-center rounded-xl bg-emerald-800 px-3 py-2 text-xs font-semibold text-white transition hover:bg-emerald-700 sm:px-3.5"
           >
             Abrir app
           </a>
@@ -159,7 +212,7 @@
     <main class="flex-1">
       <article class="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-12">
         <nav aria-label="Ruta de navegación" class="mb-4 text-xs text-stone-500">
-          <a href="../" class="hover:text-emerald-800 hover:underline">Inicio</a>
+          <a href="../?view=landing" class="hover:text-emerald-800 hover:underline">Inicio</a>
           <span class="mx-1.5">/</span>
           <span class="font-medium text-stone-800">Guía del organizador</span>
         </nav>
@@ -291,7 +344,7 @@
             </p>
           </div>
           <a
-            href="../../app/?lang=es"
+            href="../app/?lang=es"
             class="mt-4 inline-flex shrink-0 items-center rounded-xl bg-amber-400 px-5 py-3 text-sm font-bold text-stone-950 transition hover:bg-amber-300 sm:mt-0"
           >
             Crear torneo gratis
@@ -307,11 +360,11 @@
           reservados
         </p>
         <div class="flex flex-wrap items-center gap-4">
-          <a href="../" class="hover:text-stone-900 hover:underline">Inicio</a>
-          <a href="../../app/?lang=es" class="font-medium text-emerald-800 hover:underline">
+          <a href="../?view=landing" class="hover:text-stone-900 hover:underline">Inicio</a>
+          <a href="../app/?lang=es" class="font-medium text-emerald-800 hover:underline">
             Abrir app
           </a>
-          <a href="../../guide/" hreflang="en" class="hover:text-stone-900 hover:underline">
+          <a href="../en/guide/" hreflang="en" class="hover:text-stone-900 hover:underline">
             English Guide
           </a>
         </div>
