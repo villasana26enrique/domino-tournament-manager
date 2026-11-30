@@ -117,7 +117,8 @@ export const es: Translations = {
     roundsAllPlayHint: 'Todos juegan igual (0 descansos)',
     roundsElimHint: 'Hasta Gran Final de 1 partida',
     estimatedDuration: 'Duración estimada',
-    minutesPerRound: (mins: number) => `${mins} min por ronda`,
+    minutesPerRound: (mins: number, warnMins?: number) =>
+      warnMins ? `${mins} min por ronda · aviso a los ${warnMins} min` : `${mins} min por ronda`,
     matchTarget: 'Meta de partida',
     pointsUnit: (pts: number) => `${pts} pts`,
     uncappedPointsHint: 'Puntos reales sin recorte',
@@ -365,7 +366,8 @@ export const es: Translations = {
     byes: 'Desc.',
     eliminatedBadge: 'Eliminado',
     withdrawnBadge: 'Retirado',
-    substituteBadge: 'Sustituto'
+    substituteBadge: 'Sustituto',
+    mobileScrollHint: 'Desliza horizontalmente para ver más columnas →'
   },
   matchModal: {
     correctTitle: (t: number) => `Corregir resultado — Mesa ${t}`,

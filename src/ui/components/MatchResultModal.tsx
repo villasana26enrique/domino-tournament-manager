@@ -17,7 +17,7 @@ interface MatchResultModalProps {
     pairBScore: number;
     endedBy: MatchEndReason;
     reason?: string;
-  }) => Promise<void>;
+  }) => Promise<boolean | void>;
 }
 
 export function MatchResultModal({
@@ -135,7 +135,16 @@ export function MatchResultModal({
                 min={0}
                 step={1}
                 value={pairAStr}
-                onChange={(e) => setPairAStr(e.target.value)}
+                aria-invalid={Boolean(localError || (liveValidation && !liveValidation.valid))}
+                aria-describedby={
+                  localError || (liveValidation && !liveValidation.valid)
+                    ? 'score-validation-error'
+                    : undefined
+                }
+                onChange={(e) => {
+                  setLocalError(null);
+                  setPairAStr(e.target.value);
+                }}
                 placeholder="114"
                 className="mt-1 w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-lg font-bold text-stone-900 focus:border-emerald-700 focus:outline-none"
               />
@@ -158,7 +167,16 @@ export function MatchResultModal({
                 min={0}
                 step={1}
                 value={pairBStr}
-                onChange={(e) => setPairBStr(e.target.value)}
+                aria-invalid={Boolean(localError || (liveValidation && !liveValidation.valid))}
+                aria-describedby={
+                  localError || (liveValidation && !liveValidation.valid)
+                    ? 'score-validation-error'
+                    : undefined
+                }
+                onChange={(e) => {
+                  setLocalError(null);
+                  setPairBStr(e.target.value);
+                }}
                 placeholder="82"
                 className="mt-1 w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-lg font-bold text-stone-900 focus:border-emerald-700 focus:outline-none"
               />
@@ -169,7 +187,10 @@ export function MatchResultModal({
             <span>{t.matchModal.endReasonLabel}</span>
             <select
               value={endedBy}
-              onChange={(e) => setEndedBy(e.target.value as MatchEndReason)}
+              onChange={(e) => {
+                setLocalError(null);
+                setEndedBy(e.target.value as MatchEndReason);
+              }}
               className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm font-normal text-stone-900"
             >
               <option value="target_score">{t.matchModal.endReasonTarget(targetScore)}</option>
@@ -215,7 +236,11 @@ export function MatchResultModal({
           )}
 
           {(localError || (liveValidation && !liveValidation.valid)) && (
-            <div className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-800">
+            <div
+              id="score-validation-error"
+              role="alert"
+              className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-800"
+            >
               {localError ?? localizedErrors.join(' ')}
             </div>
           )}

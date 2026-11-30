@@ -211,14 +211,66 @@ html.dark .bg-emerald-800.text-white {
   color: #ffffff !important;
 }
 
+html.dark .from-amber-50.to-emerald-50 {
+  background-image: linear-gradient(
+    to bottom right,
+    rgba(180, 83, 9, 0.26),
+    rgba(6, 95, 70, 0.36)
+  ) !important;
+}
+
+/* Solid opaque backgrounds for sticky Standings player column in Light & Dark modes */
+.standings-sticky-header {
+  background-color: #fafaf9;
+}
+
+.standings-sticky-cell {
+  background-color: #ffffff;
+}
+
+.standings-sticky-top {
+  background-color: #f0fdf8;
+}
+
+.standings-sticky-inactive {
+  background-color: #fafaf9;
+}
+
+html.dark .standings-sticky-header {
+  background-color: #15221d !important;
+}
+
+html.dark .standings-sticky-cell {
+  background-color: #121d19 !important;
+}
+
+html.dark .standings-sticky-top {
+  background-color: #132a22 !important;
+}
+
+html.dark .standings-sticky-inactive {
+  background-color: #0f1916 !important;
+}
+
 /* Keep printing and PDF export cleanly white to preserve ink */
 @media print {
   html.dark,
   html.dark body,
   html.dark .bg-stone-50,
-  html.dark .bg-white {
+  html.dark .bg-white,
+  .standings-sticky-header,
+  .standings-sticky-cell,
+  .standings-sticky-top,
+  .standings-sticky-inactive {
     background-color: #ffffff !important;
     color: #1c1917 !important;
+  }
+
+  .standings-sticky-header,
+  .standings-sticky-cell,
+  .standings-sticky-top,
+  .standings-sticky-inactive {
+    position: static !important;
   }
 
   .no-print {

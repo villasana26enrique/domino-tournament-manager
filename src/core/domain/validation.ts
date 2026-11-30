@@ -122,11 +122,11 @@ export function validateSeed(seed: string): string {
 
 /**
  * Validates match scores for social double-6 domino rules (ADR-002 & ADR-007):
- * - Hard errors: negative/non-integer scores, both pairs >= targetScore, draw with endedBy='target_score'.
+ * - Hard errors: negative/non-integer scores, both pairs >= targetScore, draw with endedBy='target_score',
+ *   and endedBy='target_score' when neither pair reached targetScore.
  * - Draws (pairAScore === pairBScore) ARE valid when endedBy='time_expired' or 'admin_override'
  *   (no sudden death, no winner/loser; exact scores are recorded).
- * - Soft warnings: unusually high winning score (> targetScore + 85), or endedBy='target_score'
- *   when neither pair reached targetScore.
+ * - Soft warnings: unusually high winning score (> targetScore + 85).
  * - Never caps or rejects legitimate scores exceeding targetScore (e.g., 133 vs 84).
  */
 export function validateMatchScore(input: {
@@ -170,8 +170,8 @@ export function validateMatchScore(input: {
   const maxScore = Math.max(pairAScore, pairBScore);
 
   if (endedBy === 'target_score' && maxScore < targetScore) {
-    warnings.push(
-      `La partida figura cerrada por objetivo (${targetScore} pts), pero el ganador tiene ${maxScore} pts.`
+    errors.push(
+      `Para cerrar por objetivo (${targetScore} pts), al menos una pareja debe alcanzar o superar ${targetScore} puntos (máximo ingresado: ${maxScore} pts). Si la partida terminó por tiempo, cambia el motivo a "Tiempo agotado".`
     );
   }
 

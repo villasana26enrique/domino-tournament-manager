@@ -152,19 +152,24 @@ export function localizePinError(err: string | null, locale: Locale): string | n
 export function localizeScoreMessages(messages: readonly string[], locale: Locale): string[] {
   if (locale === 'es') return [...messages];
   return messages.map((msg) => {
-    if (msg.includes('empate') && msg.includes('objetivo')) {
+    if (msg.includes('Para cerrar por objetivo') || msg.includes('al menos una pareja debe alcanzar')) {
+      const targetMatch = /\((\d+)\s*pts\)/.exec(msg);
+      const maxMatch = /máximo ingresado:\s*(\d+)\s*pts/.exec(msg);
+      if (targetMatch && maxMatch) {
+        return `To close by target score (${targetMatch[1]} pts), at least one pair must reach or exceed ${targetMatch[1]} points (entered highest: ${maxMatch[1]} pts). If time ran out, switch the end reason to "Time expired".`;
+      }
+      return 'To close by target score, at least one pair must reach or exceed the target score. If time ran out, switch the end reason to "Time expired".';
+    }
+    if (msg.includes('empatada') || (msg.includes('empate') && msg.includes('objetivo')) || msg.includes('finalizar 0-0')) {
       return 'A match ending by target score cannot end in a tie.';
     }
     if (msg.includes('ambas parejas') || msg.includes('no pueden alcanzar')) {
       return 'Both pairs cannot reach or exceed the target score in the same domino match.';
     }
-    if (msg.includes('negativo') || msg.includes('enteros')) {
+    if (msg.includes('negativo') || msg.includes('entero')) {
       return 'Scores must be non-negative whole numbers.';
     }
-    if (msg.includes('ninguna pareja alcanzó')) {
-      return 'Notice: neither pair reached the target score under target-score mode. Confirm if correct or switch end reason to Time Expired.';
-    }
-    if (msg.includes('inusualmente alto')) {
+    if (msg.includes('inusualmente alt')) {
       return 'Notice: score looks unusually high for a single domino match. Double check before confirming.';
     }
     return msg;

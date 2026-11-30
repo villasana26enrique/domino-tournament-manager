@@ -4,6 +4,7 @@ import {
   computeTournamentStats,
   createSampleParticipants,
   DEFAULT_TOURNAMENT_CONFIG,
+  generateTournamentRules,
   planTournament,
   type CompletedRound
 } from '../../src/core/index.js';
@@ -18,13 +19,47 @@ function decodePdfHeader(bytes: Uint8Array): string {
 }
 
 describe('Offline PDF Exporter (TDD — Phase 4)', () => {
-  it('generates valid binary PDF bytes for the Official Rules document', () => {
+  it('generates valid binary PDF bytes for the Official Rules document with unified 2-min pre-end alert', () => {
     const participants = createSampleParticipants(15);
     const plan = planTournament({
       participants,
       config: { ...DEFAULT_TOURNAMENT_CONFIG, format: 'qualifying_elimination' },
       seed: 'pdf-rules-seed'
     });
+
+    expect(plan.rulesDocument.parameters.warningMinutesBeforeEnd).toBe(2);
+    expect(plan.rulesDocument.renderedMarkdown).toContain('2 minutos');
+
+    const englishRules = generateTournamentRules(
+      {
+        math: {
+          participantCount: 15,
+          maxPossibleTables: 3,
+          tablesPerRound: 3,
+          activePerRound: 12,
+          byesPerRound: 3,
+          minEqualRounds: 5,
+          consecutiveByesUnavoidable: false
+        },
+        recommendedRounds: plan.recommendedRounds,
+        selectedRounds: plan.selectedRounds,
+        equalGamesAchieved: plan.equalGamesAchieved,
+        minGamesPerPlayer: plan.minGamesPerPlayer,
+        maxGamesPerPlayer: plan.maxGamesPerPlayer,
+        minByesPerPlayer: plan.minByesPerPlayer,
+        maxByesPerPlayer: plan.maxByesPerPlayer,
+        rankingMode: plan.rankingMode,
+        estimatedDurationMinutes: plan.estimatedDurationMinutes,
+        candidates: [],
+        explanations: [],
+        warnings: []
+      },
+      plan.config,
+      plan.eliminationStages,
+      'en'
+    );
+    expect(englishRules.parameters.warningMinutesBeforeEnd).toBe(2);
+    expect(englishRules.renderedMarkdown).toContain('2 minutes');
 
     const bytes = generateRulesPdfBytes('Copa El Cafetal', plan.rulesDocument, plan.seed);
     expect(bytes).toBeInstanceOf(Uint8Array);

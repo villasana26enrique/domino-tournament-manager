@@ -36,7 +36,12 @@ test.describe('PWA Installability, /app/ Route, IndexedDB Recovery & Real Offlin
       '/screenshots/tables.png',
       '/screenshots/timer.png',
       '/screenshots/standings.png',
-      '/screenshots/completed.png'
+      '/screenshots/completed.png',
+      '/screenshots/es/registration.png',
+      '/screenshots/es/tables.png',
+      '/screenshots/es/timer.png',
+      '/screenshots/es/standings.png',
+      '/screenshots/es/completed.png'
     ]) {
       const response = await page.request.get(assetPath);
       expect(response.status(), `Expected 200 for ${assetPath}`).toBe(200);

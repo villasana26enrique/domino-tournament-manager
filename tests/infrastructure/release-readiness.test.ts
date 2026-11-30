@@ -32,6 +32,11 @@ describe('Release Readiness, Multi-page SEO, Landing Assets & Tauri Config (TDD)
       'public/screenshots/timer.png',
       'public/screenshots/standings.png',
       'public/screenshots/completed.png',
+      'public/screenshots/es/registration.png',
+      'public/screenshots/es/tables.png',
+      'public/screenshots/es/timer.png',
+      'public/screenshots/es/standings.png',
+      'public/screenshots/es/completed.png',
       'src-tauri/icons/32x32.png',
       'src-tauri/icons/128x128.png',
       'src-tauri/icons/128x128@2x.png',
@@ -71,6 +76,18 @@ describe('Release Readiness, Multi-page SEO, Landing Assets & Tauri Config (TDD)
     expect(seoGuide).toContain('Google Search Console');
     expect(seoGuide).toContain('https://villasana26enrique.github.io/domino-tournament-manager/');
     expect(seoGuide).toContain('sitemap.xml');
+
+    const gaGuide = readRepoFile('docs/GOOGLE_ANALYTICS.md');
+    expect(gaGuide).toContain('VITE_GA_MEASUREMENT_ID');
+    expect(gaGuide).toContain('create_tournament_cta_click');
+    expect(gaGuide).toContain('DebugView');
+
+    const envExample = readRepoFile('.env.example');
+    expect(envExample).toContain('VITE_GA_MEASUREMENT_ID=');
+
+    const deployWorkflow = readRepoFile('.github/workflows/deploy-pages.yml');
+    expect(deployWorkflow).toContain('VITE_GA_MEASUREMENT_ID');
+    expect(deployWorkflow).toContain('vars.VITE_GA_MEASUREMENT_ID');
   });
 
   it('keeps Spanish-first landing, guides, /app/ entry, dark-default script, SEO metadata, hreflang, sitemap, and robots aligned', () => {
@@ -88,7 +105,21 @@ describe('Release Readiness, Multi-page SEO, Landing Assets & Tauri Config (TDD)
     expect(landingEs).toContain('display-mode: standalone');
     expect(landingEs).toContain('view=landing');
     expect(landingEs).toContain('Organiza torneos de dominó en minutos');
+    expect(landingEs).toContain('Instalable y funciona sin internet');
+    expect(landingEs).toContain('./screenshots/es/timer.png');
+    expect(landingEs).toContain('data-analytics-cta="create_tournament"');
+    expect(landingEs).toContain('data-analytics-privacy-trigger');
     expect(landingEn).toContain('Organize Domino Tournaments in Minutes');
+    expect(landingEn).toContain('Installable &amp; Works Offline');
+    expect(landingEn).toContain('data-analytics-cta="create_tournament"');
+    expect(landingEn).toContain('data-analytics-privacy-trigger');
+
+    expect(guideEs).toContain('href="#parejas-rotativas"');
+    expect(guideEs).toContain('id="parejas-rotativas"');
+    expect(guideEs).toContain('data-analytics-privacy-trigger');
+    expect(guideEn).toContain('href="#rotating-pairs"');
+    expect(guideEn).toContain('id="rotating-pairs"');
+    expect(guideEn).toContain('data-analytics-privacy-trigger');
 
     const pageSpecs = [
       { html: landingEs, canonical: baseUrl, lang: 'es', hasHreflang: true },

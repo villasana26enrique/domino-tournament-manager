@@ -2,6 +2,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
   BrowserLocalRepository,
+  countRecoverableBrowserTournaments,
   StorageConflictError,
   StoragePersistenceError
 } from '../../src/infrastructure/browser-local-repository.js';
@@ -295,5 +296,42 @@ describe('BrowserLocalRepository (TDD — Persistence, Tombstones & Multi-Tab Sy
     const reloadedRepo = new BrowserLocalRepository(storage, mirror);
     const restored = await reloadedRepo.getById(created.id);
     expect(restored?.name).toBe('Copa Respaldo');
+  });
+
+  it('counts recoverable tournaments across localStorage and IndexedDB mirror while respecting tombstones', async () => {
+    const storage = new MemoryStorage();
+    const mirror = new MemoryMirrorStore();
+
+    // Case 1: Empty stores -> 0
+    expect(await countRecoverableBrowserTournaments(storage, mirror)).toBe(0);
+
+    // Case 2: localStorage evicted/empty, IndexedDB has 2 active tournaments and 1 tombstoned -> returns 1
+    mirror.snapshot = {
+      records: {
+        'trn-idb-1': makeRecord({ id: 'trn-idb-1', updatedAt: '2026-11-30T10:00:00.000Z' }),
+        'trn-idb-del': makeRecord({ id: 'trn-idb-del', updatedAt: '2026-11-30T09:00:00.000Z' })
+      },
+      tombstones: {
+        'trn-idb-del': '2026-11-30T10:30:00.000Z'
+      }
+    };
+    expect(await countRecoverableBrowserTournaments(storage, mirror)).toBe(1);
+
+    // Case 3: localStorage has the same tournament + another new one without double counting -> returns 2
+    storage.setItem(
+      'domino-tournament-manager::tournaments::v1',
+      JSON.stringify({
+        'trn-idb-1': makeRecord({ id: 'trn-idb-1', updatedAt: '2026-11-30T10:00:00.000Z' }),
+        'trn-local-2': makeRecord({ id: 'trn-local-2', updatedAt: '2026-11-30T11:00:00.000Z' })
+      })
+    );
+    expect(await countRecoverableBrowserTournaments(storage, mirror)).toBe(2);
+
+    // Case 4: Tombstone added in localStorage hides mirror record too -> returns 1
+    storage.setItem(
+      'domino-tournament-manager::tombstones::v1',
+      JSON.stringify({ 'trn-idb-1': '2026-11-30T11:30:00.000Z' })
+    );
+    expect(await countRecoverableBrowserTournaments(storage, mirror)).toBe(1);
   });
 });

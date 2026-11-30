@@ -42,7 +42,7 @@ export function EliminationBracketView({
     : 'border-stone-300 bg-stone-50 text-stone-500';
 
   return (
-    <div className="space-y-4">
+    <div className="min-w-0 space-y-4">
       {/* Header Banner */}
       <div
         className={`flex flex-wrap items-center justify-between gap-2 rounded-2xl border px-4 py-3 ${

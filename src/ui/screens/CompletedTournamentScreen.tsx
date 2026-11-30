@@ -152,8 +152,8 @@ export function CompletedTournamentScreen({
   }
 
   return (
-    <div className="space-y-6">
-      <div className="no-print flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+    <div className="min-w-0 space-y-6">
+      <div className="no-print flex items-center justify-between gap-2">
         <button
           type="button"
           onClick={onBackHome}
@@ -162,95 +162,27 @@ export function CompletedTournamentScreen({
           <ArrowLeft className="h-3.5 w-3.5" />
           {t.completed.backHome}
         </button>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            disabled={sharingCard}
-            onClick={() => void handleShareWhatsAppCard()}
-            className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold transition ${
-              isPro
-                ? 'bg-amber-400 text-stone-950 hover:bg-amber-300'
-                : 'border border-amber-300 bg-amber-50 text-amber-950 hover:bg-amber-100'
-            }`}
-          >
-            {isPro ? <Share2 className="h-3.5 w-3.5" /> : <Crown className="h-3.5 w-3.5 text-amber-700" />}
-            {t.completed.shareCardPng}
-          </button>
-
-          <button
-            type="button"
-            onClick={() =>
-              downloadFinalReportPdf(tournament, standings, stats, locale, {
-                isPro,
-                ...(clubBranding ? { clubBranding } : {})
-              })
-            }
-            className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-800 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700"
-          >
-            <Download className="h-3.5 w-3.5" />
-            {t.completed.downloadReportPdf}
-          </button>
-
-          {localizedRules && (
-            <button
-              type="button"
-              onClick={() =>
-                downloadRulesPdf(tournament.name, localizedRules, tournament.seed, locale, {
-                  isPro,
-                  ...(clubBranding ? { clubBranding } : {})
-                })
-              }
-              className="inline-flex items-center gap-1.5 rounded-xl border border-stone-300 bg-white px-3.5 py-2 text-xs font-semibold text-stone-800 hover:bg-stone-50"
-            >
-              <Download className="h-3.5 w-3.5" />
-              {t.completed.downloadRulesPdf}
-            </button>
-          )}
-
-          <button
-            type="button"
-            onClick={() => window.print()}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-stone-300 bg-white px-3.5 py-2 text-xs font-semibold text-stone-800 hover:bg-stone-50"
-          >
-            <Printer className="h-3.5 w-3.5" />
-            {t.completed.print}
-          </button>
-
-          {onExportBackup && (
-            <button
-              type="button"
-              disabled={savingBackup}
-              onClick={() => void handleSaveBackup()}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-300 bg-emerald-50 px-3.5 py-2 text-xs font-semibold text-emerald-900 transition hover:bg-emerald-100 disabled:opacity-50"
-            >
-              <HardDrive className="h-3.5 w-3.5 text-emerald-700" />
-              {t.completed.saveBackupCopy}
-            </button>
-          )}
-        </div>
       </div>
 
-      {shareStatus && (
-        <div className="no-print rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-semibold text-emerald-900">
-          {shareStatus}
-        </div>
-      )}
-
-      {/* Champion Celebration Banner */}
-      <section className="rounded-3xl bg-gradient-to-br from-emerald-900 via-emerald-800 to-stone-900 p-6 text-white shadow-lg sm:p-8">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-400/20 px-3 py-1 text-xs font-semibold text-amber-200">
-          <Trophy className="h-3.5 w-3.5" />
-          {t.completed.finishedBanner(tournament.name)}
+      {/* Champion Celebration Banner — prominently placed first */}
+      <section
+        aria-label={t.completed.individualChampion}
+        className="min-w-0 rounded-3xl bg-gradient-to-br from-emerald-900 via-emerald-800 to-stone-900 p-5 text-white shadow-lg sm:p-8"
+      >
+        <span className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-amber-400/20 px-3 py-1 text-xs font-semibold text-amber-200">
+          <Trophy className="h-3.5 w-3.5 shrink-0" />
+          <span className="break-words">{t.completed.finishedBanner(tournament.name)}</span>
         </span>
 
-        <div className="mt-5 grid gap-5 lg:grid-cols-2">
+        <div className="mt-5 grid gap-4 lg:grid-cols-2 lg:gap-5">
           {topChampion && (
-            <div className="rounded-2xl bg-white/10 p-5 backdrop-blur-sm sm:p-6">
+            <div className="min-w-0 rounded-2xl bg-white/10 p-4 backdrop-blur-sm sm:p-6">
               <p className="text-xs font-bold tracking-wide text-amber-300 uppercase">
                 {t.completed.individualChampion}
               </p>
-              <p className="mt-2 text-2xl font-extrabold sm:text-3xl">{topChampion.displayName}</p>
+              <p className="mt-2 break-words text-2xl font-extrabold sm:text-3xl">
+                {topChampion.displayName}
+              </p>
               <p className="mt-1 text-sm text-emerald-100">
                 {t.completed.championRecord(
                   topChampion.participantNumber,
@@ -266,14 +198,14 @@ export function CompletedTournamentScreen({
           )}
 
           {finalChampion && (
-            <div className="rounded-2xl bg-white/10 p-5 backdrop-blur-sm sm:p-6">
+            <div className="min-w-0 rounded-2xl bg-white/10 p-4 backdrop-blur-sm sm:p-6">
               <p className="text-xs font-bold tracking-wide text-emerald-200 uppercase">
                 {t.completed.winningPairTitle(
                   finalChampion.finalMatch.pairAScore,
                   finalChampion.finalMatch.pairBScore
                 )}
               </p>
-              <p className="mt-2 text-xl font-bold">
+              <p className="mt-2 break-words text-xl font-bold">
                 {finalChampion.winningPair[0].displayName} &amp;{' '}
                 {finalChampion.winningPair[1].displayName}
               </p>
@@ -284,6 +216,83 @@ export function CompletedTournamentScreen({
           )}
         </div>
       </section>
+
+      {/* Export, Print & Backup Actions */}
+      <div
+        data-testid="completed-export-actions"
+        className="no-print flex flex-wrap items-center gap-2"
+      >
+        <button
+          type="button"
+          disabled={sharingCard}
+          onClick={() => void handleShareWhatsAppCard()}
+          className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold transition ${
+            isPro
+              ? 'bg-amber-400 text-stone-950 hover:bg-amber-300'
+              : 'border border-amber-300 bg-amber-50 text-amber-950 hover:bg-amber-100'
+          }`}
+        >
+          {isPro ? <Share2 className="h-3.5 w-3.5" /> : <Crown className="h-3.5 w-3.5 text-amber-700" />}
+          {t.completed.shareCardPng}
+        </button>
+
+        <button
+          type="button"
+          onClick={() =>
+            downloadFinalReportPdf(tournament, standings, stats, locale, {
+              isPro,
+              ...(clubBranding ? { clubBranding } : {})
+            })
+          }
+          className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-800 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700"
+        >
+          <Download className="h-3.5 w-3.5" />
+          {t.completed.downloadReportPdf}
+        </button>
+
+        {localizedRules && (
+          <button
+            type="button"
+            onClick={() =>
+              downloadRulesPdf(tournament.name, localizedRules, tournament.seed, locale, {
+                isPro,
+                ...(clubBranding ? { clubBranding } : {})
+              })
+            }
+            className="inline-flex items-center gap-1.5 rounded-xl border border-stone-300 bg-white px-3.5 py-2 text-xs font-semibold text-stone-800 hover:bg-stone-50"
+          >
+            <Download className="h-3.5 w-3.5" />
+            {t.completed.downloadRulesPdf}
+          </button>
+        )}
+
+        <button
+          type="button"
+          onClick={() => window.print()}
+          className="inline-flex items-center gap-1.5 rounded-xl border border-stone-300 bg-white px-3.5 py-2 text-xs font-semibold text-stone-800 hover:bg-stone-50"
+        >
+          <Printer className="h-3.5 w-3.5" />
+          {t.completed.print}
+        </button>
+
+        {onExportBackup && (
+          <button
+            type="button"
+            disabled={savingBackup}
+            onClick={() => void handleSaveBackup()}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-300 bg-emerald-50 px-3.5 py-2 text-xs font-semibold text-emerald-900 transition hover:bg-emerald-100 disabled:opacity-50"
+          >
+            <HardDrive className="h-3.5 w-3.5 text-emerald-700" />
+            {t.completed.saveBackupCopy}
+          </button>
+        )}
+      </div>
+
+      {shareStatus && (
+        <div className="no-print rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-semibold text-emerald-900">
+          {shareStatus}
+        </div>
+      )}
 
       {/* Tournament Statistics */}
       <section className="space-y-3">
@@ -372,7 +381,7 @@ export function CompletedTournamentScreen({
       </section>
 
       {/* Rounds History */}
-      <section className="space-y-3">
+      <section className="min-w-0 space-y-3">
         <h2 className="flex items-center gap-2 text-base font-semibold text-stone-900">
           <Users className="h-4 w-4 text-emerald-700" />
           {t.completed.roundsSummary}
@@ -381,7 +390,7 @@ export function CompletedTournamentScreen({
           {tournament.rounds.map((round) => (
             <article
               key={round.id}
-              className="rounded-2xl border border-stone-200 bg-white p-4 shadow-xs"
+              className="min-w-0 rounded-2xl border border-stone-200 bg-white p-4 shadow-xs"
             >
               <h3 className="text-sm font-bold text-stone-900">
                 {localizeStageName(round.stageName, locale)}
@@ -390,13 +399,23 @@ export function CompletedTournamentScreen({
                 {round.matches.map((m) => (
                   <li
                     key={m.id}
-                    className="flex items-center justify-between gap-2 rounded-xl bg-stone-50 px-3 py-2"
+                    className="flex items-start justify-between gap-2.5 rounded-xl bg-stone-50 px-3 py-2"
                   >
-                    <span className="truncate text-stone-700">
-                      <strong>{t.completed.tableShort(m.tableNumber)}</strong> {nameOf(m.pairA[0])}{' '}
-                      &amp; {nameOf(m.pairA[1])} vs {nameOf(m.pairB[0])} &amp; {nameOf(m.pairB[1])}
-                    </span>
-                    <span className="shrink-0 font-mono font-bold text-stone-900">
+                    <div className="min-w-0 flex-1 space-y-0.5 text-stone-700">
+                      <span className="inline-block font-bold text-stone-900">
+                        {t.completed.tableShort(m.tableNumber)}
+                      </span>
+                      <p className="break-words leading-snug">
+                        <span>
+                          {nameOf(m.pairA[0])} &amp; {nameOf(m.pairA[1])}
+                        </span>
+                        <span className="mx-1 font-semibold text-stone-400">vs</span>
+                        <span>
+                          {nameOf(m.pairB[0])} &amp; {nameOf(m.pairB[1])}
+                        </span>
+                      </p>
+                    </div>
+                    <span className="shrink-0 self-center rounded-lg border border-stone-200 bg-white px-2 py-1 font-mono text-xs font-bold text-stone-900 tabular-nums">
                       {m.pairAScore}-{m.pairBScore}
                     </span>
                   </li>

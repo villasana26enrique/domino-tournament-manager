@@ -115,7 +115,8 @@ export const en = {
     roundsAllPlayHint: 'Equal games for all (0 byes)',
     roundsElimHint: 'Single-match Grand Final',
     estimatedDuration: 'Estimated duration',
-    minutesPerRound: (mins: number) => `${mins} min per round`,
+    minutesPerRound: (mins: number, warnMins?: number) =>
+      warnMins ? `${mins} min per round · ${warnMins}-min alert` : `${mins} min per round`,
     matchTarget: 'Match target',
     pointsUnit: (pts: number) => `${pts} pts`,
     uncappedPointsHint: 'Full uncapped scores',
@@ -359,7 +360,8 @@ export const en = {
     byes: 'Byes',
     eliminatedBadge: 'Eliminated',
     withdrawnBadge: 'Withdrawn',
-    substituteBadge: 'Substitute'
+    substituteBadge: 'Substitute',
+    mobileScrollHint: 'Swipe horizontally for more columns →'
   },
   matchModal: {
     correctTitle: (t: number) => `Edit result — Table ${t}`,

@@ -137,7 +137,7 @@ export function computeTimerSnapshot(
   const isWarningZone = !isExpired && warningMs > 0 && remainingMs <= warningMs;
 
   const shouldFireExpired = isExpired && state.expiredFiredAtUtcMs === null;
-  // Never fire a stale 5-minute warning if the round has already expired
+  // Never fire a stale pre-expiry warning if the round has already expired
   const shouldFireWarning =
     !isExpired &&
     isRunning &&
