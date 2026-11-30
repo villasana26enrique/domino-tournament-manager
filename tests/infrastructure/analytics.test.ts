@@ -82,7 +82,16 @@ describe('Privacy-First Google Analytics 4 Module (TDD — P2 §8)', () => {
     ctrl.trackCreateTournamentCtaClick({ language: 'es', ctaLocation: 'hero' });
     ctrl.trackCreateTournamentCtaClick({ language: 'en', ctaLocation: 'bottom_cta' });
 
-    const dataLayer = (window as { dataLayer?: unknown[][] }).dataLayer ?? [];
+    const rawDataLayer = (window as { dataLayer?: ArrayLike<unknown>[] }).dataLayer ?? [];
+    expect(rawDataLayer.length).toBeGreaterThan(0);
+    for (const entry of rawDataLayer) {
+      expect(
+        Object.prototype.toString.call(entry),
+        'gtag.js ignores plain arrays and requires native Arguments objects in dataLayer'
+      ).toBe('[object Arguments]');
+    }
+
+    const dataLayer = rawDataLayer.map((entry) => Array.from(entry));
     const serialized = JSON.stringify(dataLayer);
     expect(serialized).not.toContain('Secret');
     expect(serialized).not.toContain('CopaPrivada');
@@ -110,8 +119,16 @@ describe('Privacy-First Google Analytics 4 Module (TDD — P2 §8)', () => {
       (args) => args[0] === 'event' && args[1] === 'create_tournament_cta_click'
     );
     expect(ctaEvents).toHaveLength(2);
-    expect(ctaEvents[0]![2]).toEqual({ language: 'es', cta_location: 'hero' });
-    expect(ctaEvents[1]![2]).toEqual({ language: 'en', cta_location: 'bottom_cta' });
+    expect(ctaEvents[0]![2]).toEqual({
+      language: 'es',
+      cta_location: 'hero',
+      transport_type: 'beacon'
+    });
+    expect(ctaEvents[1]![2]).toEqual({
+      language: 'en',
+      cta_location: 'bottom_cta',
+      transport_type: 'beacon'
+    });
   });
 
   it('never loads scripts or records events inside Tauri desktop runtime', () => {
