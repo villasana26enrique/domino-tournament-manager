@@ -1,18 +1,19 @@
 import { isTauriRuntime } from './runtime-repository.js';
 
 export const ANALYTICS_CONSENT_STORAGE_KEY = 'domino_tm_analytics_consent_v1';
+export const ANALYTICS_PENDING_CTA_STORAGE_KEY = 'domino_tm_pending_cta_v1';
+export const PENDING_CTA_MAX_AGE_MS = 30_000;
 
 export type AnalyticsConsentStatus = 'granted' | 'denied' | 'unset';
 export type AnalyticsLanguage = 'es' | 'en';
 export type CreateTournamentCtaLocation = 'hero' | 'bottom_cta' | 'guide_cta';
 
-type GtagCommand = 'js' | 'config' | 'event';
-
-type GtagFn = (
-  command: GtagCommand,
-  target: string | Date,
-  params?: Record<string, unknown>
-) => void;
+type GtagFn = {
+  (command: 'js', date: Date): void;
+  (command: 'set', params: Record<string, unknown>): void;
+  (command: 'config', targetId: string, params?: Record<string, unknown>): void;
+  (command: 'event', eventName: string, params?: Record<string, unknown>): void;
+};
 
 interface AnalyticsWindow extends Window {
   dataLayer?: unknown[];
@@ -74,12 +75,45 @@ export function sanitizePagePath(rawPath: string): string {
   return collapsed || '/';
 }
 
+export function buildSanitizedPageLocation(
+  win: Pick<Window, 'location'> | null | undefined,
+  pathname?: string
+): { pagePath: string; pageLocation?: string } {
+  const pagePath = sanitizePagePath(pathname ?? win?.location?.pathname ?? '/');
+  const origin =
+    win?.location?.origin && win.location.origin !== 'null' ? win.location.origin : '';
+  return origin ? { pagePath, pageLocation: `${origin}${pagePath}` } : { pagePath };
+}
+
+export function sanitizePageReferrer(rawReferrer: string | undefined | null): string | undefined {
+  if (typeof rawReferrer !== 'string' || !rawReferrer.trim()) {
+    return undefined;
+  }
+  try {
+    const parsed = new URL(rawReferrer);
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+      return undefined;
+    }
+    return `${parsed.origin}${sanitizePagePath(parsed.pathname)}`;
+  } catch {
+    return undefined;
+  }
+}
+
 export interface AnalyticsControllerOptions {
   measurementId?: string | null;
   isTauri?: boolean;
   storage?: Storage | null;
+  sessionStorage?: Storage | null;
   win?: Window | null;
   doc?: Document | null;
+}
+
+export interface TrackCreateTournamentCtaParams {
+  language: AnalyticsLanguage;
+  ctaLocation: CreateTournamentCtaLocation;
+  sourcePath?: string;
+  sourceLocation?: string;
 }
 
 export interface AnalyticsController {
@@ -88,10 +122,20 @@ export interface AnalyticsController {
   getConsent(): AnalyticsConsentStatus;
   setConsent(choice: 'granted' | 'denied'): void;
   trackPageView(pathname?: string, safeTitle?: string): void;
-  trackCreateTournamentCtaClick(params: {
+  trackCreateTournamentCtaClick(params: TrackCreateTournamentCtaParams): void;
+  queueCreateTournamentCtaClick(params: {
     language: AnalyticsLanguage;
     ctaLocation: CreateTournamentCtaLocation;
-  }): void;
+  }): boolean;
+  flushPendingCreateTournamentCtaClick(): boolean;
+}
+
+interface PendingCtaRecord {
+  language: AnalyticsLanguage;
+  ctaLocation: CreateTournamentCtaLocation;
+  sourcePath: string;
+  sourceLocation?: string;
+  queuedAt: number;
 }
 
 export function createAnalyticsController(
@@ -109,6 +153,8 @@ export function createAnalyticsController(
     | null;
   const doc = options.doc !== undefined ? options.doc : typeof document !== 'undefined' ? document : null;
   const storage = options.storage !== undefined ? options.storage : win?.localStorage ?? null;
+  const sessionStore =
+    options.sessionStorage !== undefined ? options.sessionStorage : win?.sessionStorage ?? null;
   const runningInTauri = options.isTauri ?? isTauriRuntime();
 
   let configuredGtag = false;
@@ -119,6 +165,16 @@ export function createAnalyticsController(
   function canRunAnalytics(): boolean {
     if (runningInTauri || !resolvedId || !win || !doc) return false;
     return getAnalyticsConsent(storage) === 'granted';
+  }
+
+  function buildSanitizedPageFields(pathname?: string): Record<string, unknown> {
+    const { pagePath, pageLocation } = buildSanitizedPageLocation(win, pathname);
+    const cleanReferrer = sanitizePageReferrer(doc?.referrer) ?? '';
+    return {
+      page_path: pagePath,
+      ...(pageLocation ? { page_location: pageLocation } : {}),
+      page_referrer: cleanReferrer
+    };
   }
 
   function ensureGtagInitialized(): boolean {
@@ -152,8 +208,12 @@ export function createAnalyticsController(
 
       if (!configuredGtag) {
         configuredGtag = true;
+        const pageFields = buildSanitizedPageFields();
+        // Apply sanitized page_location/page_referrer BEFORE gtag('js') so automatic container hits inherit them.
+        win.gtag?.('set', pageFields);
         win.gtag?.('js', new Date());
         win.gtag?.('config', resolvedId, {
+          ...pageFields,
           allow_google_signals: false,
           allow_ad_personalization_signals: false,
           send_page_view: false,
@@ -168,17 +228,17 @@ export function createAnalyticsController(
   }
 
   function trackPageView(pathname?: string, safeTitle?: string): void {
-    if (!ensureGtagInitialized() || !win) return;
+    if (!ensureGtagInitialized() || !win || !resolvedId) return;
 
     try {
-      const cleanPath = sanitizePagePath(pathname ?? win.location?.pathname ?? '/');
+      const pageFields = buildSanitizedPageFields(pathname);
+      const cleanPath = String(pageFields.page_path);
       if (sentPageViews.has(cleanPath)) return;
       sentPageViews.add(cleanPath);
 
-      const origin = win.location?.origin && win.location.origin !== 'null' ? win.location.origin : '';
       const payload: Record<string, unknown> = {
-        page_path: cleanPath,
-        ...(origin ? { page_location: `${origin}${cleanPath}` } : {}),
+        send_to: resolvedId,
+        ...pageFields,
         ...(safeTitle ? { page_title: safeTitle } : {})
       };
 
@@ -188,14 +248,11 @@ export function createAnalyticsController(
     }
   }
 
-  function trackCreateTournamentCtaClick(params: {
-    language: AnalyticsLanguage;
-    ctaLocation: CreateTournamentCtaLocation;
-  }): void {
-    if (!ensureGtagInitialized() || !win) return;
+  function trackCreateTournamentCtaClick(params: TrackCreateTournamentCtaParams): void {
+    if (!ensureGtagInitialized() || !win || !resolvedId) return;
 
     try {
-      const signature = `${params.language}:${params.ctaLocation}`;
+      const signature = `${params.language}:${params.ctaLocation}:${params.sourcePath ?? ''}`;
       const now = Date.now();
       if (signature === lastCtaSignature && now - lastCtaAt < 400) {
         return;
@@ -203,13 +260,94 @@ export function createAnalyticsController(
       lastCtaSignature = signature;
       lastCtaAt = now;
 
+      const cleanSourceLocation = sanitizePageReferrer(params.sourceLocation);
+      const pageFields =
+        params.sourcePath !== undefined || cleanSourceLocation !== undefined
+          ? {
+              page_path: sanitizePagePath(params.sourcePath ?? '/'),
+              ...(cleanSourceLocation ? { page_location: cleanSourceLocation } : {}),
+              page_referrer: ''
+            }
+          : buildSanitizedPageFields();
+
       win.gtag?.('event', 'create_tournament_cta_click', {
+        send_to: resolvedId,
         language: params.language,
+        cta_language: params.language,
         cta_location: params.ctaLocation,
+        ...pageFields,
         transport_type: 'beacon'
       });
     } catch {
       // Never break navigation if analytics fails
+    }
+  }
+
+  function queueCreateTournamentCtaClick(params: {
+    language: AnalyticsLanguage;
+    ctaLocation: CreateTournamentCtaLocation;
+  }): boolean {
+    if (!canRunAnalytics() || !win || !sessionStore) return false;
+
+    try {
+      const { pagePath, pageLocation } = buildSanitizedPageLocation(win);
+      const record: PendingCtaRecord = {
+        language: params.language,
+        ctaLocation: params.ctaLocation,
+        sourcePath: pagePath,
+        ...(pageLocation ? { sourceLocation: pageLocation } : {}),
+        queuedAt: Date.now()
+      };
+      sessionStore.setItem(ANALYTICS_PENDING_CTA_STORAGE_KEY, JSON.stringify(record));
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  function flushPendingCreateTournamentCtaClick(): boolean {
+    if (!canRunAnalytics() || !sessionStore) return false;
+
+    let raw: string | null = null;
+    try {
+      raw = sessionStore.getItem(ANALYTICS_PENDING_CTA_STORAGE_KEY);
+      if (raw !== null) {
+        sessionStore.removeItem(ANALYTICS_PENDING_CTA_STORAGE_KEY);
+      }
+    } catch {
+      return false;
+    }
+
+    if (!raw) return false;
+
+    try {
+      const parsed = JSON.parse(raw) as Partial<PendingCtaRecord>;
+      if (
+        (parsed.language !== 'es' && parsed.language !== 'en') ||
+        (parsed.ctaLocation !== 'hero' &&
+          parsed.ctaLocation !== 'bottom_cta' &&
+          parsed.ctaLocation !== 'guide_cta') ||
+        typeof parsed.queuedAt !== 'number' ||
+        Date.now() - parsed.queuedAt < 0 ||
+        Date.now() - parsed.queuedAt > PENDING_CTA_MAX_AGE_MS
+      ) {
+        return false;
+      }
+
+      const cleanSourcePath = sanitizePagePath(
+        typeof parsed.sourcePath === 'string' ? parsed.sourcePath : '/'
+      );
+      const cleanSourceLocation = sanitizePageReferrer(parsed.sourceLocation);
+
+      trackCreateTournamentCtaClick({
+        language: parsed.language,
+        ctaLocation: parsed.ctaLocation,
+        sourcePath: cleanSourcePath,
+        ...(cleanSourceLocation ? { sourceLocation: cleanSourceLocation } : {})
+      });
+      return true;
+    } catch {
+      return false;
     }
   }
 
@@ -230,7 +368,9 @@ export function createAnalyticsController(
     getConsent: () => (runningInTauri || !resolvedId ? 'denied' : getAnalyticsConsent(storage)),
     setConsent,
     trackPageView,
-    trackCreateTournamentCtaClick
+    trackCreateTournamentCtaClick,
+    queueCreateTournamentCtaClick,
+    flushPendingCreateTournamentCtaClick
   };
 }
 
@@ -246,6 +386,7 @@ export function getAnalyticsController(): AnalyticsController {
 export function initAnalytics(options?: { pathname?: string; safeTitle?: string }): AnalyticsController {
   const controller = getAnalyticsController();
   if (controller.isActive()) {
+    controller.flushPendingCreateTournamentCtaClick();
     controller.trackPageView(options?.pathname, options?.safeTitle);
   }
   return controller;

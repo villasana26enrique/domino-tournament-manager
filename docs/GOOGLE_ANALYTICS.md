@@ -65,9 +65,17 @@ Recuerda que por privacidad la aplicación **no carga Google Analytics** mientra
 1. Abre la web publicada en una ventana limpia (o pulsa **Privacidad y estadísticas** en el pie de página) y haz clic en **Aceptar** en el banner.
 2. En GA4 entra a **Informes → Tiempo real** (tarda ~10–30 segundos en reflejarse).
 3. Visita `/`, `/guia/`, `/en/`, `/en/guide/` y haz clic en **«Crear torneo gratis»** o **«Create a Free Tournament»** para llegar a `/app/`.
-4. En **Tiempo real** (y en **Administrar → DebugView** si usas la extensión *Google Analytics Debugger*) verás:
+4. En **Tiempo real** (en concreto en la tarjeta **Recuento de eventos por nombre de evento**) y en **Administrar → DebugView** si usas la extensión *Google Analytics Debugger* verás:
    - Eventos `page_view` con rutas limpias (`/domino-tournament-manager/`, `/domino-tournament-manager/guia/`, `/domino-tournament-manager/app/`, sin parámetros `?` sensibles).
-   - El evento personalizado **`create_tournament_cta_click`** con los parámetros no sensibles `language` (`es` o `en`) y `cta_location` (`hero`, `bottom_cta` o `guide_cta`).
+   - El evento personalizado **`create_tournament_cta_click`** con los parámetros no sensibles `cta_language` / `language` (`es` o `en`) y `cta_location` (`hero`, `bottom_cta` o `guide_cta`).
+
+### Verificación técnica en red (`g/collect`) desde el navegador
+
+Si quieres confirmar exactamente qué sale por red antes de esperar a los informes agregados de GA4:
+
+1. Abre las herramientas de desarrollo del navegador (**DevTools → Red / Network**), activa **Conservar registro / Preserve log** y filtra por `g/collect`.
+2. Acepta estadísticas y entra en una URL con query string de prueba (por ejemplo `/app/?qa_marker=prueba`). Al aplicar `gtag('set', ...)` antes de `gtag('js', ...)`, el parámetro `dl` (y `dr` si aplica) de **todas** las peticiones salientes (tanto eventos automáticos como manuales) contendrá únicamente `origen + ruta` sin `?qa_marker=prueba` ni `#fragmento`.
+3. En `/` y en `/en/`, pulsa el botón CTA **«Crear torneo gratis»** o **«Create a Free Tournament»**. Para no retrasar la navegación ni depender de timers que GA4 agrupa en lotes de 5 s antes de descargar la página, la navegación en la misma pestaña traspasa de forma efímera el CTA por `sessionStorage` y lo emite de inmediato al abrir `/app/` justo antes del `page_view` de `/app/`. Verás la petición real a `g/collect` con `en=create_tournament_cta_click`, `ep.cta_language` (`es` o `en`), `ep.cta_location` (`hero`, `bottom_cta` o `guide_cta`) y el `dl` limpio de la página de origen (`/` o `/en/`). Si estás sin internet o sin consentimiento, el enlace navega en 0 ms sin bloquear la experiencia offline.
 
 ---
 
