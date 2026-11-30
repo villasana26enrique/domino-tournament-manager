@@ -131,10 +131,11 @@ export function createAnalyticsController(
         win.dataLayer = [];
       }
       if (typeof win.gtag !== 'function') {
-        const dataLayerRef = win.dataLayer;
-        win.gtag = function gtag(...args: unknown[]) {
-          dataLayerRef.push(args);
-        } as AnalyticsWindow['gtag'];
+        win.gtag = function gtag() {
+          // Google's gtag.js strictly requires native `Arguments` objects (not plain Arrays) in dataLayer.
+          // eslint-disable-next-line prefer-rest-params
+          win.dataLayer?.push(arguments);
+        } as unknown as AnalyticsWindow['gtag'];
       }
 
       const scriptSelector = `script[data-ga-measurement-id="${resolvedId}"]`;
@@ -204,7 +205,8 @@ export function createAnalyticsController(
 
       win.gtag?.('event', 'create_tournament_cta_click', {
         language: params.language,
-        cta_location: params.ctaLocation
+        cta_location: params.ctaLocation,
+        transport_type: 'beacon'
       });
     } catch {
       // Never break navigation if analytics fails
