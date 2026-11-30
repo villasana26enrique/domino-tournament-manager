@@ -1,17 +1,24 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   ANALYTICS_CONSENT_STORAGE_KEY,
+  ANALYTICS_PENDING_CTA_STORAGE_KEY,
+  buildSanitizedPageLocation,
   createAnalyticsController,
   isValidGaMeasurementId,
-  sanitizePagePath
+  PENDING_CTA_MAX_AGE_MS,
+  sanitizePagePath,
+  sanitizePageReferrer
 } from '../../src/infrastructure/analytics.js';
 
 describe('Privacy-First Google Analytics 4 Module (TDD — P2 §8)', () => {
   afterEach(() => {
+    vi.useRealTimers();
     document.head.innerHTML = '';
     document.body.innerHTML = '';
     window.localStorage.clear();
+    window.sessionStorage.clear();
+    window.history.replaceState({}, '', '/');
     delete (window as { dataLayer?: unknown[] }).dataLayer;
     delete (window as { gtag?: unknown }).gtag;
     delete (window as unknown as Record<string, unknown>)['__TAURI_INTERNALS__'];
@@ -97,9 +104,22 @@ describe('Privacy-First Google Analytics 4 Module (TDD — P2 §8)', () => {
     expect(serialized).not.toContain('CopaPrivada');
     expect(serialized).not.toContain('Juan');
 
+    const setIndex = dataLayer.findIndex((args) => args[0] === 'set');
+    const jsIndex = dataLayer.findIndex((args) => args[0] === 'js');
+    expect(setIndex).toBeGreaterThanOrEqual(0);
+    expect(jsIndex).toBeGreaterThan(setIndex);
+
+    const setCall = dataLayer[setIndex]!;
+    expect(setCall[1]).toMatchObject({
+      page_path: '/',
+      page_referrer: ''
+    });
+
     const configCall = dataLayer.find((args) => args[0] === 'config');
     expect(configCall).toBeDefined();
     expect(configCall![2]).toMatchObject({
+      page_path: '/',
+      page_referrer: '',
       allow_google_signals: false,
       allow_ad_personalization_signals: false,
       send_page_view: false,
@@ -111,7 +131,9 @@ describe('Privacy-First Google Analytics 4 Module (TDD — P2 §8)', () => {
     );
     expect(pageViews).toHaveLength(1);
     expect(pageViews[0]![2]).toMatchObject({
+      send_to: 'G-TEST987654',
       page_path: '/app/',
+      page_referrer: '',
       page_title: 'Domino Tournament Manager App'
     });
 
@@ -119,16 +141,147 @@ describe('Privacy-First Google Analytics 4 Module (TDD — P2 §8)', () => {
       (args) => args[0] === 'event' && args[1] === 'create_tournament_cta_click'
     );
     expect(ctaEvents).toHaveLength(2);
-    expect(ctaEvents[0]![2]).toEqual({
+    expect(ctaEvents[0]![2]).toMatchObject({
+      send_to: 'G-TEST987654',
       language: 'es',
+      cta_language: 'es',
       cta_location: 'hero',
+      page_path: '/',
+      page_referrer: '',
       transport_type: 'beacon'
     });
-    expect(ctaEvents[1]![2]).toEqual({
+    expect(ctaEvents[1]![2]).toMatchObject({
+      send_to: 'G-TEST987654',
       language: 'en',
+      cta_language: 'en',
       cta_location: 'bottom_cta',
+      page_path: '/',
+      page_referrer: '',
       transport_type: 'beacon'
     });
+  });
+
+  it('strips query parameters and fragments from page_location and page_referrer across set, config, page_view, and CTA events', () => {
+    window.history.replaceState({}, '', '/app/?qa_marker=QA_Astra_sintetico&lang=es#top');
+
+    const { pagePath, pageLocation } = buildSanitizedPageLocation(window);
+    expect(pagePath).toBe('/app/');
+    expect(pageLocation).toBe(`${window.location.origin}/app/`);
+
+    expect(
+      sanitizePageReferrer('https://villasana26enrique.github.io/domino-tournament-manager/?qa_marker=1#hero')
+    ).toBe('https://villasana26enrique.github.io/domino-tournament-manager/');
+    expect(sanitizePageReferrer('javascript:alert(1)')).toBeUndefined();
+
+    const ctrl = createAnalyticsController({ measurementId: 'G-TEST123456' });
+    ctrl.setConsent('granted');
+    ctrl.trackPageView(window.location.pathname, 'Domino Tournament Manager App');
+    ctrl.trackCreateTournamentCtaClick({ language: 'es', ctaLocation: 'hero' });
+
+    const dataLayer = ((window as { dataLayer?: ArrayLike<unknown>[] }).dataLayer ?? []).map((entry) =>
+      Array.from(entry)
+    );
+    const serialized = JSON.stringify(dataLayer);
+    expect(serialized).not.toContain('qa_marker');
+    expect(serialized).not.toContain('QA_Astra_sintetico');
+    expect(serialized).not.toContain('#top');
+
+    const expectedCleanLocation = `${window.location.origin}/app/`;
+    const setIndex = dataLayer.findIndex((args) => args[0] === 'set');
+    const jsIndex = dataLayer.findIndex((args) => args[0] === 'js');
+    expect(setIndex).toBeGreaterThanOrEqual(0);
+    expect(jsIndex).toBeGreaterThan(setIndex);
+
+    expect(dataLayer[setIndex]![1]).toMatchObject({
+      page_path: '/app/',
+      page_location: expectedCleanLocation,
+      page_referrer: ''
+    });
+
+    const configCall = dataLayer.find((args) => args[0] === 'config');
+    expect(configCall![2]).toMatchObject({
+      page_path: '/app/',
+      page_location: expectedCleanLocation,
+      page_referrer: ''
+    });
+
+    const pageViewCall = dataLayer.find(
+      (args) => args[0] === 'event' && args[1] === 'page_view'
+    );
+    expect(pageViewCall![2]).toMatchObject({
+      page_path: '/app/',
+      page_location: expectedCleanLocation,
+      page_referrer: ''
+    });
+
+    const ctaCall = dataLayer.find(
+      (args) => args[0] === 'event' && args[1] === 'create_tournament_cta_click'
+    );
+    expect(ctaCall![2]).toMatchObject({
+      page_path: '/app/',
+      page_location: expectedCleanLocation,
+      page_referrer: ''
+    });
+  });
+
+  it('queues sanitized ES & EN CTA clicks across same-origin navigation, consumes once on /app/, and ignores expired or inactive entries', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-11-30T22:00:00Z'));
+
+    // Unconsented click must never queue anything
+    const unconsentedCtrl = createAnalyticsController({ measurementId: 'G-TEST123456' });
+    expect(
+      unconsentedCtrl.queueCreateTournamentCtaClick({ language: 'es', ctaLocation: 'hero' })
+    ).toBe(false);
+    expect(window.sessionStorage.getItem(ANALYTICS_PENDING_CTA_STORAGE_KEY)).toBeNull();
+
+    // Grant consent on ES landing with sensitive query params -> queued payload must strip them
+    window.history.replaceState({}, '', '/?view=landing&qa_marker=QA_Astra_sintetico#cta');
+    const landingCtrl = createAnalyticsController({ measurementId: 'G-TEST123456' });
+    landingCtrl.setConsent('granted');
+    expect(
+      landingCtrl.queueCreateTournamentCtaClick({ language: 'es', ctaLocation: 'hero' })
+    ).toBe(true);
+
+    const rawQueued = window.sessionStorage.getItem(ANALYTICS_PENDING_CTA_STORAGE_KEY);
+    expect(rawQueued).not.toBeNull();
+    expect(rawQueued).not.toContain('qa_marker');
+    expect(rawQueued).not.toContain('view=landing');
+    expect(rawQueued).not.toContain('#cta');
+
+    // Simulate landing in /app/?lang=es -> flushes once and clears storage
+    window.history.replaceState({}, '', '/app/?lang=es&qa_marker=QA_Astra_sintetico');
+    const appCtrl = createAnalyticsController({ measurementId: 'G-TEST123456' });
+    expect(appCtrl.flushPendingCreateTournamentCtaClick()).toBe(true);
+    expect(window.sessionStorage.getItem(ANALYTICS_PENDING_CTA_STORAGE_KEY)).toBeNull();
+    expect(appCtrl.flushPendingCreateTournamentCtaClick()).toBe(false);
+
+    const dataLayer = ((window as { dataLayer?: ArrayLike<unknown>[] }).dataLayer ?? []).map((entry) =>
+      Array.from(entry)
+    );
+    const ctaCall = dataLayer.find(
+      (args) => args[0] === 'event' && args[1] === 'create_tournament_cta_click'
+    );
+    expect(ctaCall).toBeDefined();
+    expect(ctaCall![2]).toMatchObject({
+      send_to: 'G-TEST123456',
+      language: 'es',
+      cta_language: 'es',
+      cta_location: 'hero',
+      page_path: '/',
+      page_location: `${window.location.origin}/`,
+      page_referrer: ''
+    });
+
+    // Expired or malformed handoff entries are discarded without sending events
+    landingCtrl.queueCreateTournamentCtaClick({ language: 'en', ctaLocation: 'bottom_cta' });
+    vi.advanceTimersByTime(PENDING_CTA_MAX_AGE_MS + 1000);
+    expect(appCtrl.flushPendingCreateTournamentCtaClick()).toBe(false);
+    expect(window.sessionStorage.getItem(ANALYTICS_PENDING_CTA_STORAGE_KEY)).toBeNull();
+
+    window.sessionStorage.setItem(ANALYTICS_PENDING_CTA_STORAGE_KEY, '{bad-json');
+    expect(appCtrl.flushPendingCreateTournamentCtaClick()).toBe(false);
+    expect(window.sessionStorage.getItem(ANALYTICS_PENDING_CTA_STORAGE_KEY)).toBeNull();
   });
 
   it('never loads scripts or records events inside Tauri desktop runtime', () => {

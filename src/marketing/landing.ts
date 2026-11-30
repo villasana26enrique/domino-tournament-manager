@@ -81,10 +81,41 @@ function initMarketingAnalytics(): void {
     '[data-analytics-cta="create_tournament"]'
   );
   for (const cta of ctaLinks) {
-    cta.addEventListener('click', () => {
+    cta.addEventListener('click', (event: MouseEvent) => {
       const locAttr = cta.getAttribute('data-cta-location');
       const ctaLocation: CreateTournamentCtaLocation =
         locAttr === 'bottom_cta' || locAttr === 'guide_cta' ? locAttr : 'hero';
+
+      const anchor = cta instanceof HTMLAnchorElement ? cta : null;
+      const rawHref = anchor?.getAttribute('href');
+      const isPlainSameTabClick =
+        event.button === 0 &&
+        !event.metaKey &&
+        !event.ctrlKey &&
+        !event.shiftKey &&
+        !event.altKey &&
+        (!anchor?.target || anchor.target === '_self');
+
+      let isSameOrigin = false;
+      if (anchor && rawHref && typeof window !== 'undefined') {
+        try {
+          isSameOrigin =
+            new URL(anchor.href, window.location.href).origin === window.location.origin;
+        } catch {
+          isSameOrigin = false;
+        }
+      }
+
+      if (isPlainSameTabClick && isSameOrigin && controller.isActive()) {
+        const queued = controller.queueCreateTournamentCtaClick({
+          language: locale,
+          ctaLocation
+        });
+        if (queued) {
+          return;
+        }
+      }
+
       controller.trackCreateTournamentCtaClick({
         language: locale,
         ctaLocation
