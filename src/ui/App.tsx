@@ -32,6 +32,7 @@ import {
   type LicenseState
 } from '../infrastructure/license-store.js';
 import { isTauriRuntime } from '../infrastructure/runtime-repository.js';
+import { getAnalyticsController, initAnalytics } from '../infrastructure/analytics.js';
 import { resolveSiteRootPrefix } from '../infrastructure/site-paths.js';
 import {
   applyThemeToDocument,
@@ -40,6 +41,10 @@ import {
   type ThemeMode
 } from '../infrastructure/theme-store.js';
 import { usePwaInstall } from './hooks/usePwaInstall.js';
+import {
+  AnalyticsConsentBanner,
+  AnalyticsPrivacyTrigger
+} from './components/AnalyticsConsentBanner.js';
 import { BackupModal } from './components/BackupModal.js';
 import { DeleteTournamentModal } from './components/DeleteTournamentModal.js';
 import { DominoLogo } from './components/DominoLogo.js';
@@ -111,6 +116,18 @@ function AppContent({
   const { canInstall, promptInstall } = usePwaInstall();
   const isTauri = isTauriRuntime();
   const rootPrefix = resolveSiteRootPrefix();
+  const analyticsController = useMemo(() => getAnalyticsController(), []);
+  const appAnalyticsPath =
+    typeof window !== 'undefined' ? window.location.pathname : '/app/';
+  const appAnalyticsTitle = 'Domino Tournament Manager App';
+
+  useEffect(() => {
+    if (isTauri) return;
+    initAnalytics({
+      pathname: appAnalyticsPath,
+      safeTitle: appAnalyticsTitle
+    });
+  }, [appAnalyticsPath, isTauri]);
 
   useEffect(() => {
     applyThemeToDocument(theme);
@@ -429,13 +446,15 @@ function AppContent({
     pairBScore: number;
     endedBy: MatchEndReason;
     reason?: string;
-  }) {
-    if (!current) return;
+  }): Promise<boolean> {
+    if (!current) return false;
     const updated = await runAction(() => service.recordMatchResult(current.id, input));
     if (updated) {
       setCurrent(updated);
       await refreshList();
+      return true;
     }
+    return false;
   }
 
   async function handleSimulateRoundResults() {
@@ -483,7 +502,7 @@ function AppContent({
     <div className="flex min-h-screen flex-col bg-stone-50 text-stone-900">
       {/* Top Navigation */}
       <header className="no-print sticky top-0 z-20 border-b border-stone-200 bg-white/95 backdrop-blur-sm">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-1.5 px-2.5 py-2 sm:gap-4 sm:px-6 sm:py-3">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-2 gap-y-2 px-3 py-2 sm:flex-nowrap sm:gap-4 sm:px-6 sm:py-3">
           <button
             type="button"
             onClick={() => navigateWithGuard('home')}
@@ -491,52 +510,53 @@ function AppContent({
             className="flex min-w-0 items-center gap-2 text-left sm:gap-3"
           >
             <DominoLogo className="h-8 w-8 shrink-0 sm:h-9 sm:w-9" />
-            <div className="hidden min-w-0 md:block">
-              <p className="truncate text-xs font-bold tracking-tight text-stone-900 sm:text-sm">
+            <div className="min-w-0">
+              <p className="text-xs font-bold leading-tight tracking-tight text-stone-900 sm:text-sm">
                 {t.app.title}
               </p>
-              <p className="truncate text-[10px] text-stone-500 sm:text-[11px]">
+              <p className="hidden truncate text-[11px] text-stone-500 md:block">
                 {t.app.subtitle}
               </p>
             </div>
           </button>
 
-          <nav className="flex min-w-0 shrink-0 items-center gap-1 sm:gap-2">
+          <nav className="ml-auto flex max-w-full shrink-0 flex-wrap items-center justify-end gap-1 sm:ml-0 sm:flex-nowrap sm:gap-2">
             {canInstall && (
               <button
                 type="button"
                 onClick={() => void promptInstall()}
                 aria-label={t.app.installApp}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-300 bg-emerald-50 px-2 py-1.5 text-xs font-semibold text-emerald-900 transition hover:bg-emerald-100 sm:px-3"
+                className="inline-flex items-center gap-1 rounded-xl border border-emerald-300 bg-emerald-50 px-2 py-1.5 text-[11px] font-semibold text-emerald-900 transition hover:bg-emerald-100 sm:gap-1.5 sm:px-3 sm:text-xs"
               >
-                <Download className="h-3.5 w-3.5 text-emerald-700" />
-                <span className="hidden md:inline">{t.app.installApp}</span>
+                <Download className="h-3.5 w-3.5 shrink-0 text-emerald-700" />
+                <span>{t.app.installApp}</span>
               </button>
             )}
             <button
               type="button"
               onClick={() => navigateWithGuard('home')}
               aria-label={t.app.homeNav}
-              className={`inline-flex items-center gap-1.5 rounded-xl px-2 py-1.5 text-xs font-semibold transition sm:px-3 ${
+              className={`inline-flex items-center gap-1 rounded-xl px-2 py-1.5 text-[11px] font-semibold transition sm:gap-1.5 sm:px-3 sm:text-xs ${
                 screen === 'home'
                   ? 'bg-emerald-900 text-white'
                   : 'text-stone-600 hover:bg-stone-100'
               }`}
             >
               <Home className="h-3.5 w-3.5 shrink-0" />
-              <span className="hidden sm:inline">{t.app.homeNav}</span>
+              <span>{t.app.homeNav}</span>
             </button>
             <button
               type="button"
               onClick={() => navigateWithGuard('modalities')}
               aria-label={t.app.modalitiesNav}
-              className={`inline-flex items-center gap-1.5 rounded-xl px-2 py-1.5 text-xs font-semibold transition sm:px-3 ${
+              className={`inline-flex items-center gap-1 rounded-xl px-2 py-1.5 text-[11px] font-semibold transition sm:gap-1.5 sm:px-3 sm:text-xs ${
                 screen === 'modalities'
                   ? 'bg-emerald-900 text-white'
                   : 'text-stone-600 hover:bg-stone-100'
               }`}
             >
               <BookOpen className="h-3.5 w-3.5 shrink-0" />
+              <span className="sm:hidden">{t.app.modalitiesShortNav}</span>
               <span className="hidden sm:inline">{t.app.modalitiesNav}</span>
             </button>
 
@@ -600,7 +620,7 @@ function AppContent({
       </header>
 
       {/* Main Content */}
-      <main className="mx-auto w-full max-w-6xl flex-1 px-3 py-5 sm:px-6 sm:py-8">
+      <main className="mx-auto w-full max-w-6xl min-w-0 flex-1 px-3 py-5 sm:px-6 sm:py-8">
         {errorMessage && (
           <div
             role="alert"
@@ -712,7 +732,7 @@ function AppContent({
             </p>
           </div>
           {!isTauri && (
-            <div className="flex items-center gap-4">
+            <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
               <a
                 href={locale === 'es' ? `${rootPrefix}?view=landing` : `${rootPrefix}en/`}
                 className="font-medium text-emerald-800 hover:underline"
@@ -725,10 +745,23 @@ function AppContent({
               >
                 {t.app.footerGuide}
               </a>
+              <AnalyticsPrivacyTrigger
+                controller={analyticsController}
+                pagePath={appAnalyticsPath}
+                pageTitle={appAnalyticsTitle}
+              />
             </div>
           )}
         </div>
       </footer>
+
+      {!isTauri && (
+        <AnalyticsConsentBanner
+          controller={analyticsController}
+          pagePath={appAnalyticsPath}
+          pageTitle={appAnalyticsTitle}
+        />
+      )}
 
       {pendingLeaveTarget && current && (
         <LeaveTournamentModal

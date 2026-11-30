@@ -56,7 +56,7 @@ interface ActiveTournamentScreenProps {
     pairBScore: number;
     endedBy: MatchEndReason;
     reason?: string;
-  }) => Promise<void>;
+  }) => Promise<boolean>;
   onSimulateRoundResults: () => Promise<void>;
   onCompleteRound: () => Promise<void>;
   onSubstitutePlayer: (participantId: string, substituteName: string) => Promise<void>;
@@ -144,9 +144,12 @@ export function ActiveTournamentScreen({
     pairBScore: number;
     endedBy: MatchEndReason;
     reason?: string;
-  }) {
-    await onRecordMatchResult(input);
-    setEditingMatch(null);
+  }): Promise<boolean> {
+    const ok = await onRecordMatchResult(input);
+    if (ok) {
+      setEditingMatch(null);
+    }
+    return ok;
   }
 
   async function handleConfirmSubstitute(e: FormEvent) {

@@ -1,33 +1,23 @@
 import '../ui/styles/index.css';
 import {
+  initAnalytics,
+  type AnalyticsLanguage,
+  type CreateTournamentCtaLocation
+} from '../infrastructure/analytics.js';
+import { mountMarketingAnalyticsUi } from '../infrastructure/analytics-consent-ui.js';
+import { countRecoverableBrowserTournaments } from '../infrastructure/browser-local-repository.js';
+import {
   applyThemeToDocument,
   detectInitialTheme,
   saveTheme,
   type ThemeMode
 } from '../infrastructure/theme-store.js';
 
-const TOURNAMENTS_STORAGE_KEY = 'domino-tournament-manager::tournaments::v1';
-
-function countSavedTournaments(): number {
-  if (typeof window === 'undefined' || !window.localStorage) return 0;
-  try {
-    const raw = window.localStorage.getItem(TOURNAMENTS_STORAGE_KEY);
-    if (!raw) return 0;
-    const parsed = JSON.parse(raw) as unknown;
-    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
-      return Object.keys(parsed as Record<string, unknown>).length;
-    }
-    return 0;
-  } catch {
-    return 0;
-  }
-}
-
-function initReturningUserBanner(): void {
+async function initReturningUserBanner(): Promise<void> {
   const banner = document.querySelector<HTMLElement>('[data-returning-banner]');
   if (!banner) return;
 
-  const count = countSavedTournaments();
+  const count = await countRecoverableBrowserTournaments();
   if (count <= 0) return;
 
   const countEl = banner.querySelector<HTMLElement>('[data-returning-count]');
@@ -77,9 +67,36 @@ function initThemeToggle(): void {
   }
 }
 
+function initMarketingAnalytics(): void {
+  const locale: AnalyticsLanguage = document.documentElement.lang.toLowerCase().startsWith('en')
+    ? 'en'
+    : 'es';
+  const pathname = typeof window !== 'undefined' ? window.location.pathname : '/';
+  const safeTitle = document.title || 'Domino Tournament Manager';
+
+  const controller = initAnalytics({ pathname, safeTitle });
+  mountMarketingAnalyticsUi({ controller, locale, pathname, safeTitle });
+
+  const ctaLinks = document.querySelectorAll<HTMLElement>(
+    '[data-analytics-cta="create_tournament"]'
+  );
+  for (const cta of ctaLinks) {
+    cta.addEventListener('click', () => {
+      const locAttr = cta.getAttribute('data-cta-location');
+      const ctaLocation: CreateTournamentCtaLocation =
+        locAttr === 'bottom_cta' || locAttr === 'guide_cta' ? locAttr : 'hero';
+      controller.trackCreateTournamentCtaClick({
+        language: locale,
+        ctaLocation
+      });
+    });
+  }
+}
+
 function initMarketingPage(): void {
   initThemeToggle();
-  initReturningUserBanner();
+  void initReturningUserBanner();
+  initMarketingAnalytics();
 }
 
 if (typeof document !== 'undefined') {

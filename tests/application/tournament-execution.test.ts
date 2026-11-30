@@ -46,10 +46,15 @@ describe('TournamentService Execution (TDD — Timer, Results, Audit, Advancemen
     expect(paused.rounds[0]!.elapsedBeforeRunMs).toBe(10 * 60_000);
     expect(paused.rounds[0]!.timerStartedAtUtcMs).toBeNull();
 
-    // Resume and jump to 21 min elapsed (4 min left -> warning zone)
+    // Resume and check 21 min elapsed (4 min left -> NOT yet in 2-min warning zone)
     nowMs += 5 * 60_000;
     await service.startRoundTimer(started.id);
     nowMs += 11 * 60_000;
+    const beforeWarn = await service.syncRoundTimer(started.id);
+    expect(beforeWarn.warningTriggered).toBe(false);
+
+    // Advance 2.5 more min to 23.5 min elapsed (1.5 min left -> 2-min warning zone)
+    nowMs += 2.5 * 60_000;
     const syncedWarn = await service.syncRoundTimer(started.id);
     expect(syncedWarn.round.warningFiredAtUtcMs).toBe(nowMs);
     expect(syncedWarn.warningTriggered).toBe(true);
@@ -254,5 +259,50 @@ describe('TournamentService Execution (TDD — Timer, Results, Audit, Advancemen
     expect(afterWithdraw.rounds[1]!.matches).toHaveLength(2);
     expect(afterWithdraw.rounds[1]!.byes).toHaveLength(3);
     expect(afterWithdraw.rounds[0]!.matches).toHaveLength(3); // R1 untouched!
+  });
+
+  it('rejects 90-70 with target_score on initial recording and corrections without mutating standings, while accepting time_expired', async () => {
+    const started = await startTournamentWithPlayers(8, 'rounds_all_play', 3);
+    const m1 = started.rounds[0]!.matches[0]!;
+
+    // 1. Initial recording 90-70 by target_score MUST be rejected
+    await expect(
+      service.recordMatchResult(started.id, {
+        matchId: m1.id,
+        pairAScore: 90,
+        pairBScore: 70,
+        endedBy: 'target_score'
+      })
+    ).rejects.toThrow(/alcanzar o superar 100/i);
+
+    const untouched = await service.getTournament(started.id);
+    expect(untouched!.rounds[0]!.matches[0]!.status).toBe('pending');
+    expect(service.computeStandingsForRecord(untouched!).every((row) => row.gamesPlayed === 0)).toBe(
+      true
+    );
+
+    // 2. Same 90-70 by time_expired MUST succeed
+    const savedTime = await service.recordMatchResult(started.id, {
+      matchId: m1.id,
+      pairAScore: 90,
+      pairBScore: 70,
+      endedBy: 'time_expired'
+    });
+    expect(savedTime.rounds[0]!.matches[0]!.status).toBe('completed');
+
+    // 3. Administrative correction to 88-65 with target_score MUST fail and preserve 90-70
+    await expect(
+      service.recordMatchResult(started.id, {
+        matchId: m1.id,
+        pairAScore: 88,
+        pairBScore: 65,
+        endedBy: 'target_score',
+        reason: 'Intento inválido'
+      })
+    ).rejects.toThrow(/alcanzar o superar 100/i);
+
+    const stillSaved = await service.getTournament(started.id);
+    expect(stillSaved!.rounds[0]!.matches[0]!.pairAScore).toBe(90);
+    expect(stillSaved!.rounds[0]!.matches[0]!.pairBScore).toBe(70);
   });
 });

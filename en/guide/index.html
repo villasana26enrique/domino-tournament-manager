@@ -119,27 +119,27 @@
   </head>
   <body class="flex min-h-screen flex-col bg-stone-50 text-stone-900 antialiased">
     <header class="sticky top-0 z-20 border-b border-stone-200 bg-white/95 backdrop-blur-sm">
-      <div class="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3 py-3 sm:px-6">
+      <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-3 gap-y-2 px-3 py-2.5 sm:flex-nowrap sm:px-6 sm:py-3">
         <a href="../" class="flex min-w-0 items-center gap-2.5">
           <img
             src="../../icons/logo-128.png"
             alt="Domino Tournament Manager emblem"
             width="36"
             height="36"
-            class="h-9 w-9 shrink-0 object-contain"
+            class="h-8 w-8 shrink-0 object-contain sm:h-9 sm:w-9"
           />
           <div class="min-w-0">
-            <p class="truncate text-sm font-bold tracking-tight text-stone-900">
+            <p class="text-xs font-bold leading-tight tracking-tight text-stone-900 sm:truncate sm:text-sm">
               Domino Tournament Manager
             </p>
             <p class="hidden truncate text-[11px] text-stone-500 sm:block">Organizer Guide</p>
           </div>
         </a>
 
-        <nav class="flex shrink-0 items-center gap-1.5 sm:gap-2.5" aria-label="Guide navigation">
+        <nav class="ml-auto flex shrink-0 items-center gap-1.5 sm:ml-0 sm:gap-2.5" aria-label="Guide navigation">
           <a
             href="../"
-            class="hidden rounded-xl px-3 py-1.5 text-xs font-semibold text-stone-600 hover:bg-stone-100 hover:text-stone-900 sm:inline-flex"
+            class="inline-flex rounded-xl px-2 py-1.5 text-xs font-semibold text-stone-600 hover:bg-stone-100 hover:text-stone-900 sm:px-3"
           >
             Overview
           </a>
@@ -226,7 +226,46 @@
           the practical mechanics used inside Domino Tournament Manager.
         </p>
 
-        <section class="mt-8 space-y-3 rounded-2xl border border-stone-200 bg-white p-6">
+        <nav
+          aria-label="Guide contents"
+          class="mt-6 rounded-2xl border border-stone-200 bg-white p-5"
+        >
+          <h2 class="text-xs font-bold tracking-wide text-emerald-900 uppercase">
+            Table of contents
+          </h2>
+          <ol class="mt-2.5 space-y-1.5 text-sm font-medium text-emerald-800">
+            <li>
+              <a href="#rotating-pairs" class="hover:underline">
+                1. What are rotating pairs?
+              </a>
+            </li>
+            <li>
+              <a href="#formats" class="hover:underline">
+                2. Choosing a format: Fixed Rounds vs. Qualifying + Knockouts
+              </a>
+            </li>
+            <li>
+              <a href="#rounds-and-duration" class="hover:underline">
+                3. How rounds and session duration are calculated
+              </a>
+            </li>
+            <li>
+              <a href="#fair-byes" class="hover:underline">
+                4. When byes are needed and how they stay fair
+              </a>
+            </li>
+            <li>
+              <a href="#scoring-and-tiebreakers" class="hover:underline">
+                5. Scoring, time draws &amp; tie-breaker standings
+              </a>
+            </li>
+          </ol>
+        </nav>
+
+        <section
+          id="rotating-pairs"
+          class="mt-8 scroll-mt-24 space-y-3 rounded-2xl border border-stone-200 bg-white p-6"
+        >
           <h2 class="text-xl font-bold text-emerald-950">1. What are rotating pairs?</h2>
           <p class="text-sm leading-relaxed text-stone-700">
             In an individual rotating-pairs tournament, players sign up solo instead of bringing a
@@ -244,7 +283,10 @@
           </p>
         </section>
 
-        <section class="mt-6 space-y-3 rounded-2xl border border-stone-200 bg-white p-6">
+        <section
+          id="formats"
+          class="mt-6 scroll-mt-24 space-y-3 rounded-2xl border border-stone-200 bg-white p-6"
+        >
           <h2 class="text-xl font-bold text-emerald-950">
             2. Choosing a format: Fixed Rounds vs. Qualifying + Knockouts
           </h2>
@@ -267,7 +309,10 @@
           </ul>
         </section>
 
-        <section class="mt-6 space-y-3 rounded-2xl border border-stone-200 bg-white p-6">
+        <section
+          id="rounds-and-duration"
+          class="mt-6 scroll-mt-24 space-y-3 rounded-2xl border border-stone-200 bg-white p-6"
+        >
           <h2 class="text-xl font-bold text-emerald-950">
             3. How rounds and session duration are calculated
           </h2>
@@ -289,7 +334,10 @@
           </ul>
         </section>
 
-        <section class="mt-6 space-y-3 rounded-2xl border border-stone-200 bg-white p-6">
+        <section
+          id="fair-byes"
+          class="mt-6 scroll-mt-24 space-y-3 rounded-2xl border border-stone-200 bg-white p-6"
+        >
           <h2 class="text-xl font-bold text-emerald-950">
             4. When byes are needed and how they stay fair
           </h2>
@@ -308,7 +356,10 @@
           </p>
         </section>
 
-        <section class="mt-6 space-y-3 rounded-2xl border border-stone-200 bg-white p-6">
+        <section
+          id="scoring-and-tiebreakers"
+          class="mt-6 scroll-mt-24 space-y-3 rounded-2xl border border-stone-200 bg-white p-6"
+        >
           <h2 class="text-xl font-bold text-emerald-950">
             5. Scoring, time draws &amp; tie-breaker standings
           </h2>
@@ -339,6 +390,8 @@
           </div>
           <a
             href="../../app/?lang=en"
+            data-analytics-cta="create_tournament"
+            data-cta-location="guide_cta"
             class="mt-4 inline-flex shrink-0 items-center rounded-xl bg-amber-400 px-5 py-3 text-sm font-bold text-stone-950 transition hover:bg-amber-300 sm:mt-0"
           >
             Create a Free Tournament
@@ -352,11 +405,18 @@
         <p class="font-medium text-stone-700">
           Domino Tournament Manager · v1.0.0 · © 2026 Enrique Villasana · All rights reserved
         </p>
-        <div class="flex flex-wrap items-center gap-4">
+        <div class="flex flex-wrap items-center justify-center gap-4">
           <a href="../" class="hover:text-stone-900 hover:underline">Home</a>
           <a href="../../app/?lang=en" class="font-medium text-emerald-800 hover:underline">
             Open App
           </a>
+          <button
+            type="button"
+            data-analytics-privacy-trigger
+            class="hover:text-stone-900 hover:underline"
+          >
+            Privacy &amp; Analytics
+          </button>
           <a href="../../guia/" hreflang="es" class="hover:text-stone-900 hover:underline">
             Versión en Español
           </a>

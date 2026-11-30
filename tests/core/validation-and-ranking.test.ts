@@ -7,7 +7,18 @@ import {
 } from '../../src/core/index.js';
 
 describe('Score Validation (ADR-002 & ADR-007)', () => {
-  it('accepts full uncapped scores above target (e.g. 133 vs 84)', () => {
+  it('accepts full uncapped scores above target (e.g. 133 vs 84) and exact 100 vs 70', () => {
+    const resExact = validateMatchScore({
+      pairAScore: 100,
+      pairBScore: 70,
+      targetScore: 100,
+      endedBy: 'target_score'
+    });
+    expect(resExact.valid).toBe(true);
+    expect(resExact.errors).toHaveLength(0);
+    expect(resExact.winnerPair).toBe('A');
+    expect(resExact.outcome).toBe('pair_a_win');
+
     const res = validateMatchScore({
       pairAScore: 133,
       pairBScore: 84,
@@ -21,10 +32,34 @@ describe('Score Validation (ADR-002 & ADR-007)', () => {
     expect(res.outcome).toBe('pair_a_win');
   });
 
-  it('allows draws when time expires (no sudden death, no winner/loser)', () => {
+  it('rejects 90-70 when closed by target_score below target, while allowing 90-70 on time_expired', () => {
+    const invalidTarget = validateMatchScore({
+      pairAScore: 90,
+      pairBScore: 70,
+      targetScore: 100,
+      endedBy: 'target_score'
+    });
+    expect(invalidTarget.valid).toBe(false);
+    expect(invalidTarget.errors.length).toBeGreaterThan(0);
+    expect(invalidTarget.winnerPair).toBeNull();
+    expect(invalidTarget.outcome).toBeNull();
+
+    const validTime = validateMatchScore({
+      pairAScore: 90,
+      pairBScore: 70,
+      targetScore: 100,
+      endedBy: 'time_expired'
+    });
+    expect(validTime.valid).toBe(true);
+    expect(validTime.errors).toHaveLength(0);
+    expect(validTime.winnerPair).toBe('A');
+    expect(validTime.outcome).toBe('pair_a_win');
+  });
+
+  it('allows 85-85 draw when time expires and rejects 100-100 on target_score', () => {
     const res = validateMatchScore({
-      pairAScore: 64,
-      pairBScore: 64,
+      pairAScore: 85,
+      pairBScore: 85,
       targetScore: 100,
       endedBy: 'time_expired'
     });
@@ -32,6 +67,15 @@ describe('Score Validation (ADR-002 & ADR-007)', () => {
     expect(res.errors).toHaveLength(0);
     expect(res.winnerPair).toBeNull();
     expect(res.outcome).toBe('draw');
+
+    const tieAtTarget = validateMatchScore({
+      pairAScore: 100,
+      pairBScore: 100,
+      targetScore: 100,
+      endedBy: 'target_score'
+    });
+    expect(tieAtTarget.valid).toBe(false);
+    expect(tieAtTarget.errors.length).toBeGreaterThan(0);
   });
 
   it('rejects draws when endedBy is target_score', () => {

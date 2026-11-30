@@ -204,4 +204,49 @@ test.describe('Spanish-Default Landing, Guides, Dark Mode, SEO & /app/ Navigatio
     await expect(page).toHaveURL(/\/app\/$/);
     await expect(page.getByText('Copa Legacy Vecinos')).toBeVisible();
   });
+
+  test('detects recoverable tournaments stored only in IndexedDB on landing banner and navigates Guide TOC anchors', async ({
+    page
+  }) => {
+    // Seed a tournament cleanly through /app/ (mirrors to IndexedDB), then wipe localStorage only
+    await page.goto('/app/?lang=es');
+    await page.evaluate(async () => {
+      window.localStorage.clear();
+      await new Promise<void>((resolve) => {
+        const req = window.indexedDB.deleteDatabase('domino-tournament-manager-db');
+        req.onsuccess = () => resolve();
+        req.onerror = () => resolve();
+        req.onblocked = () => resolve();
+      });
+    });
+    await page.reload();
+
+    await page.getByPlaceholder('Ej. Copa Vecinos del Sábado').fill('Torneo Solo IndexedDB');
+    await page.getByRole('button', { name: 'Crear torneo' }).click();
+    await expect(page.getByText('Registro de participantes')).toBeVisible();
+
+    // Evict localStorage completely -> IndexedDB still retains "Torneo Solo IndexedDB"
+    await page.evaluate(() => {
+      window.localStorage.removeItem('domino-tournament-manager::tournaments::v1');
+      window.localStorage.removeItem('domino-tournament-manager::tombstones::v1');
+    });
+
+    await page.goto('/?view=landing');
+    await expect(page.getByText(/1 torneo\(s\) guardado\(s\)/i)).toBeVisible();
+
+    // Guide TOC internal anchor navigation in ES & EN
+    await page.goto('/guia/');
+    await page
+      .getByRole('navigation', { name: 'Índice de la guía' })
+      .getByRole('link', { name: /descansos/i })
+      .click();
+    await expect(page).toHaveURL(/#descansos-justos$/);
+
+    await page.goto('/en/guide/');
+    await page
+      .getByRole('navigation', { name: 'Guide contents' })
+      .getByRole('link', { name: /tie-breaker/i })
+      .click();
+    await expect(page).toHaveURL(/#scoring-and-tiebreakers$/);
+  });
 });

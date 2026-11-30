@@ -53,7 +53,7 @@ export const DEFAULT_TOURNAMENT_CONFIG: TournamentConfig = {
   format: 'rounds_all_play',
   targetScore: 100,
   roundDurationSeconds: 1500,
-  warningBeforeEndSeconds: 300,
+  warningBeforeEndSeconds: 120,
   maxPhysicalTables: null,
   tieResolutionRule: 'allow_draw_on_time',
   finalTieBreaker: 'playoff_match',

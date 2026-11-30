@@ -192,7 +192,10 @@ export function PreviewScreen({
             ~{plan.estimatedDurationMinutes} min
           </p>
           <p className="text-xs text-stone-500">
-            {t.preview.minutesPerRound(Math.round(plan.config.roundDurationSeconds / 60))}
+            {t.preview.minutesPerRound(
+              Math.round(plan.config.roundDurationSeconds / 60),
+              Math.max(1, Math.round(plan.config.warningBeforeEndSeconds / 60))
+            )}
           </p>
         </div>
 

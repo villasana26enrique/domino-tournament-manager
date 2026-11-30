@@ -129,6 +129,82 @@ function mergeSnapshots(
   };
 }
 
+function safeStorageGetItem(storage: Storage | null | undefined, key: string): string | null {
+  if (!storage) return null;
+  try {
+    return storage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function readLocalSnapshotFromStorage(storage: Storage | null | undefined): {
+  snapshot: PersistedMirrorSnapshot;
+  corrupt: boolean;
+} {
+  let corrupt = false;
+  let records: Record<string, TournamentRecord> = {};
+  let tombstones: Record<string, string> = {};
+
+  const rawRecords = safeStorageGetItem(storage, STORAGE_KEY);
+  if (rawRecords) {
+    try {
+      const parsed = JSON.parse(rawRecords) as unknown;
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+        records = parsed as Record<string, TournamentRecord>;
+      } else {
+        corrupt = true;
+      }
+    } catch {
+      corrupt = true;
+    }
+  }
+
+  const rawTombstones = safeStorageGetItem(storage, TOMBSTONES_KEY);
+  if (rawTombstones) {
+    try {
+      const parsed = JSON.parse(rawTombstones) as unknown;
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+        const validEntries = Object.entries(parsed).filter(
+          (entry): entry is [string, string] => typeof entry[1] === 'string'
+        );
+        tombstones = Object.fromEntries(validEntries);
+      } else {
+        corrupt = true;
+      }
+    } catch {
+      corrupt = true;
+    }
+  }
+
+  return {
+    snapshot: { records, tombstones },
+    corrupt
+  };
+}
+
+/**
+ * Counts active recoverable tournaments across `localStorage` and the IndexedDB mirror
+ * while applying tombstone rules, without opening sync channels or mutating storage.
+ */
+export async function countRecoverableBrowserTournaments(
+  storage: Storage | null = typeof window !== 'undefined' ? window.localStorage : null,
+  mirror: TournamentMirrorStore | null | undefined = undefined
+): Promise<number> {
+  const { snapshot: local, corrupt: localCorrupt } = readLocalSnapshotFromStorage(storage);
+  const resolvedMirror = mirror === undefined ? createDefaultIndexedDbMirror() : mirror;
+  let mirrorSnapshot: PersistedMirrorSnapshot | null = null;
+  if (resolvedMirror) {
+    try {
+      mirrorSnapshot = await resolvedMirror.readSnapshot();
+    } catch {
+      mirrorSnapshot = null;
+    }
+  }
+  const { merged } = mergeSnapshots(local, localCorrupt, mirrorSnapshot);
+  return Object.keys(merged.records).length;
+}
+
 export class BrowserLocalRepository implements TournamentRepository {
   private readonly storage: Storage;
   private readonly mirror: TournamentMirrorStore | null;
@@ -349,53 +425,11 @@ export class BrowserLocalRepository implements TournamentRepository {
   }
 
   private readLocalSnapshot(): { snapshot: PersistedMirrorSnapshot; corrupt: boolean } {
-    let corrupt = false;
-    let records: Record<string, TournamentRecord> = {};
-    let tombstones: Record<string, string> = {};
-
-    const rawRecords = this.safeGetItem(STORAGE_KEY);
-    if (rawRecords) {
-      try {
-        const parsed = JSON.parse(rawRecords) as unknown;
-        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
-          records = parsed as Record<string, TournamentRecord>;
-        } else {
-          corrupt = true;
-        }
-      } catch {
-        corrupt = true;
-      }
-    }
-
-    const rawTombstones = this.safeGetItem(TOMBSTONES_KEY);
-    if (rawTombstones) {
-      try {
-        const parsed = JSON.parse(rawTombstones) as unknown;
-        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
-          const validEntries = Object.entries(parsed).filter(
-            (entry): entry is [string, string] => typeof entry[1] === 'string'
-          );
-          tombstones = Object.fromEntries(validEntries);
-        } else {
-          corrupt = true;
-        }
-      } catch {
-        corrupt = true;
-      }
-    }
-
-    return {
-      snapshot: { records, tombstones },
-      corrupt
-    };
+    return readLocalSnapshotFromStorage(this.storage);
   }
 
   private safeGetItem(key: string): string | null {
-    try {
-      return this.storage.getItem(key);
-    } catch {
-      return null;
-    }
+    return safeStorageGetItem(this.storage, key);
   }
 
   private tryWriteLocalSnapshot(snapshot: PersistedMirrorSnapshot): boolean {
