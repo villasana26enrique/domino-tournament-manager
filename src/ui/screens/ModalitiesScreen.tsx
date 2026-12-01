@@ -52,6 +52,19 @@ export function ModalitiesScreen({ onBackHome }: ModalitiesScreenProps) {
             </div>
             <p className="mt-2 text-xs leading-relaxed text-stone-600">{t.modalities.elimDesc}</p>
           </article>
+
+          <article className="rounded-2xl border border-emerald-200 bg-white p-6 shadow-xs md:col-span-2">
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="text-base font-bold text-stone-900">{t.modalities.fixedPairsTitle}</h3>
+              <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">
+                <CheckCircle2 className="h-3.5 w-3.5" />
+                {t.modalities.availableBadge}
+              </span>
+            </div>
+            <p className="mt-2 text-xs leading-relaxed text-stone-600">
+              {t.modalities.fixedPairsDesc}
+            </p>
+          </article>
         </div>
       </section>
 

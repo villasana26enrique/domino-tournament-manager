@@ -2,7 +2,9 @@ import { DomainValidationError } from '../domain/errors.js';
 import type {
   CoreLocale,
   EliminationStagePlan,
+  FixedPair,
   GeneratedRound,
+  PairFormationMode,
   Participant,
   RankingMode,
   RoundPlanRecommendation,
@@ -19,10 +21,14 @@ import {
   getAvailableTournamentFormats,
   planEliminationStages
 } from './elimination-planner.js';
+import {
+  generateFixedPairsRoundRobinSchedule,
+  getFixedPairsFormatAvailability
+} from './fixed-pairs-scheduler.js';
 import { buildTournamentHistory, createEmptyHistory } from './history.js';
 import { generateRound } from './matchmaking-engine.js';
 import { computeParticipationMath, planRoundCount } from './round-count-planner.js';
-import { generateTournamentRules } from '../rules/rule-generator.js';
+import { generateFixedPairsRules, generateTournamentRules } from '../rules/rule-generator.js';
 
 /**
  * Produces the complete pre-start tournament plan for BOTH approved formats (ADR-008):
@@ -246,5 +252,101 @@ export function planTournament(input: {
     rulesDocument,
     explanations: roundPlan.explanations,
     warnings: roundPlan.warnings
+  };
+}
+
+/**
+ * Produces the complete pre-start plan for Fixed Pairs (Phase 1: Round Robin).
+ */
+export function planFixedPairsTournament(input: {
+  pairs: readonly FixedPair[];
+  pairFormationMode: PairFormationMode;
+  config: TournamentConfig;
+  seed: string;
+  locale?: CoreLocale;
+}): TournamentPlan {
+  const config = validateTournamentConfig({
+    ...input.config,
+    format: 'rounds_all_play',
+    schedulingMode: 'fixed_schedule'
+  });
+  const seed = validateSeed(input.seed);
+  const locale = input.locale ?? 'es';
+  const activePairs = input.pairs
+    .filter((p) => p.status === 'active')
+    .sort((a, b) => a.number - b.number);
+
+  const schedule = generateFixedPairsRoundRobinSchedule({
+    pairs: activePairs,
+    maxPhysicalTables: config.maxPhysicalTables,
+    seed,
+    roundDurationSeconds: config.roundDurationSeconds,
+    transitionMinutesBetweenRounds: config.transitionMinutesBetweenRounds
+  });
+
+  const plannedByesByRound: Record<number, string[]> = {};
+  for (const round of schedule.rounds) {
+    plannedByesByRound[round.roundNumber] = [...round.byes];
+  }
+
+  const rulesDocument = generateFixedPairsRules({
+    pairCount: schedule.pairCount,
+    pairFormationMode: input.pairFormationMode,
+    schedule,
+    config,
+    locale
+  });
+
+  const warnings: string[] = [];
+  if (schedule.byesPerCycle > 0) {
+    warnings.push(
+      `Cantidad impar (${schedule.pairCount} parejas): cada pareja descansa exactamente 1 jornada de forma equilibrada.`
+    );
+  }
+  if (schedule.totalTurns > schedule.logicalRoundsCount) {
+    warnings.push(
+      `Límite físico de ${schedule.tablesPerTurn} mesa(s): las ${schedule.logicalRoundsCount} jornadas se repartirán en ${schedule.totalTurns} turnos consecutivos.`
+    );
+  }
+
+  const explanations: string[] = [
+    `Modalidad seleccionada: Parejas fijas — Todos contra todos (${schedule.pairCount} parejas, ${schedule.totalMatches} enfrentamientos en ${schedule.totalTurns} turnos).`
+  ];
+
+  const firstRoundPreview = schedule.rounds[0]!;
+
+  return {
+    seed,
+    modality: 'fixed_pairs',
+    pairFormationMode: input.pairFormationMode,
+    fixedPairsFormat: 'round_robin',
+    fixedPairsFormats: getFixedPairsFormatAvailability(),
+    fixedPairs: activePairs,
+    totalMatches: schedule.totalMatches,
+    logicalRoundsCount: schedule.logicalRoundsCount,
+    fixedPairsSchedule: schedule.rounds,
+    format: 'rounds_all_play',
+    config,
+    availableFormats: getAvailableTournamentFormats(Math.max(4, activePairs.length * 2)),
+    participantCount: activePairs.length * 2,
+    tablesPerRound: schedule.tablesPerTurn,
+    activePerRound: firstRoundPreview.matches.length * 4,
+    byesPerRound: schedule.byesPerCycle * 2,
+    recommendedRounds: schedule.totalTurns,
+    selectedRounds: schedule.totalTurns,
+    equalGamesAchieved: true,
+    minGamesPerPlayer: schedule.pairCount - 1,
+    maxGamesPerPlayer: schedule.pairCount - 1,
+    minByesPerPlayer: schedule.byesPerCycle,
+    maxByesPerPlayer: schedule.byesPerCycle,
+    rankingMode: 'equal_games',
+    estimatedDurationMinutes: schedule.estimatedDurationMinutes,
+    eliminationStages: null,
+    plannedByesByRound,
+    firstRoundPreview,
+    fixedSchedulePreview: schedule.rounds,
+    rulesDocument,
+    explanations,
+    warnings
   };
 }

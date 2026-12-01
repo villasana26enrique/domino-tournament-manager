@@ -21,11 +21,17 @@ pub enum DbError {
     InvalidOperation(String),
 }
 
+fn default_modality() -> String {
+    "individual_rotating_pairs".to_string()
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct TournamentEnvelope {
     pub id: String,
     pub name: String,
+    #[serde(default = "default_modality")]
+    pub modality: String,
     pub status: String,
     pub seed: String,
     pub planned_rounds: i64,
@@ -132,9 +138,10 @@ impl Database {
                 planned_rounds, current_round_number, elimination_stages_json,
                 payload_json, created_at, started_at, completed_at, updated_at
             )
-            VALUES (?1, ?2, 'individual_rotating_pairs', ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14)
+            VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15)
             ON CONFLICT(id) DO UPDATE SET
                 name = excluded.name,
+                modality = excluded.modality,
                 format = excluded.format,
                 scheduling_mode = excluded.scheduling_mode,
                 status = excluded.status,
@@ -150,6 +157,7 @@ impl Database {
             params![
                 envelope.id,
                 envelope.name,
+                envelope.modality,
                 envelope.config.format,
                 envelope.config.scheduling_mode,
                 envelope.status,
@@ -338,6 +346,7 @@ mod tests {
         TournamentEnvelope {
             id: id.to_string(),
             name: "Copa Vecinos".to_string(),
+            modality: "individual_rotating_pairs".to_string(),
             status: status.to_string(),
             seed: "seed-42".to_string(),
             planned_rounds: 5,
@@ -444,5 +453,31 @@ mod tests {
 
         let restored = Database::open(&backup_path).unwrap();
         assert!(restored.get_tournament_payload("trn-bk").unwrap().is_some());
+    }
+
+    #[test]
+    fn saves_and_reloads_fixed_pairs_tournaments() {
+        let dir = tempdir().unwrap();
+        let db = Database::open(dir.path().join("data.db")).unwrap();
+
+        let mut fp = sample_envelope("trn-fp", "in_progress");
+        fp.modality = "fixed_pairs".to_string();
+        fp.config.scheduling_mode = "fixed_schedule".to_string();
+        fp.payload_json =
+            r#"{"id":"trn-fp","name":"Copa Parejas","modality":"fixed_pairs"}"#.to_string();
+        db.save_tournament(&fp).unwrap();
+
+        let loaded = db.get_tournament_payload("trn-fp").unwrap().unwrap();
+        assert!(loaded.contains("\"modality\":\"fixed_pairs\""));
+
+        let conn = db.conn.lock().unwrap();
+        let stored_modality: String = conn
+            .query_row(
+                "SELECT modality FROM tournaments WHERE id = 'trn-fp'",
+                [],
+                |row| row.get(0),
+            )
+            .unwrap();
+        assert_eq!(stored_modality, "fixed_pairs");
     }
 }

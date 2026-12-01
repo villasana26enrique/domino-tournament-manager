@@ -5,16 +5,23 @@ import {
   InvalidTournamentStateError,
   SeededRng,
   buildTournamentHistory,
+  calculateFixedPairStandings,
   calculateStandings,
   computeTimerSnapshot,
+  drawRandomFixedPairs,
   forceExpireRoundTimer,
+  formatFixedPairDisplayName,
+  generateFixedPairsRoundRobinSchedule,
   generateRound,
   markExpiredFired,
   markWarningFired,
+  parseFixedPairsBulkInput,
   pauseRoundTimer as pauseTimerState,
+  planFixedPairsTournament,
   planTournament,
   replanRemainingByes,
   resolveFinalChampion,
+  resolveFixedPairChampion,
   resolveStageAdvancement,
   selectQualifyingRound2Byes,
   startOrResumeRoundTimer,
@@ -22,21 +29,28 @@ import {
   validateMatchScore,
   validateTournamentConfig,
   type CompletedRound,
+  type FixedPair,
+  type FixedPairChampionSummary,
+  type FixedPairStandingRow,
+  type GeneratedRound,
   type MatchEndReason,
+  type PairFormationMode,
   type Participant,
   type RankingMode,
   type RecordedMatch,
   type RoundTimerState,
   type StandingRow,
   type TournamentConfig,
+  type TournamentModality,
   type TournamentPlan
 } from '../core/index.js';
-import type {
-  PersistedMatch,
-  PersistedRound,
-  ResultAuditLog,
-  TournamentRecord,
-  TournamentRepository
+import {
+  getTournamentModality,
+  type PersistedMatch,
+  type PersistedRound,
+  type ResultAuditLog,
+  type TournamentRecord,
+  type TournamentRepository
 } from './ports/tournament-repository.js';
 
 export interface TournamentServiceDependencies {
@@ -114,6 +128,34 @@ function renumberParticipants(participants: readonly Participant[]): Participant
   }));
 }
 
+function renumberFixedPairs(pairs: readonly FixedPair[]): FixedPair[] {
+  return pairs.map((pair, index) => ({
+    ...pair,
+    number: index + 1
+  }));
+}
+
+function areFixedPairsSyncedWithParticipants(
+  participants: readonly Participant[],
+  fixedPairs: readonly FixedPair[] | undefined
+): boolean {
+  if (!fixedPairs || fixedPairs.length === 0) return false;
+  const active = participants.filter((p) => p.status === 'active');
+  if (active.length === 0 || active.length % 2 !== 0) return false;
+  if (fixedPairs.length * 2 !== active.length) return false;
+
+  const activeIds = new Set(active.map((p) => p.id));
+  const usedIds = new Set<string>();
+  for (const pair of fixedPairs) {
+    const [p1, p2] = pair.playerIds;
+    if (!activeIds.has(p1) || !activeIds.has(p2) || p1 === p2) return false;
+    if (usedIds.has(p1) || usedIds.has(p2)) return false;
+    usedIds.add(p1);
+    usedIds.add(p2);
+  }
+  return usedIds.size === active.length;
+}
+
 function toTimerState(round: PersistedRound, warningBeforeEndSeconds: number): RoundTimerState {
   return {
     durationSeconds: round.durationSeconds,
@@ -159,6 +201,8 @@ function toCompletedRounds(
           tableNumber: m.tableNumber,
           pairA: m.pairA,
           pairB: m.pairB,
+          ...(m.pairAId !== undefined ? { pairAId: m.pairAId } : {}),
+          ...(m.pairBId !== undefined ? { pairBId: m.pairBId } : {}),
           status: 'completed',
           pairAScore: m.pairAScore!,
           pairBScore: m.pairBScore!,
@@ -171,8 +215,11 @@ function toCompletedRounds(
         roundNumber: r.roundNumber,
         phase: r.phase,
         stageName: r.stageName,
+        ...(r.cycleNumber !== undefined ? { cycleNumber: r.cycleNumber } : {}),
+        ...(r.turnNumber !== undefined ? { turnNumber: r.turnNumber } : {}),
         matches: completedMatches,
         byes: r.byes,
+        ...(r.byePairIds !== undefined ? { byePairIds: r.byePairIds } : {}),
         eliminatedParticipantIds: r.eliminatedParticipantIds,
         metrics: r.metrics,
         explanations: r.explanations
@@ -206,7 +253,13 @@ export class TournamentService {
     return this.repository.subscribeExternalChanges?.(listener) ?? (() => {});
   }
 
-  public async createDraft(name: string): Promise<TournamentRecord> {
+  public async createDraft(
+    name: string,
+    options?: {
+      modality?: TournamentModality;
+      pairFormationMode?: PairFormationMode;
+    }
+  ): Promise<TournamentRecord> {
     const trimmed = name.trim();
     if (trimmed.length === 0) {
       throw new DomainValidationError('El nombre del torneo no puede estar vacío.');
@@ -215,15 +268,35 @@ export class TournamentService {
       throw new DomainValidationError('El nombre del torneo no puede superar los 80 caracteres.');
     }
 
+    const modality: TournamentModality = options?.modality ?? 'individual_rotating_pairs';
+    const isFixedPairs = modality === 'fixed_pairs';
     const now = this.nowIso();
+
     const record: TournamentRecord = {
       id: this.generateId('trn'),
       name: trimmed,
+      modality,
+      ...(isFixedPairs
+        ? {
+            pairFormationMode: options?.pairFormationMode ?? 'manual',
+            fixedPairsFormat: 'round_robin' as const,
+            fixedPairs: [],
+            scheduledRounds: [],
+            fixedPairChampion: null
+          }
+        : {}),
       status: 'draft',
       seed: this.generateId('seed'),
-      config: { ...DEFAULT_TOURNAMENT_CONFIG },
+      config: isFixedPairs
+        ? {
+            ...DEFAULT_TOURNAMENT_CONFIG,
+            format: 'rounds_all_play',
+            schedulingMode: 'fixed_schedule',
+            finalTieBreaker: 'shared_title'
+          }
+        : { ...DEFAULT_TOURNAMENT_CONFIG },
       overrideRounds: null,
-      plannedRounds: 5,
+      plannedRounds: isFixedPairs ? 1 : 5,
       currentRoundNumber: 0,
       participants: [],
       plannedByesByRound: {},
@@ -287,6 +360,7 @@ export class TournamentService {
     const updated: TournamentRecord = {
       ...record,
       participants: [...record.participants, participant],
+      ...(getTournamentModality(record) === 'fixed_pairs' ? { fixedPairs: [] } : {}),
       updatedAt: this.nowIso()
     };
 
@@ -323,6 +397,7 @@ export class TournamentService {
     const updated: TournamentRecord = {
       ...record,
       participants: renumberParticipants(nextList),
+      ...(getTournamentModality(record) === 'fixed_pairs' ? { fixedPairs: [] } : {}),
       updatedAt: this.nowIso()
     };
     await this.repository.save(updated);
@@ -348,11 +423,28 @@ export class TournamentService {
       throw new DomainValidationError(`Ya existe otro participante llamado "${trimmed}".`);
     }
 
+    const nextParticipants = record.participants.map((p) =>
+      p.id === participantId ? { ...p, displayName: trimmed } : p
+    );
+    const participantNameById = new Map(nextParticipants.map((p) => [p.id, p.displayName]));
+    const nextFixedPairs =
+      getTournamentModality(record) === 'fixed_pairs' && record.fixedPairs
+        ? record.fixedPairs.map((pair) => {
+            if (!pair.playerIds.includes(participantId)) return pair;
+            return {
+              ...pair,
+              displayName: formatFixedPairDisplayName(
+                participantNameById.get(pair.playerIds[0]) ?? '',
+                participantNameById.get(pair.playerIds[1]) ?? ''
+              )
+            };
+          })
+        : record.fixedPairs;
+
     const updated: TournamentRecord = {
       ...record,
-      participants: record.participants.map((p) =>
-        p.id === participantId ? { ...p, displayName: trimmed } : p
-      ),
+      participants: nextParticipants,
+      ...(nextFixedPairs !== undefined ? { fixedPairs: nextFixedPairs } : {}),
       updatedAt: this.nowIso()
     };
 
@@ -370,6 +462,272 @@ export class TournamentService {
     const updated: TournamentRecord = {
       ...record,
       participants: renumberParticipants(remaining),
+      ...(getTournamentModality(record) === 'fixed_pairs' ? { fixedPairs: [] } : {}),
+      updatedAt: this.nowIso()
+    };
+    await this.repository.save(updated);
+    return updated;
+  }
+
+  // =========================================================================
+  // Modalidad Por Parejas Fijas — Inscripción y Sorteo (Borrador)
+  // =========================================================================
+
+  public async setPairFormationMode(
+    tournamentId: string,
+    mode: PairFormationMode
+  ): Promise<TournamentRecord> {
+    const record = await this.requireFixedPairsDraft(tournamentId);
+    if (record.pairFormationMode === mode) {
+      return record;
+    }
+
+    const nextFixedPairs = mode === 'random_draw' ? [] : record.fixedPairs ?? [];
+    const updated: TournamentRecord = {
+      ...record,
+      pairFormationMode: mode,
+      fixedPairs: nextFixedPairs,
+      updatedAt: this.nowIso()
+    };
+    await this.repository.save(updated);
+    return updated;
+  }
+
+  public async addFixedPair(
+    tournamentId: string,
+    player1Name: string,
+    player2Name: string
+  ): Promise<TournamentRecord> {
+    const record = await this.requireFixedPairsDraft(tournamentId);
+    const p1Trimmed = player1Name.trim();
+    const p2Trimmed = player2Name.trim();
+    if (!p1Trimmed || !p2Trimmed) {
+      throw new DomainValidationError('Debes ingresar los nombres de ambos integrantes de la pareja.');
+    }
+
+    const k1 = normalizeNameKey(p1Trimmed);
+    const k2 = normalizeNameKey(p2Trimmed);
+    if (k1 === k2) {
+      throw new DomainValidationError('Una pareja no puede tener el mismo jugador dos veces.');
+    }
+
+    const existingKeys = new Set(record.participants.map((p) => normalizeNameKey(p.displayName)));
+    if (existingKeys.has(k1)) {
+      throw new DomainValidationError(`El jugador "${p1Trimmed}" ya forma parte de otra pareja.`);
+    }
+    if (existingKeys.has(k2)) {
+      throw new DomainValidationError(`El jugador "${p2Trimmed}" ya forma parte de otra pareja.`);
+    }
+
+    const player1: Participant = {
+      id: this.generateId('par'),
+      playerId: this.generateId('ply'),
+      number: record.participants.length + 1,
+      displayName: p1Trimmed,
+      status: 'active',
+      withdrawnAfterRound: null,
+      eliminatedAfterRound: null
+    };
+    const player2: Participant = {
+      id: this.generateId('par'),
+      playerId: this.generateId('ply'),
+      number: record.participants.length + 2,
+      displayName: p2Trimmed,
+      status: 'active',
+      withdrawnAfterRound: null,
+      eliminatedAfterRound: null
+    };
+
+    const currentPairs = record.fixedPairs ?? [];
+    const newPair: FixedPair = {
+      id: this.generateId('pair'),
+      number: currentPairs.length + 1,
+      playerIds: [player1.id, player2.id],
+      displayName: formatFixedPairDisplayName(p1Trimmed, p2Trimmed),
+      status: 'active'
+    };
+
+    const updated: TournamentRecord = {
+      ...record,
+      pairFormationMode: 'manual',
+      participants: renumberParticipants([...record.participants, player1, player2]),
+      fixedPairs: renumberFixedPairs([...currentPairs, newPair]),
+      updatedAt: this.nowIso()
+    };
+    await this.repository.save(updated);
+    return updated;
+  }
+
+  public async addFixedPairsBulk(
+    tournamentId: string,
+    rawLines: string
+  ): Promise<TournamentRecord> {
+    const record = await this.requireFixedPairsDraft(tournamentId);
+    const parsedPairs = parseFixedPairsBulkInput(rawLines);
+    const existingKeys = new Set(record.participants.map((p) => normalizeNameKey(p.displayName)));
+    const nextParticipants = [...record.participants];
+    const nextPairs = [...(record.fixedPairs ?? [])];
+
+    for (const [p1Name, p2Name] of parsedPairs) {
+      const k1 = normalizeNameKey(p1Name);
+      const k2 = normalizeNameKey(p2Name);
+      if (existingKeys.has(k1)) {
+        throw new DomainValidationError(`El jugador "${p1Name}" ya está inscrito en el torneo.`);
+      }
+      if (existingKeys.has(k2)) {
+        throw new DomainValidationError(`El jugador "${p2Name}" ya está inscrito en el torneo.`);
+      }
+      existingKeys.add(k1);
+      existingKeys.add(k2);
+
+      const player1: Participant = {
+        id: this.generateId('par'),
+        playerId: this.generateId('ply'),
+        number: nextParticipants.length + 1,
+        displayName: p1Name,
+        status: 'active',
+        withdrawnAfterRound: null,
+        eliminatedAfterRound: null
+      };
+      const player2: Participant = {
+        id: this.generateId('par'),
+        playerId: this.generateId('ply'),
+        number: nextParticipants.length + 2,
+        displayName: p2Name,
+        status: 'active',
+        withdrawnAfterRound: null,
+        eliminatedAfterRound: null
+      };
+      nextParticipants.push(player1, player2);
+
+      nextPairs.push({
+        id: this.generateId('pair'),
+        number: nextPairs.length + 1,
+        playerIds: [player1.id, player2.id],
+        displayName: formatFixedPairDisplayName(p1Name, p2Name),
+        status: 'active'
+      });
+    }
+
+    const updated: TournamentRecord = {
+      ...record,
+      pairFormationMode: 'manual',
+      participants: renumberParticipants(nextParticipants),
+      fixedPairs: renumberFixedPairs(nextPairs),
+      updatedAt: this.nowIso()
+    };
+    await this.repository.save(updated);
+    return updated;
+  }
+
+  public async updateFixedPair(
+    tournamentId: string,
+    pairId: string,
+    player1Name: string,
+    player2Name: string
+  ): Promise<TournamentRecord> {
+    const record = await this.requireFixedPairsDraft(tournamentId);
+    const targetPair = (record.fixedPairs ?? []).find((p) => p.id === pairId);
+    if (!targetPair) {
+      throw new DomainValidationError(`No se encontró la pareja con ID "${pairId}".`);
+    }
+
+    const p1Trimmed = player1Name.trim();
+    const p2Trimmed = player2Name.trim();
+    if (!p1Trimmed || !p2Trimmed) {
+      throw new DomainValidationError('Debes ingresar los nombres de ambos integrantes de la pareja.');
+    }
+
+    const k1 = normalizeNameKey(p1Trimmed);
+    const k2 = normalizeNameKey(p2Trimmed);
+    if (k1 === k2) {
+      throw new DomainValidationError('Una pareja no puede tener el mismo jugador dos veces.');
+    }
+
+    const ownIds = new Set(targetPair.playerIds);
+    const duplicate = record.participants.some(
+      (p) => !ownIds.has(p.id) && (normalizeNameKey(p.displayName) === k1 || normalizeNameKey(p.displayName) === k2)
+    );
+    if (duplicate) {
+      throw new DomainValidationError(
+        `Uno de los nombres ("${p1Trimmed}" o "${p2Trimmed}") ya pertenece a otra pareja.`
+      );
+    }
+
+    const [id1, id2] = targetPair.playerIds;
+    const nextParticipants = record.participants.map((p) => {
+      if (p.id === id1) return { ...p, displayName: p1Trimmed };
+      if (p.id === id2) return { ...p, displayName: p2Trimmed };
+      return p;
+    });
+
+    const nextPairs = (record.fixedPairs ?? []).map((pair) =>
+      pair.id === pairId
+        ? { ...pair, displayName: formatFixedPairDisplayName(p1Trimmed, p2Trimmed) }
+        : pair
+    );
+
+    const updated: TournamentRecord = {
+      ...record,
+      participants: nextParticipants,
+      fixedPairs: nextPairs,
+      updatedAt: this.nowIso()
+    };
+    await this.repository.save(updated);
+    return updated;
+  }
+
+  public async removeFixedPair(
+    tournamentId: string,
+    pairId: string
+  ): Promise<TournamentRecord> {
+    const record = await this.requireFixedPairsDraft(tournamentId);
+    const targetPair = (record.fixedPairs ?? []).find((p) => p.id === pairId);
+    if (!targetPair) {
+      throw new DomainValidationError(`No se encontró la pareja con ID "${pairId}".`);
+    }
+
+    const removeSet = new Set(targetPair.playerIds);
+    const remainingParticipants = renumberParticipants(
+      record.participants.filter((p) => !removeSet.has(p.id))
+    );
+    const remainingPairs = renumberFixedPairs(
+      (record.fixedPairs ?? []).filter((pair) => pair.id !== pairId)
+    );
+
+    const updated: TournamentRecord = {
+      ...record,
+      participants: remainingParticipants,
+      fixedPairs: remainingPairs,
+      updatedAt: this.nowIso()
+    };
+    await this.repository.save(updated);
+    return updated;
+  }
+
+  public async generateRandomFixedPairs(
+    tournamentId: string,
+    options?: { regenerateSeed?: boolean }
+  ): Promise<TournamentRecord> {
+    const record = await this.requireFixedPairsDraft(tournamentId);
+    let seedToUse = record.seed;
+    if (options?.regenerateSeed) {
+      seedToUse = this.generateId('seed');
+      if (seedToUse === record.seed) {
+        seedToUse = `${seedToUse}-r`;
+      }
+    }
+
+    const drawnPairs = drawRandomFixedPairs({
+      participants: record.participants,
+      seed: seedToUse
+    });
+
+    const updated: TournamentRecord = {
+      ...record,
+      seed: seedToUse,
+      pairFormationMode: 'random_draw',
+      fixedPairs: drawnPairs,
       updatedAt: this.nowIso()
     };
     await this.repository.save(updated);
@@ -405,9 +763,24 @@ export class TournamentService {
       nextSeed = `${nextSeed}-r`;
     }
 
+    let nextFixedPairs = record.fixedPairs;
+    if (
+      getTournamentModality(record) === 'fixed_pairs' &&
+      record.pairFormationMode === 'random_draw'
+    ) {
+      const activeCount = record.participants.filter((p) => p.status === 'active').length;
+      if (activeCount >= 4 && activeCount % 2 === 0) {
+        nextFixedPairs = drawRandomFixedPairs({
+          participants: record.participants,
+          seed: nextSeed
+        });
+      }
+    }
+
     const updated: TournamentRecord = {
       ...record,
       seed: nextSeed,
+      ...(nextFixedPairs !== undefined ? { fixedPairs: nextFixedPairs } : {}),
       updatedAt: this.nowIso()
     };
     await this.repository.save(updated);
@@ -419,6 +792,42 @@ export class TournamentService {
     options?: { strictRequestedFormat?: boolean }
   ): Promise<TournamentPlan> {
     const record = await this.requireTournament(tournamentId);
+
+    if (getTournamentModality(record) === 'fixed_pairs') {
+      const pairFormationMode: PairFormationMode = record.pairFormationMode ?? 'manual';
+      let pairs = record.fixedPairs ?? [];
+
+      if (
+        pairFormationMode === 'random_draw' &&
+        !areFixedPairsSyncedWithParticipants(record.participants, pairs)
+      ) {
+        pairs = drawRandomFixedPairs({
+          participants: record.participants,
+          seed: record.seed
+        });
+        if (record.status === 'draft' || record.status === 'ready') {
+          await this.repository.save({
+            ...record,
+            fixedPairs: pairs,
+            updatedAt: this.nowIso()
+          });
+        }
+      }
+
+      if (pairs.length < 2) {
+        throw new DomainValidationError(
+          `Se requieren al menos 2 parejas fijas para generar el calendario todos contra todos (actuales: ${pairs.length}).`
+        );
+      }
+
+      return planFixedPairsTournament({
+        pairs,
+        pairFormationMode,
+        config: record.config,
+        seed: record.seed
+      });
+    }
+
     const activeCount = record.participants.filter((p) => p.status === 'active').length;
 
     if (activeCount < 4) {
@@ -447,9 +856,57 @@ export class TournamentService {
   }
 
   public async confirmAndStartTournament(tournamentId: string): Promise<TournamentRecord> {
-    const record = await this.requireEditableDraft(tournamentId);
+    await this.requireEditableDraft(tournamentId);
     const plan = await this.previewTournament(tournamentId);
+    const latestRecord = await this.requireEditableDraft(tournamentId);
     const now = this.nowIso();
+
+    if (getTournamentModality(latestRecord) === 'fixed_pairs') {
+      const schedule = plan.fixedPairsSchedule ?? [];
+      if (schedule.length === 0 || !plan.fixedPairs) {
+        throw new DomainValidationError('No se pudo generar un calendario válido de parejas fijas.');
+      }
+
+      const firstRoundGen = schedule[0]!;
+      const firstRound = this.buildPersistedRound({
+        roundNumber: 1,
+        phase: firstRoundGen.phase ?? 'regular',
+        stageName: firstRoundGen.stageName ?? 'Jornada 1',
+        ...(firstRoundGen.cycleNumber !== undefined ? { cycleNumber: firstRoundGen.cycleNumber } : {}),
+        ...(firstRoundGen.turnNumber !== undefined ? { turnNumber: firstRoundGen.turnNumber } : {}),
+        durationSeconds: plan.config.roundDurationSeconds,
+        matches: firstRoundGen.matches,
+        byes: firstRoundGen.byes,
+        ...(firstRoundGen.byePairIds !== undefined ? { byePairIds: firstRoundGen.byePairIds } : {}),
+        metrics: firstRoundGen.metrics,
+        explanations: firstRoundGen.explanations
+      });
+
+      const started: TournamentRecord = {
+        ...latestRecord,
+        modality: 'fixed_pairs',
+        pairFormationMode: plan.pairFormationMode ?? latestRecord.pairFormationMode ?? 'manual',
+        fixedPairsFormat: 'round_robin',
+        fixedPairs: plan.fixedPairs,
+        scheduledRounds: schedule,
+        fixedPairChampion: null,
+        status: 'in_progress',
+        config: plan.config,
+        plannedRounds: plan.selectedRounds,
+        currentRoundNumber: 1,
+        plannedByesByRound: plan.plannedByesByRound,
+        eliminationStages: null,
+        ruleSnapshot: plan.rulesDocument,
+        rounds: [firstRound],
+        resultAuditLogs: [],
+        finalChampion: null,
+        startedAt: now,
+        updatedAt: now
+      };
+
+      await this.repository.save(started);
+      return started;
+    }
 
     const firstRound = this.buildPersistedRound({
       roundNumber: 1,
@@ -463,7 +920,7 @@ export class TournamentService {
     });
 
     const started: TournamentRecord = {
-      ...record,
+      ...latestRecord,
       status: 'in_progress',
       config: plan.config,
       plannedRounds: plan.selectedRounds,
@@ -881,6 +1338,74 @@ export class TournamentService {
       currentRound.roundNumber >= record.plannedRounds ||
       (currentStage !== null && currentStage.phase === 'final');
 
+    if (getTournamentModality(record) === 'fixed_pairs') {
+      if (isLastRound) {
+        const finalTeamStandings = calculateFixedPairStandings({
+          pairs: record.fixedPairs ?? [],
+          participants: nextParticipants,
+          completedRounds: completedRoundsDomain
+        });
+        const fixedPairChampion: FixedPairChampionSummary | null = resolveFixedPairChampion(
+          finalTeamStandings,
+          record.config.finalTieBreaker
+        );
+
+        const completedTournament: TournamentRecord = {
+          ...record,
+          status: 'completed',
+          participants: nextParticipants,
+          rounds: finalUpdatedRounds,
+          fixedPairChampion,
+          finalChampion: null,
+          completedAt: nowIso,
+          updatedAt: nowIso
+        };
+        await this.repository.save(completedTournament);
+        return completedTournament;
+      }
+
+      const nextRoundNumber = currentRound.roundNumber + 1;
+      const nextScheduled: GeneratedRound | undefined =
+        record.scheduledRounds?.[nextRoundNumber - 1] ??
+        generateFixedPairsRoundRobinSchedule({
+          pairs: record.fixedPairs ?? [],
+          maxPhysicalTables: record.config.maxPhysicalTables,
+          seed: record.seed,
+          roundDurationSeconds: record.config.roundDurationSeconds,
+          transitionMinutesBetweenRounds: record.config.transitionMinutesBetweenRounds
+        }).rounds[nextRoundNumber - 1];
+
+      if (!nextScheduled) {
+        throw new InvalidTournamentStateError(
+          `No se encontró el turno programado #${nextRoundNumber} del calendario de parejas fijas.`
+        );
+      }
+
+      const nextPersistedRound = this.buildPersistedRound({
+        roundNumber: nextRoundNumber,
+        phase: nextScheduled.phase ?? 'regular',
+        stageName: nextScheduled.stageName ?? `Jornada ${nextRoundNumber}`,
+        ...(nextScheduled.cycleNumber !== undefined ? { cycleNumber: nextScheduled.cycleNumber } : {}),
+        ...(nextScheduled.turnNumber !== undefined ? { turnNumber: nextScheduled.turnNumber } : {}),
+        durationSeconds: record.config.roundDurationSeconds,
+        matches: nextScheduled.matches,
+        byes: nextScheduled.byes,
+        ...(nextScheduled.byePairIds !== undefined ? { byePairIds: nextScheduled.byePairIds } : {}),
+        metrics: nextScheduled.metrics,
+        explanations: nextScheduled.explanations
+      });
+
+      const advancedTournament: TournamentRecord = {
+        ...record,
+        currentRoundNumber: nextRoundNumber,
+        participants: nextParticipants,
+        rounds: [...finalUpdatedRounds, nextPersistedRound],
+        updatedAt: nowIso
+      };
+      await this.repository.save(advancedTournament);
+      return advancedTournament;
+    }
+
     if (isLastRound) {
       const completedTournament: TournamentRecord = {
         ...record,
@@ -989,6 +1514,11 @@ export class TournamentService {
     substituteDisplayName: string
   ): Promise<TournamentRecord> {
     const record = await this.requireActiveTournament(tournamentId);
+    if (getTournamentModality(record) === 'fixed_pairs') {
+      throw new InvalidTournamentStateError(
+        'En torneos por parejas fijas los integrantes permanecen inalterables durante el campeonato.'
+      );
+    }
     const updatedParticipants = substituteParticipant({
       participants: record.participants,
       targetParticipantId,
@@ -1011,6 +1541,11 @@ export class TournamentService {
     participantId: string
   ): Promise<TournamentRecord> {
     const record = await this.requireActiveTournament(tournamentId);
+    if (getTournamentModality(record) === 'fixed_pairs') {
+      throw new InvalidTournamentStateError(
+        'No se admiten retiros individuales con recomposición automática en torneos por parejas fijas.'
+      );
+    }
     const currentRound = this.requireCurrentRound(record);
     const target = record.participants.find((p) => p.id === participantId);
 
@@ -1131,6 +1666,22 @@ export class TournamentService {
     });
   }
 
+  public async getFixedPairStandings(tournamentId: string): Promise<FixedPairStandingRow[]> {
+    const record = await this.requireTournament(tournamentId);
+    return this.computeFixedPairStandingsForRecord(record);
+  }
+
+  public computeFixedPairStandingsForRecord(record: TournamentRecord): FixedPairStandingRow[] {
+    if (getTournamentModality(record) !== 'fixed_pairs') {
+      return [];
+    }
+    return calculateFixedPairStandings({
+      pairs: record.fixedPairs ?? [],
+      participants: record.participants,
+      completedRounds: toCompletedRounds(record, { includePartialMatches: true })
+    });
+  }
+
   // =========================================================================
   // Helpers privados
   // =========================================================================
@@ -1139,13 +1690,18 @@ export class TournamentService {
     roundNumber: number;
     phase: PersistedRound['phase'];
     stageName: string;
+    cycleNumber?: number;
+    turnNumber?: number;
     durationSeconds: number;
     matches: ReadonlyArray<{
       tableNumber: number;
       pairA: [string, string];
       pairB: [string, string];
+      pairAId?: string;
+      pairBId?: string;
     }>;
     byes: readonly string[];
+    byePairIds?: readonly string[];
     metrics: PersistedRound['metrics'];
     explanations: readonly string[];
     existingId?: string;
@@ -1155,6 +1711,8 @@ export class TournamentService {
       roundNumber: input.roundNumber,
       phase: input.phase,
       stageName: input.stageName,
+      ...(input.cycleNumber !== undefined ? { cycleNumber: input.cycleNumber } : {}),
+      ...(input.turnNumber !== undefined ? { turnNumber: input.turnNumber } : {}),
       status: 'pending',
       durationSeconds: input.durationSeconds,
       elapsedBeforeRunMs: 0,
@@ -1166,6 +1724,8 @@ export class TournamentService {
         tableNumber: m.tableNumber,
         pairA: m.pairA,
         pairB: m.pairB,
+        ...(m.pairAId !== undefined ? { pairAId: m.pairAId } : {}),
+        ...(m.pairBId !== undefined ? { pairBId: m.pairBId } : {}),
         status: 'pending',
         pairAScore: null,
         pairBScore: null,
@@ -1175,12 +1735,23 @@ export class TournamentService {
         recordedAt: null
       })),
       byes: [...input.byes],
+      ...(input.byePairIds !== undefined ? { byePairIds: [...input.byePairIds] } : {}),
       eliminatedParticipantIds: [],
       metrics: input.metrics,
       explanations: [...input.explanations],
       startedAt: null,
       completedAt: null
     };
+  }
+
+  private async requireFixedPairsDraft(id: string): Promise<TournamentRecord> {
+    const record = await this.requireEditableDraft(id);
+    if (getTournamentModality(record) !== 'fixed_pairs') {
+      throw new InvalidTournamentStateError(
+        'Esta operación solo está disponible para torneos en modalidad por parejas fijas.'
+      );
+    }
+    return record;
   }
 
   private async saveUpdatedRound(

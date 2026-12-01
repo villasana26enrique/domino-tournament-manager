@@ -22,6 +22,19 @@ export const en = {
       'Add your players to automatically build balanced tables, rotate partners fairly, track round time, and generate official rules.',
     tournamentNameLabel: 'Tournament name',
     tournamentNamePlaceholder: 'e.g. Saturday Club Cup',
+    modalityLabel: 'Tournament modality',
+    modalityIndividual: 'Individual — rotating partners',
+    modalityFixedPairs: 'Fixed pairs — permanent teams',
+    pairFormationLabel: 'Pair formation',
+    pairFormationManual: 'Pre-formed pairs',
+    pairFormationRandom: 'Random draw at start',
+    modalityBadgeFixedPairs: 'Fixed Pairs',
+    modalityBadgeIndividual: 'Individual',
+    pairsCount: (n: number) => `${n} ${n === 1 ? 'pair' : 'pairs'}`,
+    formatFixedPairsRoundRobin: 'Round Robin',
+    completedMetaFixedPairs: (pairs: number, turns: number) =>
+      `${pairs} pairs · ${turns} ${turns === 1 ? 'round' : 'rounds'}`,
+    championPairInline: (name: string) => `Champion pair: ${name}`,
     createButton: 'Create tournament',
     activeSectionTitle: 'Active & draft tournaments',
     recordSingular: 'record',
@@ -97,21 +110,71 @@ export const en = {
     freeLimitReached: (max: number) =>
       `Free limit of ${max} players reached. Unlock Pro for 17+ players.`,
     upgradeProShort: 'Get Pro ($10)',
-    proTag: 'Pro'
+    proTag: 'Pro',
+    fixedPairs: {
+      title: 'Fixed pairs registration',
+      modalityLockedBadge: 'Modality: Fixed pairs',
+      formationLabel: 'Pair formation',
+      formationManual: 'Pre-formed pairs',
+      formationRandom: 'Random draw at start',
+      needMorePairs: (missing: number) =>
+        `Add ${missing} more ${missing === 1 ? 'pair' : 'pairs'} (minimum 2 pairs) to build a Round Robin schedule.`,
+      readyBannerTitle: (pairs: number, matches: number, tables: number) =>
+        `${pairs} fixed pairs (${pairs * 2} players) · ${matches} matches · up to ${tables} simultaneous ${tables === 1 ? 'table' : 'tables'}`,
+      readyBannerHintOdd:
+        'Odd number of pairs: 1 balanced resting pair per matchday (every pair plays N - 1 matches and rests once).',
+      readyBannerHintEven:
+        'Even number of pairs: every pair plays all matchdays with zero byes.',
+      player1Label: 'Player 1',
+      player1Placeholder: 'e.g. Jose',
+      player2Label: 'Player 2',
+      player2Placeholder: 'e.g. Pedro',
+      addPairButton: 'Add pair',
+      bulkLabel: 'Paste pairs list',
+      bulkHint: 'Format: Player 1 / Player 2',
+      bulkPlaceholder: 'Jose / Pedro\nLuis / Carlos\nMiguel / Ramon',
+      addBulkPairsButton: 'Add pairs list',
+      quickSampleTitle: 'Load sample pairs',
+      quickSamplePairs: (n: number) => `${n} pairs`,
+      pairsRosterTitle: (n: number) => `Registered pairs (${n})`,
+      emptyPairsRoster: 'No fixed pairs registered yet.',
+      editPairAria: (name: string) => `Edit pair ${name}`,
+      removePairAria: (name: string) => `Remove pair ${name}`,
+      randomNeedEvenHint: (count: number) =>
+        count < 4
+          ? `Add ${4 - count} more individual ${4 - count === 1 ? 'player' : 'players'} (minimum 4, even count) to draw random pairs.`
+          : count % 2 !== 0
+            ? `${count} players registered (odd). Add 1 more player so everyone gets a partner.`
+            : `${count} players ready for a fair seeded random draw into ${count / 2} fixed pairs.`,
+      drawPairsButton: 'Draw pairs',
+      redrawPairsButton: 'Reshuffle pairs',
+      drawSeedHint: (seed: string) => `Seeded draw #${seed} (saved permanently once confirmed)`,
+      drawnPairsPreviewTitle: (n: number) => `Drawn fixed pairs (${n})`,
+      drawnPairsPendingHint: 'Click “Draw pairs” to inspect the pairing, or click “Generate tournament” to run the draw automatically.'
+    }
   },
   preview: {
     editParticipants: 'Edit players',
+    editPairs: 'Edit pairs',
     title: 'Tournament preview',
     subtitlePrefix: 'Review format, initial tables, and official rules before starting',
     regenerateSeed: 'Reshuffle draw',
     confirmAndStart: 'Confirm & start tournament',
     formatSectionTitle: 'Tournament format',
     selectedBadge: 'Selected',
+    comingSoonBadge: 'Coming soon',
     requiresMultipleOf4: 'Requires multiple of 4',
     initialTables: 'Initial tables',
+    tablesPerTurnLabel: 'Tables per turn',
     activeAndByes: (active: number, byes: number) =>
       `${active} active · ${byes} ${byes === 1 ? 'bye' : 'byes'}`,
+    fixedPairsActiveAndByes: (activePairs: number, byePairs: number) =>
+      `${activePairs} playing pairs · ${byePairs} resting`,
     totalRounds: 'Total rounds',
+    totalMatchdaysAndMatches: (matches: number) => `${matches} total matches`,
+    turnsSummaryValue: (turns: number) => `${turns}`,
+    turnsDetailHint: (cycles: number, matches: number) =>
+      `${cycles} ${cycles === 1 ? 'matchday' : 'matchdays'} · ${matches} ${matches === 1 ? 'match' : 'matches'}`,
     roundsAllPlayHint: 'Equal games for all (0 byes)',
     roundsElimHint: 'Single-match Grand Final',
     estimatedDuration: 'Estimated duration',
@@ -125,6 +188,15 @@ export const en = {
     pointsOption: (pts: number) => `${pts} points`,
     roundDurationLabel: 'Round duration',
     minutesOption: (mins: number) => `${mins} minutes`,
+    maxTablesLabel: 'Available physical tables',
+    maxTablesUnlimited: 'Unlimited (all simultaneously)',
+    maxTablesOption: (n: number) => `${n} ${n === 1 ? 'table' : 'tables'}`,
+    finalTieBreakerLabel: '1st place exact tie policy',
+    tieBreakerSharedTitle: 'Declare shared 1st place (co-champions)',
+    tieBreakerPlayoff: 'Require extra playoff match / co-champions',
+    confirmedPairsTitle: (n: number) => `Confirmed fixed pairs (${n})`,
+    roundRobinCalendarTitle: (turns: number) => `Complete Round Robin schedule (${turns} turns)`,
+    byePairPrefix: 'Resting:',
     roundsCountLabel: 'Number of rounds',
     roundsOption: (r: number, recommended: boolean) =>
       `${r} rounds${recommended ? ' (Recommended)' : ''}`,
@@ -158,8 +230,13 @@ export const en = {
       standings: 'Standings',
       bracket: 'Bracket',
       participants: 'Players',
+      fixedPairsTab: 'Fixed pairs',
       rulesAudit: 'Rules & audit'
     },
+    fixedPairsHelp:
+      'In Fixed Pairs tournaments, teammates stay paired permanently until the end of the Round Robin schedule.',
+    pairLabel: (num: number) => `Pair #${num}`,
+    restingPairTitle: (stage: string) => `Resting pair in ${stage}`,
     allMatchesDone: (stage: string) => `All tables in ${stage} have confirmed results.`,
     pendingMatches: (count: number) =>
       `${count} ${count === 1 ? 'table' : 'tables'} remaining to record results.`,
@@ -215,6 +292,13 @@ export const en = {
     shareCardShared: 'Summary card shared!',
     shareCardError: 'Could not generate the summary image on this browser.',
     finishedBanner: (name: string) => `Tournament completed · ${name}`,
+    championPairHeading: '🏆 Champion Pair',
+    coChampionPairsHeading: '🏆 1st Place Tie · Co-Champions',
+    championPairRecord: (num: number, w: number, d: number, l: number, pts: number, diff: string) =>
+      `Pair #${num} · ${w}W - ${d}D - ${l}L · ${pts} pts · Diff ${diff} pts`,
+    fixedPairsCountLabel: 'Participating pairs',
+    fixedPairsRoundRobinSummary: (pairs: number, cycles: number) =>
+      `${pairs} pairs · ${cycles} ${cycles === 1 ? 'round' : 'rounds'}`,
     individualChampion: 'Individual Champion',
     championRecord: (num: number, w: number, d: number, l: number, diff: string) =>
       `#${num} · ${w}W - ${d}D - ${l}L · Diff ${diff} pts`,
@@ -253,16 +337,19 @@ export const en = {
     elimTitle: 'Individual Rotating Pairs — Qualifying + Knockouts',
     elimDesc:
       'Available for any player count from 4 upward. Starts with 2 qualifying rounds (if not a multiple of 4, random R1 resting players get a free pass and play R2), cuts to an exact multiple of 4 (16 -> 8 -> 4) with 0 byes, and ends in a single-match Grand Final.',
+    fixedPairsTitle: 'Fixed Pairs — Round Robin (All vs All)',
+    fixedPairsDesc:
+      'Two-player teams stay together for the entire tournament, formed manually or via reproducible random draw. Every pair faces every other pair exactly once (N x (N - 1) / 2 matches) with team standings and a Champion Pair.',
     plannedHeading: 'Coming soon',
     plannedBadge: 'Planned',
     plannedItems: [
       {
-        title: 'Fixed Pairs',
-        desc: 'Two-player teams stay paired together for the entire championship.'
+        title: 'Fixed Pairs — Swiss System',
+        desc: 'Competitive pairing by team standings for larger clubs.'
       },
       {
-        title: 'Extended Swiss System',
-        desc: 'Pure competitive pairings for larger multi-day club events.'
+        title: 'Fixed Pairs — Single Elimination',
+        desc: 'Direct knockout brackets for permanent pairs.'
       },
       {
         title: 'Club Leagues & Seasons',
@@ -348,6 +435,7 @@ export const en = {
   standings: {
     pos: 'Pos',
     player: 'Player',
+    pair: 'Pair',
     gp: 'GP',
     w: 'W',
     d: 'D',

@@ -9,6 +9,8 @@ interface MatchResultModalProps {
   match: PersistedMatch;
   targetScore: number;
   nameOf: (participantId: string) => string;
+  pairALabel?: string;
+  pairBLabel?: string;
   busy: boolean;
   onClose: () => void;
   onSubmit: (input: {
@@ -24,6 +26,8 @@ export function MatchResultModal({
   match,
   targetScore,
   nameOf,
+  pairALabel,
+  pairBLabel,
   busy,
   onClose,
   onSubmit
@@ -120,7 +124,9 @@ export function MatchResultModal({
           <div className="grid gap-4 sm:grid-cols-2">
             {/* Pair A */}
             <div className="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4">
-              <p className="text-xs font-bold text-emerald-900 uppercase">{t.matchModal.pairA}</p>
+              <p className="text-xs font-bold text-emerald-900 uppercase">
+                {pairALabel ?? t.matchModal.pairA}
+              </p>
               <p className="mt-1 text-xs text-stone-700">{nameOf(match.pairA[0])}</p>
               <p className="text-xs text-stone-700">{nameOf(match.pairA[1])}</p>
               <label
@@ -152,7 +158,9 @@ export function MatchResultModal({
 
             {/* Pair B */}
             <div className="rounded-2xl border border-stone-200 bg-stone-50 p-4">
-              <p className="text-xs font-bold text-stone-700 uppercase">{t.matchModal.pairB}</p>
+              <p className="text-xs font-bold text-stone-700 uppercase">
+                {pairBLabel ?? t.matchModal.pairB}
+              </p>
               <p className="mt-1 text-xs text-stone-700">{nameOf(match.pairB[0])}</p>
               <p className="text-xs text-stone-700">{nameOf(match.pairB[1])}</p>
               <label

@@ -15,11 +15,16 @@ import {
 } from 'lucide-react';
 import {
   computeTournamentStats,
+  resolveFixedPairChampion,
   type CompletedRound,
+  type FixedPairStandingRow,
   type RecordedMatch,
   type StandingRow
 } from '../../core/index.js';
-import type { TournamentRecord } from '../../application/ports/tournament-repository.js';
+import {
+  getTournamentModality,
+  type TournamentRecord
+} from '../../application/ports/tournament-repository.js';
 import type { TournamentBackupPayload } from '../../application/tournament-service.js';
 import { downloadBackupPayloadFile } from '../../infrastructure/backup-download.js';
 import type { ClubBranding } from '../../infrastructure/club-branding-store.js';
@@ -31,11 +36,12 @@ import { shareChampionCard } from '../../infrastructure/share-card-exporter.js';
 import { useI18n } from '../../i18n/context.js';
 import { localizeRulesDocument, localizeStageName } from '../../i18n/domain-labels.js';
 import { EliminationBracketView } from '../components/EliminationBracketView.js';
-import { StandingsTable } from '../components/StandingsTable.js';
+import { StandingsTable, TeamStandingsTable } from '../components/StandingsTable.js';
 
 interface CompletedTournamentScreenProps {
   tournament: TournamentRecord;
   standings: StandingRow[];
+  fixedPairStandings?: FixedPairStandingRow[];
   isPro: boolean;
   clubBranding?: ClubBranding;
   onBackHome: () => void;
@@ -46,6 +52,7 @@ interface CompletedTournamentScreenProps {
 export function CompletedTournamentScreen({
   tournament,
   standings,
+  fixedPairStandings = [],
   isPro,
   clubBranding,
   onBackHome,
@@ -57,10 +64,19 @@ export function CompletedTournamentScreen({
   const [sharingCard, setSharingCard] = useState(false);
   const [savingBackup, setSavingBackup] = useState(false);
 
+  const isFixedPairs = getTournamentModality(tournament) === 'fixed_pairs';
   const participantById = new Map(tournament.participants.map((p) => [p.id, p]));
+  const pairById = new Map((tournament.fixedPairs ?? []).map((p) => [p.id, p]));
   const nameOf = (id: string) => {
     const p = participantById.get(id);
     return p ? `#${p.number} ${p.displayName}` : id;
+  };
+  const pairLabelOf = (pairId: string | undefined, playerIds: [string, string]) => {
+    if (isFixedPairs && pairId) {
+      const pair = pairById.get(pairId);
+      if (pair) return `#${pair.number} ${pair.displayName}`;
+    }
+    return `${nameOf(playerIds[0])} & ${nameOf(playerIds[1])}`;
   };
 
   const stats = useMemo(() => {
@@ -111,6 +127,12 @@ export function CompletedTournamentScreen({
 
   const finalChampion = tournament.finalChampion;
   const topChampion = finalChampion?.individualChampion ?? standings[0];
+  const pairChampion = isFixedPairs
+    ? tournament.fixedPairChampion ??
+      resolveFixedPairChampion(fixedPairStandings, tournament.config.finalTieBreaker, locale)
+    : null;
+  const pairsCount = tournament.fixedPairs?.length ?? fixedPairStandings.length;
+  const cyclesCount = pairsCount % 2 === 0 ? Math.max(1, pairsCount - 1) : Math.max(1, pairsCount);
 
   async function handleShareWhatsAppCard() {
     if (!isPro) {
@@ -123,6 +145,7 @@ export function CompletedTournamentScreen({
       const outcome = await shareChampionCard({
         tournament,
         standings,
+        ...(isFixedPairs ? { fixedPairStandings } : {}),
         stats,
         locale,
         ...(clubBranding ? { clubBranding } : {})
@@ -166,7 +189,13 @@ export function CompletedTournamentScreen({
 
       {/* Champion Celebration Banner — prominently placed first */}
       <section
-        aria-label={t.completed.individualChampion}
+        aria-label={
+          isFixedPairs
+            ? pairChampion?.isSharedTitle
+              ? t.completed.coChampionPairsHeading
+              : t.completed.championPairHeading
+            : t.completed.individualChampion
+        }
         className="min-w-0 rounded-3xl bg-gradient-to-br from-emerald-900 via-emerald-800 to-stone-900 p-5 text-white shadow-lg sm:p-8"
       >
         <span className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-amber-400/20 px-3 py-1 text-xs font-semibold text-amber-200">
@@ -174,47 +203,102 @@ export function CompletedTournamentScreen({
           <span className="break-words">{t.completed.finishedBanner(tournament.name)}</span>
         </span>
 
-        <div className="mt-5 grid gap-4 lg:grid-cols-2 lg:gap-5">
-          {topChampion && (
-            <div className="min-w-0 rounded-2xl bg-white/10 p-4 backdrop-blur-sm sm:p-6">
-              <p className="text-xs font-bold tracking-wide text-amber-300 uppercase">
-                {t.completed.individualChampion}
-              </p>
-              <p className="mt-2 break-words text-2xl font-extrabold sm:text-3xl">
-                {topChampion.displayName}
-              </p>
-              <p className="mt-1 text-sm text-emerald-100">
-                {t.completed.championRecord(
-                  topChampion.participantNumber,
-                  topChampion.wins,
-                  topChampion.draws,
-                  topChampion.losses,
-                  topChampion.pointDiff >= 0
-                    ? `+${topChampion.pointDiff}`
-                    : String(topChampion.pointDiff)
-                )}
-              </p>
+        {isFixedPairs ? (
+          pairChampion &&
+          pairChampion.champions.length > 0 && (
+            <div className="mt-5 grid gap-4">
+              {!pairChampion.isSharedTitle ? (
+                <div className="min-w-0 rounded-2xl bg-white/10 p-4 backdrop-blur-sm sm:p-6">
+                  <p className="text-xs font-bold tracking-wide text-amber-300 uppercase">
+                    {t.completed.championPairHeading}
+                  </p>
+                  <p className="mt-2 break-words text-2xl font-extrabold sm:text-3xl">
+                    {pairChampion.champions[0]!.memberNames[0]}{' '}
+                    {locale === 'es' ? 'y' : '&'}{' '}
+                    {pairChampion.champions[0]!.memberNames[1]}
+                  </p>
+                  <p className="mt-1 text-sm text-emerald-100">
+                    {t.completed.championPairRecord(
+                      pairChampion.champions[0]!.pairNumber,
+                      pairChampion.champions[0]!.wins,
+                      pairChampion.champions[0]!.draws,
+                      pairChampion.champions[0]!.losses,
+                      pairChampion.champions[0]!.matchPoints,
+                      pairChampion.champions[0]!.pointDiff >= 0
+                        ? `+${pairChampion.champions[0]!.pointDiff}`
+                        : String(pairChampion.champions[0]!.pointDiff)
+                    )}
+                  </p>
+                </div>
+              ) : (
+                <div className="min-w-0 space-y-2 rounded-2xl bg-white/10 p-4 backdrop-blur-sm sm:p-6">
+                  <p className="text-xs font-bold tracking-wide text-amber-300 uppercase">
+                    {t.completed.coChampionPairsHeading}
+                  </p>
+                  <div className="space-y-1">
+                    {pairChampion.champions.map((champ) => (
+                      <p key={champ.pairId} className="break-words text-xl font-extrabold sm:text-2xl">
+                        #{champ.pairNumber} {champ.memberNames[0]}{' '}
+                        {locale === 'es' ? 'y' : '&'} {champ.memberNames[1]} ({champ.matchPoints} pts)
+                      </p>
+                    ))}
+                  </div>
+                  <p className="text-xs text-emerald-100/90">
+                    {
+                      resolveFixedPairChampion(
+                        fixedPairStandings,
+                        tournament.config.finalTieBreaker,
+                        locale
+                      )?.resolutionNote ?? pairChampion.resolutionNote
+                    }
+                  </p>
+                </div>
+              )}
             </div>
-          )}
+          )
+        ) : (
+          <div className="mt-5 grid gap-4 lg:grid-cols-2 lg:gap-5">
+            {topChampion && (
+              <div className="min-w-0 rounded-2xl bg-white/10 p-4 backdrop-blur-sm sm:p-6">
+                <p className="text-xs font-bold tracking-wide text-amber-300 uppercase">
+                  {t.completed.individualChampion}
+                </p>
+                <p className="mt-2 break-words text-2xl font-extrabold sm:text-3xl">
+                  {topChampion.displayName}
+                </p>
+                <p className="mt-1 text-sm text-emerald-100">
+                  {t.completed.championRecord(
+                    topChampion.participantNumber,
+                    topChampion.wins,
+                    topChampion.draws,
+                    topChampion.losses,
+                    topChampion.pointDiff >= 0
+                      ? `+${topChampion.pointDiff}`
+                      : String(topChampion.pointDiff)
+                  )}
+                </p>
+              </div>
+            )}
 
-          {finalChampion && (
-            <div className="min-w-0 rounded-2xl bg-white/10 p-4 backdrop-blur-sm sm:p-6">
-              <p className="text-xs font-bold tracking-wide text-emerald-200 uppercase">
-                {t.completed.winningPairTitle(
-                  finalChampion.finalMatch.pairAScore,
-                  finalChampion.finalMatch.pairBScore
-                )}
-              </p>
-              <p className="mt-2 break-words text-xl font-bold">
-                {finalChampion.winningPair[0].displayName} &amp;{' '}
-                {finalChampion.winningPair[1].displayName}
-              </p>
-              <p className="mt-1 text-xs text-emerald-100/85">
-                {t.completed.winningPairSubtitle}
-              </p>
-            </div>
-          )}
-        </div>
+            {finalChampion && (
+              <div className="min-w-0 rounded-2xl bg-white/10 p-4 backdrop-blur-sm sm:p-6">
+                <p className="text-xs font-bold tracking-wide text-emerald-200 uppercase">
+                  {t.completed.winningPairTitle(
+                    finalChampion.finalMatch.pairAScore,
+                    finalChampion.finalMatch.pairBScore
+                  )}
+                </p>
+                <p className="mt-2 break-words text-xl font-bold">
+                  {finalChampion.winningPair[0].displayName} &amp;{' '}
+                  {finalChampion.winningPair[1].displayName}
+                </p>
+                <p className="mt-1 text-xs text-emerald-100/85">
+                  {t.completed.winningPairSubtitle}
+                </p>
+              </div>
+            )}
+          </div>
+        )}
       </section>
 
       {/* Export, Print & Backup Actions */}
@@ -241,7 +325,8 @@ export function CompletedTournamentScreen({
           onClick={() =>
             downloadFinalReportPdf(tournament, standings, stats, locale, {
               isPro,
-              ...(clubBranding ? { clubBranding } : {})
+              ...(clubBranding ? { clubBranding } : {}),
+              ...(isFixedPairs ? { fixedPairStandings } : {})
             })
           }
           className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-800 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700"
@@ -312,9 +397,11 @@ export function CompletedTournamentScreen({
             <p className="text-xs font-medium text-stone-500">{t.completed.totalPoints}</p>
             <p className="mt-1 text-2xl font-bold text-stone-900">{stats.totalPointsScored}</p>
             <p className="text-xs text-stone-500">
-              {stats.repeatedPartnersCount === 0
-                ? t.completed.noRepeatPartners
-                : t.completed.repeatPartners(stats.repeatedPartnersCount)}
+              {isFixedPairs
+                ? t.completed.fixedPairsRoundRobinSummary(pairsCount, cyclesCount)
+                : stats.repeatedPartnersCount === 0
+                  ? t.completed.noRepeatPartners
+                  : t.completed.repeatPartners(stats.repeatedPartnersCount)}
             </p>
           </div>
           <div className="rounded-2xl border border-stone-200 bg-white p-4">
@@ -355,7 +442,8 @@ export function CompletedTournamentScreen({
       </section>
 
       {/* Visual Elimination Bracket (qualifying_elimination only) */}
-      {tournament.config.format === 'qualifying_elimination' &&
+      {!isFixedPairs &&
+        tournament.config.format === 'qualifying_elimination' &&
         tournament.eliminationStages !== null && (
           <section className="space-y-3">
             <h2 className="flex items-center gap-2 text-base font-semibold text-stone-900">
@@ -377,7 +465,14 @@ export function CompletedTournamentScreen({
           <Award className="h-4 w-4 text-emerald-700" />
           {t.completed.finalStandings}
         </h2>
-        <StandingsTable rows={standings} highlightTopCount={finalChampion ? 2 : 3} />
+        {isFixedPairs ? (
+          <TeamStandingsTable
+            rows={fixedPairStandings}
+            highlightTopCount={pairChampion?.champions.length ?? 1}
+          />
+        ) : (
+          <StandingsTable rows={standings} highlightTopCount={finalChampion ? 2 : 3} />
+        )}
       </section>
 
       {/* Rounds History */}
@@ -406,13 +501,9 @@ export function CompletedTournamentScreen({
                         {t.completed.tableShort(m.tableNumber)}
                       </span>
                       <p className="break-words leading-snug">
-                        <span>
-                          {nameOf(m.pairA[0])} &amp; {nameOf(m.pairA[1])}
-                        </span>
+                        <span>{pairLabelOf(m.pairAId, m.pairA)}</span>
                         <span className="mx-1 font-semibold text-stone-400">vs</span>
-                        <span>
-                          {nameOf(m.pairB[0])} &amp; {nameOf(m.pairB[1])}
-                        </span>
+                        <span>{pairLabelOf(m.pairBId, m.pairB)}</span>
                       </p>
                     </div>
                     <span className="shrink-0 self-center rounded-lg border border-stone-200 bg-white px-2 py-1 font-mono text-xs font-bold text-stone-900 tabular-nums">

@@ -7,6 +7,7 @@ import type {
 interface TauriTournamentEnvelope {
   id: string;
   name: string;
+  modality: string;
   status: string;
   seed: string;
   plannedRounds: number;
@@ -44,6 +45,7 @@ export class TauriSqliteRepository implements TournamentRepository {
     const envelope: TauriTournamentEnvelope = {
       id: record.id,
       name: record.name,
+      modality: record.modality === 'fixed_pairs' ? 'fixed_pairs' : 'individual_rotating_pairs',
       status: record.status,
       seed: record.seed,
       plannedRounds: record.plannedRounds,

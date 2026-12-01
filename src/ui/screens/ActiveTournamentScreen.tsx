@@ -19,10 +19,15 @@ import {
   UserPlus,
   Users
 } from 'lucide-react';
-import type { MatchEndReason, StandingRow } from '../../core/index.js';
 import type {
-  PersistedMatch,
-  TournamentRecord
+  FixedPairStandingRow,
+  MatchEndReason,
+  StandingRow
+} from '../../core/index.js';
+import {
+  getTournamentModality,
+  type PersistedMatch,
+  type TournamentRecord
 } from '../../application/ports/tournament-repository.js';
 import type { SyncTimerOutcome } from '../../application/tournament-service.js';
 import type { ClubBranding } from '../../infrastructure/club-branding-store.js';
@@ -34,13 +39,14 @@ import { EliminationBracketView } from '../components/EliminationBracketView.js'
 import { MatchResultModal } from '../components/MatchResultModal.js';
 import { ProjectionView } from '../components/ProjectionView.js';
 import { RoundTimerPanel } from '../components/RoundTimerPanel.js';
-import { StandingsTable } from '../components/StandingsTable.js';
+import { StandingsTable, TeamStandingsTable } from '../components/StandingsTable.js';
 
 type TabId = 'tables' | 'standings' | 'bracket' | 'participants' | 'rules_audit';
 
 interface ActiveTournamentScreenProps {
   tournament: TournamentRecord;
   standings: StandingRow[];
+  fixedPairStandings?: FixedPairStandingRow[];
   busy: boolean;
   isPro?: boolean;
   clubBranding?: ClubBranding;
@@ -66,6 +72,7 @@ interface ActiveTournamentScreenProps {
 export function ActiveTournamentScreen({
   tournament,
   standings,
+  fixedPairStandings = [],
   busy,
   isPro = false,
   clubBranding,
@@ -89,10 +96,17 @@ export function ActiveTournamentScreen({
   const [subName, setSubName] = useState('');
   const [withdrawTargetId, setWithdrawTargetId] = useState<string | null>(null);
 
+  const isFixedPairs = getTournamentModality(tournament) === 'fixed_pairs';
   const participantById = new Map(tournament.participants.map((p) => [p.id, p]));
+  const pairById = new Map((tournament.fixedPairs ?? []).map((pair) => [pair.id, pair]));
   const nameOf = (id: string) => {
     const p = participantById.get(id);
     return p ? `#${p.number} ${p.displayName}` : id;
+  };
+  const pairSideLabel = (pairId: string | undefined, fallback: string) => {
+    if (!isFixedPairs || !pairId) return fallback;
+    const pair = pairById.get(pairId);
+    return pair ? t.active.pairLabel(pair.number) : fallback;
   };
 
   const currentRound =
@@ -126,6 +140,7 @@ export function ActiveTournamentScreen({
       currentRound.roundNumber >= tournament.plannedRounds);
 
   const hasBracket =
+    !isFixedPairs &&
     tournament.config.format === 'qualifying_elimination' &&
     tournament.eliminationStages !== null;
 
@@ -241,7 +256,11 @@ export function ActiveTournamentScreen({
             ...(hasBracket
               ? [{ id: 'bracket', label: t.active.tabs.bracket, icon: GitBranch } as const]
               : []),
-            { id: 'participants', label: t.active.tabs.participants, icon: Users },
+            {
+              id: 'participants',
+              label: isFixedPairs ? t.active.tabs.fixedPairsTab : t.active.tabs.participants,
+              icon: Users
+            },
             { id: 'rules_audit', label: t.active.tabs.rulesAudit, icon: ScrollText }
           ] as const
         ).map((tab) => {
@@ -348,7 +367,8 @@ export function ActiveTournamentScreen({
                       >
                         <div>
                           <p className="text-[10px] font-bold text-emerald-800 uppercase">
-                            {t.active.pairA} {m.winnerPair === 'A' ? t.active.winnerTag : ''}
+                            {pairSideLabel(m.pairAId, t.active.pairA)}{' '}
+                            {m.winnerPair === 'A' ? t.active.winnerTag : ''}
                           </p>
                           <p className="font-medium text-stone-900">{nameOf(m.pairA[0])}</p>
                           <p className="font-medium text-stone-900">{nameOf(m.pairA[1])}</p>
@@ -369,7 +389,8 @@ export function ActiveTournamentScreen({
                       >
                         <div>
                           <p className="text-[10px] font-bold text-stone-600 uppercase">
-                            {t.active.pairB} {m.winnerPair === 'B' ? t.active.winnerTag : ''}
+                            {pairSideLabel(m.pairBId, t.active.pairB)}{' '}
+                            {m.winnerPair === 'B' ? t.active.winnerTag : ''}
                           </p>
                           <p className="font-medium text-stone-900">{nameOf(m.pairB[0])}</p>
                           <p className="font-medium text-stone-900">{nameOf(m.pairB[1])}</p>
@@ -411,20 +432,34 @@ export function ActiveTournamentScreen({
             <div className="rounded-2xl border border-amber-200 bg-amber-50/80 p-4">
               <p className="flex items-center gap-2 text-xs font-bold text-amber-900">
                 <Coffee className="h-4 w-4 text-amber-700" />
-                {tournament.config.format === 'qualifying_elimination' &&
-                currentRound.roundNumber === 1
-                  ? t.active.r1ByesQualifying
-                  : t.active.byesRegular(currentStageName)}
+                {isFixedPairs
+                  ? t.active.restingPairTitle(currentStageName)
+                  : tournament.config.format === 'qualifying_elimination' &&
+                      currentRound.roundNumber === 1
+                    ? t.active.r1ByesQualifying
+                    : t.active.byesRegular(currentStageName)}
               </p>
               <div className="mt-2 flex flex-wrap gap-2">
-                {currentRound.byes.map((id) => (
-                  <span
-                    key={id}
-                    className="rounded-lg border border-amber-300 bg-white px-2.5 py-1 text-xs font-medium text-stone-800"
-                  >
-                    {nameOf(id)}
-                  </span>
-                ))}
+                {isFixedPairs && (currentRound.byePairIds?.length ?? 0) > 0
+                  ? currentRound.byePairIds!.map((pairId) => {
+                      const pair = pairById.get(pairId);
+                      return (
+                        <span
+                          key={pairId}
+                          className="rounded-lg border border-amber-300 bg-white px-2.5 py-1 text-xs font-medium text-stone-800"
+                        >
+                          {pair ? `#${pair.number} ${pair.displayName}` : pairId}
+                        </span>
+                      );
+                    })
+                  : currentRound.byes.map((id) => (
+                      <span
+                        key={id}
+                        className="rounded-lg border border-amber-300 bg-white px-2.5 py-1 text-xs font-medium text-stone-800"
+                      >
+                        {nameOf(id)}
+                      </span>
+                    ))}
               </div>
             </div>
           )}
@@ -438,17 +473,21 @@ export function ActiveTournamentScreen({
             <h2 className="text-base font-semibold text-stone-900">{t.active.standingsTitle}</h2>
             <span className="text-xs text-stone-500">{t.active.standingsHint}</span>
           </div>
-          <StandingsTable
-            rows={standings}
-            highlightTopCount={
-              tournament.config.format === 'qualifying_elimination' &&
-              tournament.eliminationStages?.[
-                currentRound?.roundNumber ? currentRound.roundNumber - 1 : 0
-              ]
-                ? tournament.eliminationStages[currentRound!.roundNumber - 1]!.advancesCount
-                : 1
-            }
-          />
+          {isFixedPairs ? (
+            <TeamStandingsTable rows={fixedPairStandings} highlightTopCount={1} />
+          ) : (
+            <StandingsTable
+              rows={standings}
+              highlightTopCount={
+                tournament.config.format === 'qualifying_elimination' &&
+                tournament.eliminationStages?.[
+                  currentRound?.roundNumber ? currentRound.roundNumber - 1 : 0
+                ]
+                  ? tournament.eliminationStages[currentRound!.roundNumber - 1]!.advancesCount
+                  : 1
+              }
+            />
+          )}
         </div>
       )}
 
@@ -462,8 +501,34 @@ export function ActiveTournamentScreen({
         />
       )}
 
-      {/* Tab 3: Players & contingencies */}
-      {activeTab === 'participants' && (
+      {/* Tab 3: Players / Fixed Pairs */}
+      {activeTab === 'participants' && isFixedPairs && (
+        <div className="space-y-4">
+          <div className="rounded-2xl border border-stone-200 bg-white p-4 text-xs text-stone-600">
+            {t.active.fixedPairsHelp}
+          </div>
+          <div className="divide-y divide-stone-100 rounded-2xl border border-stone-200 bg-white">
+            {(tournament.fixedPairs ?? []).map((pair) => (
+              <div
+                key={pair.id}
+                className="flex flex-wrap items-center justify-between gap-2 px-4 py-3"
+              >
+                <div className="flex items-center gap-2.5">
+                  <span className="rounded-md bg-stone-100 px-2 py-0.5 font-mono text-xs font-bold text-stone-700">
+                    #{pair.number}
+                  </span>
+                  <span className="text-sm font-semibold text-stone-900">{pair.displayName}</span>
+                </div>
+                <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-medium text-emerald-800">
+                  {t.active.statusActive}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {activeTab === 'participants' && !isFixedPairs && (
         <div className="space-y-4">
           <div className="rounded-2xl border border-stone-200 bg-white p-4 text-xs text-stone-600">
             {t.active.participantsHelp}
@@ -691,6 +756,8 @@ export function ActiveTournamentScreen({
           match={editingMatch}
           targetScore={tournament.config.targetScore}
           nameOf={nameOf}
+          pairALabel={pairSideLabel(editingMatch.pairAId, t.matchModal.pairA)}
+          pairBLabel={pairSideLabel(editingMatch.pairBId, t.matchModal.pairB)}
           busy={busy}
           onClose={() => setEditingMatch(null)}
           onSubmit={handleSaveMatchResult}

@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Coffee, GitBranch, LayoutGrid, Minimize2 } from 'lucide-react';
 import { computeTimerSnapshot, type RoundTimerState, type StandingRow } from '../../core/index.js';
-import type {
-  PersistedRound,
-  TournamentRecord
+import {
+  getTournamentModality,
+  type PersistedRound,
+  type TournamentRecord
 } from '../../application/ports/tournament-repository.js';
 import type { ClubBranding } from '../../infrastructure/club-branding-store.js';
 import { useI18n } from '../../i18n/context.js';
@@ -34,7 +35,15 @@ export function ProjectionView({
   const { locale, t } = useI18n();
   const [nowUtcMs, setNowUtcMs] = useState(() => Date.now());
   const [viewMode, setViewMode] = useState<'tables' | 'bracket'>('tables');
+  const isFixedPairs = tournament !== undefined && getTournamentModality(tournament) === 'fixed_pairs';
+  const pairById = new Map((tournament?.fixedPairs ?? []).map((p) => [p.id, p]));
+  const pairHeaderLabel = (pairId: string | undefined, fallback: string) => {
+    if (!isFixedPairs || !pairId) return fallback;
+    const pair = pairById.get(pairId);
+    return pair ? `#${pair.number} · ${fallback}` : fallback;
+  };
   const hasBracket =
+    !isFixedPairs &&
     tournament !== undefined &&
     tournament.config.format === 'qualifying_elimination' &&
     tournament.eliminationStages !== null;
@@ -213,14 +222,14 @@ export function ProjectionView({
                   <div className="grid grid-cols-2 gap-2 text-xs sm:text-sm">
                     <div className="rounded-xl bg-stone-800/90 p-2.5">
                       <p className="text-[10px] font-bold text-emerald-400 uppercase">
-                        {t.projection.pairA}
+                        {pairHeaderLabel(m.pairAId, t.projection.pairA)}
                       </p>
                       <p className="mt-1 truncate font-medium">{nameOf(m.pairA[0])}</p>
                       <p className="truncate font-medium">{nameOf(m.pairA[1])}</p>
                     </div>
                     <div className="rounded-xl bg-stone-800/90 p-2.5">
                       <p className="text-[10px] font-bold text-stone-400 uppercase">
-                        {t.projection.pairB}
+                        {pairHeaderLabel(m.pairBId, t.projection.pairB)}
                       </p>
                       <p className="mt-1 truncate font-medium">{nameOf(m.pairB[0])}</p>
                       <p className="truncate font-medium">{nameOf(m.pairB[1])}</p>
@@ -234,11 +243,20 @@ export function ProjectionView({
               <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-amber-500/30 bg-amber-950/50 px-4 py-3 text-xs sm:text-sm">
                 <Coffee className="h-4 w-4 text-amber-300" />
                 <span className="font-bold text-amber-200">{t.projection.byesLabel}</span>
-                {round.byes.map((id) => (
-                  <span key={id} className="rounded-lg bg-white/10 px-2.5 py-1 font-medium">
-                    {nameOf(id)}
-                  </span>
-                ))}
+                {isFixedPairs && (round.byePairIds?.length ?? 0) > 0
+                  ? round.byePairIds!.map((pairId) => {
+                      const pair = pairById.get(pairId);
+                      return (
+                        <span key={pairId} className="rounded-lg bg-white/10 px-2.5 py-1 font-medium">
+                          {pair ? `#${pair.number} ${pair.displayName}` : pairId}
+                        </span>
+                      );
+                    })
+                  : round.byes.map((id) => (
+                      <span key={id} className="rounded-lg bg-white/10 px-2.5 py-1 font-medium">
+                        {nameOf(id)}
+                      </span>
+                    ))}
               </div>
             )}
           </>
