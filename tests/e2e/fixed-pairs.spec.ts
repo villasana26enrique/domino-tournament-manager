@@ -32,36 +32,37 @@ test.describe('Domino Tournament Manager — Fixed Pairs Phase 1 E2E (ES)', () =
     await page.goto('/app/?lang=es&demo=1');
 
     // 1. Select Fixed Pairs -> Manual pairs and create draft
-    await page.getByRole('radio', { name: 'En parejas', exact: true }).click();
+    await page.getByRole('radio', { name: 'Por parejas', exact: true }).click();
     await page.getByRole('radio', { name: /Parejas predefinidas/i }).click();
     await page.getByPlaceholder('Ej. Copa Vecinos del Sábado').fill('Copa Parejas E2E');
     await page.getByRole('button', { name: 'Crear torneo' }).click();
 
     // 2. Register 4 pairs in bulk
+    await page.getByRole('button', { name: 'Pegar lista de parejas', exact: true }).click();
     await page
       .getByLabel('Pegar lista de parejas')
       .fill('José / Pedro\nLuis / Carlos\nMiguel / Ramón\nAna / María');
     await page.getByRole('button', { name: 'Agregar parejas en bloque' }).click();
-    await expect(page.getByText(/Parejas inscritas \(4\)/i)).toBeVisible();
+    await expect(page.getByRole('heading', { name: /Parejas \(4\)/i })).toBeVisible();
 
     // 3. Preview: verify Swiss & Elimination disabled, Round Robin selected with 6 matches
-    await page.getByRole('button', { name: 'Generar torneo' }).click();
+    await page.getByRole('button', { name: 'Continuar' }).click();
     await expect(page.getByRole('button', { name: /Sistema suizo/i })).toBeDisabled();
     await expect(page.getByRole('button', { name: /Eliminación directa/i })).toBeDisabled();
     await expect(page.getByText(/6 enfrentamientos/i).first()).toBeVisible();
 
     // 4. Confirm and start tournament
-    await page.getByRole('button', { name: 'Confirmar e iniciar torneo' }).click();
-    await expect(page.getByText(/Torneo iniciado/i)).toBeVisible();
+    await page.getByRole('button', { name: 'Comenzar torneo' }).click();
+    await expect(page.getByRole('button', { name: 'Mesas y resultados' })).toBeVisible();
 
     // 5. Strict score validation check on Match 1, then record time draw & remaining 5 matches
     for (let round = 1; round <= 3; round += 1) {
-      await expect(page.getByText(new RegExp(`Jornada ${round}\\s*\\(`))).toBeVisible();
-      const recordButtons = page.getByRole('button', { name: 'Registrar resultado', exact: true });
+      await expect(page.getByText(new RegExp(`Jornada ${round}\\s*·`))).toBeVisible();
+      const recordButtons = page.getByRole('button', { name: 'Anotar puntos', exact: true });
       await expect(recordButtons).toHaveCount(2);
 
       for (let m = 0; m < 2; m += 1) {
-        await page.getByRole('button', { name: 'Registrar resultado', exact: true }).first().click();
+        await page.getByRole('button', { name: 'Anotar puntos', exact: true }).first().click();
         await expect(page.getByRole('dialog')).toBeVisible();
 
         if (round === 1 && m === 0) {
@@ -85,7 +86,7 @@ test.describe('Domino Tournament Manager — Fixed Pairs Phase 1 E2E (ES)', () =
       }
 
       if (round < 3) {
-        await page.getByRole('button', { name: 'Cerrar ronda y avanzar' }).click();
+        await page.getByRole('button', { name: 'Siguiente ronda' }).click();
       } else {
         await page.getByRole('button', { name: 'Finalizar torneo' }).click();
       }
@@ -127,11 +128,12 @@ test.describe('Domino Tournament Manager — Fixed Pairs Phase 1 E2E (ES)', () =
   }) => {
     await page.goto('/app/?lang=es');
 
-    await page.getByRole('radio', { name: 'En parejas', exact: true }).click();
-    await page.getByRole('radio', { name: /Sorteo aleatorio al inicio/i }).click();
+    await page.getByRole('radio', { name: 'Por parejas', exact: true }).click();
+    await page.getByRole('radio', { name: /Sorteo aleatorio/i }).click();
     await page.getByPlaceholder('Ej. Copa Vecinos del Sábado').fill('Torneo Sorteo E2E');
     await page.getByRole('button', { name: 'Crear torneo' }).click();
 
+    await page.getByRole('button', { name: 'Pegar lista', exact: true }).click();
     await page.getByLabel('Pegar lista de jugadores').fill('Ana\nBeto\nCarlos\nDiana');
     await page.getByRole('button', { name: 'Agregar lista' }).click();
 
@@ -152,8 +154,8 @@ test.describe('Domino Tournament Manager — Fixed Pairs Phase 1 E2E (ES)', () =
     expect(await pairPreviewItems.nth(1).innerText()).toBe(drawnPairSecondText);
 
     // Confirm and start -> Fixed Pairs tab lists locked teams without swap controls
-    await page.getByRole('button', { name: 'Generar torneo' }).click();
-    await page.getByRole('button', { name: 'Confirmar e iniciar torneo' }).click();
+    await page.getByRole('button', { name: 'Continuar' }).click();
+    await page.getByRole('button', { name: 'Comenzar torneo' }).click();
 
     await page.getByRole('button', { name: 'Parejas fijas' }).click();
     await expect(

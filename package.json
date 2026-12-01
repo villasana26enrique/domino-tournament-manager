@@ -1,6 +1,6 @@
 {
   "name": "domino-tournament-manager",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
   "description": "Offline-first Windows desktop application and competition engine for short social domino tournaments.",
@@ -19,7 +19,8 @@
     "tauri:dev": "tauri dev",
     "tauri:build": "tauri build",
     "license:keygen": "node scripts/generate-license-keys.mjs",
-    "license:issue": "node scripts/issue-license.mjs"
+    "license:issue": "node scripts/issue-license.mjs",
+    "version:set": "node scripts/set-version.mjs"
   },
   "dependencies": {
     "@tauri-apps/api": "~2.13.0",

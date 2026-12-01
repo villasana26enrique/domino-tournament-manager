@@ -76,12 +76,13 @@ describe('Pro Licensing, Free >16 Gate, Club Branding & WhatsApp Card UI (TDD)',
     await user.type(await view.findByLabelText(/Tournament name/i), 'Pro Gate Open');
     await user.click(view.getByRole('button', { name: /Create tournament/i }));
 
+    await user.click(await view.findByRole('button', { name: /Sample players/i }));
     await user.click(await view.findByRole('button', { name: /^16 players$/i }));
     expect(await view.findByText(/Free limit of 16 players reached/i)).toBeInTheDocument();
 
     // 2. Attempting to add 17th player opens Pro modal without adding player #17
     await user.type(view.getByLabelText(/Player name/i), 'Player 17');
-    await user.click(view.getByRole('button', { name: /Add player/i }));
+    await user.click(view.getByRole('button', { name: /^Add$/i }));
 
     const dialog = await view.findByRole('dialog');
     expect(within(dialog).getByText(/exceed the 16-player Free limit/i)).toBeInTheDocument();
@@ -113,22 +114,22 @@ describe('Pro Licensing, Free >16 Gate, Club Branding & WhatsApp Card UI (TDD)',
     expect(view.getByRole('button', { name: /^Pro$/i })).toBeInTheDocument();
 
     // 3. Now Pro unlocks adding 17..20 players
+    await user.click(view.getByRole('button', { name: /^Paste list$/i }));
     const bulkBox = view.getByLabelText(/Paste player list/i);
     await user.type(bulkBox, 'Vecino 17\nVecino 18\nVecino 19\nVecino 20');
     await user.click(view.getByRole('button', { name: /Add list/i }));
     expect(await view.findByText('Vecino 20')).toBeInTheDocument();
 
     // 4. Start tournament -> ProjectionView displays Club Branding
-    await user.click(view.getByRole('button', { name: /Generate tournament/i }));
+    await user.click(view.getByRole('button', { name: /Continue/i }));
     await user.click(await view.findByRole('button', { name: /Fixed Rounds/i }));
-    await user.click(view.getByRole('button', { name: /Confirm & start tournament/i }));
+    await user.click(view.getByRole('button', { name: /Start tournament/i }));
 
     await user.click(await view.findByRole('button', { name: /Projection mode/i }));
     expect(view.getByText('Club Vecinos Caracas')).toBeInTheDocument();
     await user.click(view.getByRole('button', { name: /Exit projection/i }));
 
-    // Finish tournament quickly (1 round? Wait: 20 players default fixed rounds -> simulate all rounds to reach Completed)
-    // Complete all planned rounds until Completed screen appears
+    // Finish tournament quickly -> simulate all rounds to reach Completed
     for (let guard = 0; guard < 10; guard += 1) {
       await user.click(view.getByRole('button', { name: /Simulate results/i }));
       const finishBtn = view.queryByRole('button', { name: /Finish tournament/i });
@@ -136,7 +137,7 @@ describe('Pro Licensing, Free >16 Gate, Club Branding & WhatsApp Card UI (TDD)',
         await user.click(finishBtn);
         break;
       }
-      await user.click(view.getByRole('button', { name: /Close round & advance/i }));
+      await user.click(view.getByRole('button', { name: /Next round/i }));
     }
 
     // 5. Completed screen -> Share WhatsApp Card (PNG) invokes shareChampionCard with Pro club branding
@@ -216,8 +217,10 @@ describe('Pro Licensing, Free >16 Gate, Club Branding & WhatsApp Card UI (TDD)',
     await user.click(view.getByRole('button', { name: /Create tournament/i }));
     expect(view.queryByText(/Free tier:/i)).not.toBeInTheDocument();
 
+    await user.click(await view.findByRole('button', { name: /Sample players/i }));
     await user.click(await view.findByRole('button', { name: /^25 players$/i }));
     expect(view.queryByRole('dialog')).not.toBeInTheDocument();
-    expect(await view.findByText(/25 players registered/i)).toBeInTheDocument();
+    expect(await view.findByText('Vecinos 25 Libres')).toBeInTheDocument();
+    expect((await view.findAllByText(/25 players/i)).length).toBeGreaterThan(0);
   });
 });

@@ -67,10 +67,10 @@ describe('Fase 5 UI (TDD — Llave visual por fases y herramientas demo)', () =>
     // Advance R1 & R2 to reach Gran Final
     await user.click(view.getByRole('button', { name: /Mesas y resultados/i }));
     await user.click(view.getByRole('button', { name: /Simular resultados/i }));
-    await user.click(view.getByRole('button', { name: /Cerrar ronda y avanzar/i }));
+    await user.click(view.getByRole('button', { name: /Siguiente ronda/i }));
 
     await user.click(view.getByRole('button', { name: /Simular resultados/i }));
-    await user.click(view.getByRole('button', { name: /Cerrar ronda y avanzar/i }));
+    await user.click(view.getByRole('button', { name: /Siguiente ronda/i }));
 
     // Now in Gran Final -> check Llave tab & ProjectionView Llave toggle
     await user.click(view.getByRole('button', { name: /^Llave$/i }));
@@ -88,6 +88,11 @@ describe('Fase 5 UI (TDD — Llave visual por fases y herramientas demo)', () =>
 
     expect((await view.findAllByText(/Campeón Individual/i)).length).toBeGreaterThan(0);
     expect(view.getByText(/Llave del torneo/i)).toBeInTheDocument();
+
+    const moreOptionsBtn = view.getByRole('button', {
+      name: /Más opciones|More options/i
+    });
+    await user.click(moreOptionsBtn);
 
     const saveBackupBtn = view.getByRole('button', {
       name: /Guardar copia de respaldo|Save backup copy/i

@@ -3,6 +3,7 @@ import {
   ArrowLeft,
   Award,
   BarChart3,
+  ChevronDown,
   Crown,
   Download,
   GitBranch,
@@ -63,6 +64,7 @@ export function CompletedTournamentScreen({
   const [shareStatus, setShareStatus] = useState<string | null>(null);
   const [sharingCard, setSharingCard] = useState(false);
   const [savingBackup, setSavingBackup] = useState(false);
+  const [showMoreActions, setShowMoreActions] = useState(false);
 
   const isFixedPairs = getTournamentModality(tournament) === 'fixed_pairs';
   const participantById = new Map(tournament.participants.map((p) => [p.id, p]));
@@ -302,74 +304,92 @@ export function CompletedTournamentScreen({
       </section>
 
       {/* Export, Print & Backup Actions */}
-      <div
-        data-testid="completed-export-actions"
-        className="no-print flex flex-wrap items-center gap-2"
-      >
-        <button
-          type="button"
-          disabled={sharingCard}
-          onClick={() => void handleShareWhatsAppCard()}
-          className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold transition ${
-            isPro
-              ? 'bg-amber-400 text-stone-950 hover:bg-amber-300'
-              : 'border border-amber-300 bg-amber-50 text-amber-950 hover:bg-amber-100'
-          }`}
+      <div className="no-print space-y-2.5">
+        <div
+          data-testid="completed-export-actions"
+          className="flex flex-wrap items-center gap-2"
         >
-          {isPro ? <Share2 className="h-3.5 w-3.5" /> : <Crown className="h-3.5 w-3.5 text-amber-700" />}
-          {t.completed.shareCardPng}
-        </button>
+          <button
+            type="button"
+            disabled={sharingCard}
+            onClick={() => void handleShareWhatsAppCard()}
+            className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold transition ${
+              isPro
+                ? 'bg-amber-400 text-stone-950 hover:bg-amber-300'
+                : 'border border-amber-300 bg-amber-50 text-amber-950 hover:bg-amber-100'
+            }`}
+          >
+            {isPro ? <Share2 className="h-3.5 w-3.5" /> : <Crown className="h-3.5 w-3.5 text-amber-700" />}
+            {t.completed.shareCardPng}
+          </button>
 
-        <button
-          type="button"
-          onClick={() =>
-            downloadFinalReportPdf(tournament, standings, stats, locale, {
-              isPro,
-              ...(clubBranding ? { clubBranding } : {}),
-              ...(isFixedPairs ? { fixedPairStandings } : {})
-            })
-          }
-          className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-800 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700"
-        >
-          <Download className="h-3.5 w-3.5" />
-          {t.completed.downloadReportPdf}
-        </button>
-
-        {localizedRules && (
           <button
             type="button"
             onClick={() =>
-              downloadRulesPdf(tournament.name, localizedRules, tournament.seed, locale, {
+              downloadFinalReportPdf(tournament, standings, stats, locale, {
                 isPro,
-                ...(clubBranding ? { clubBranding } : {})
+                ...(clubBranding ? { clubBranding } : {}),
+                ...(isFixedPairs ? { fixedPairStandings } : {})
               })
             }
-            className="inline-flex items-center gap-1.5 rounded-xl border border-stone-300 bg-white px-3.5 py-2 text-xs font-semibold text-stone-800 hover:bg-stone-50"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-800 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700"
           >
             <Download className="h-3.5 w-3.5" />
-            {t.completed.downloadRulesPdf}
+            {t.completed.downloadReportPdf}
           </button>
-        )}
 
-        <button
-          type="button"
-          onClick={() => window.print()}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-stone-300 bg-white px-3.5 py-2 text-xs font-semibold text-stone-800 hover:bg-stone-50"
-        >
-          <Printer className="h-3.5 w-3.5" />
-          {t.completed.print}
-        </button>
-
-        {onExportBackup && (
           <button
             type="button"
-            disabled={savingBackup}
-            onClick={() => void handleSaveBackup()}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-300 bg-emerald-50 px-3.5 py-2 text-xs font-semibold text-emerald-900 transition hover:bg-emerald-100 disabled:opacity-50"
+            aria-expanded={showMoreActions}
+            onClick={() => setShowMoreActions((v) => !v)}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-stone-300 bg-white px-3.5 py-2 text-xs font-medium text-stone-700 transition hover:bg-stone-50"
           >
-            <HardDrive className="h-3.5 w-3.5 text-emerald-700" />
-            {t.completed.saveBackupCopy}
+            <span>{t.completed.moreOptions}</span>
+            <ChevronDown
+              className={`h-3.5 w-3.5 transition-transform ${showMoreActions ? 'rotate-180' : ''}`}
+            />
           </button>
+        </div>
+
+        {showMoreActions && (
+          <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-stone-200 bg-stone-50/70 p-2.5">
+            {localizedRules && (
+              <button
+                type="button"
+                onClick={() =>
+                  downloadRulesPdf(tournament.name, localizedRules, tournament.seed, locale, {
+                    isPro,
+                    ...(clubBranding ? { clubBranding } : {})
+                  })
+                }
+                className="inline-flex items-center gap-1.5 rounded-xl border border-stone-300 bg-white px-3.5 py-2 text-xs font-semibold text-stone-800 hover:bg-stone-50"
+              >
+                <Download className="h-3.5 w-3.5" />
+                {t.completed.downloadRulesPdf}
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-stone-300 bg-white px-3.5 py-2 text-xs font-semibold text-stone-800 hover:bg-stone-50"
+            >
+              <Printer className="h-3.5 w-3.5" />
+              {t.completed.print}
+            </button>
+
+            {onExportBackup && (
+              <button
+                type="button"
+                disabled={savingBackup}
+                onClick={() => void handleSaveBackup()}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-300 bg-emerald-50 px-3.5 py-2 text-xs font-semibold text-emerald-900 transition hover:bg-emerald-100 disabled:opacity-50"
+              >
+                <HardDrive className="h-3.5 w-3.5 text-emerald-700" />
+                {t.completed.saveBackupCopy}
+              </button>
+            )}
+          </div>
         )}
       </div>
 

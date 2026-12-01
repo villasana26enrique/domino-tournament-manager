@@ -1,9 +1,11 @@
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
   Check,
   CheckCircle2,
+  ChevronDown,
+  ChevronUp,
   Crown,
   Dices,
   Info,
@@ -13,16 +15,12 @@ import {
   UserPlus,
   Users
 } from 'lucide-react';
-import {
-  getAvailableTournamentFormats,
-  type PairFormationMode
-} from '../../core/index.js';
+import type { PairFormationMode } from '../../core/index.js';
 import {
   getTournamentModality,
   type TournamentRecord
 } from '../../application/ports/tournament-repository.js';
 import { useI18n } from '../../i18n/context.js';
-import { localizeFormatAvailability } from '../../i18n/domain-labels.js';
 import { FREE_MAX_PLAYERS } from '../../infrastructure/commercial-config.js';
 
 interface RegistrationScreenProps {
@@ -104,6 +102,8 @@ export function RegistrationScreen({
   const { locale, t } = useI18n();
   const [singleName, setSingleName] = useState('');
   const [bulkText, setBulkText] = useState('');
+  const [showBulk, setShowBulk] = useState(false);
+  const [showSamples, setShowSamples] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editingName, setEditingName] = useState('');
 
@@ -111,9 +111,13 @@ export function RegistrationScreen({
   const [pairP1, setPairP1] = useState('');
   const [pairP2, setPairP2] = useState('');
   const [bulkPairsText, setBulkPairsText] = useState('');
+  const [showBulkPairs, setShowBulkPairs] = useState(false);
+  const [showSamplePairs, setShowSamplePairs] = useState(false);
   const [editingPairId, setEditingPairId] = useState<string | null>(null);
   const [editingPairP1, setEditingPairP1] = useState('');
   const [editingPairP2, setEditingPairP2] = useState('');
+  const singleInputRef = useRef<HTMLInputElement | null>(null);
+  const pairP1InputRef = useRef<HTMLInputElement | null>(null);
 
   const isFixedPairs = getTournamentModality(tournament) === 'fixed_pairs';
   const formationMode: PairFormationMode = tournament.pairFormationMode ?? 'manual';
@@ -124,9 +128,11 @@ export function RegistrationScreen({
 
   async function handleAddSingle(e: FormEvent) {
     e.preventDefault();
-    if (!singleName.trim()) return;
-    await onAddParticipant(singleName);
-    setSingleName('');
+    const submitted = singleName;
+    if (!submitted.trim()) return;
+    await onAddParticipant(submitted);
+    setSingleName((cur) => (cur === submitted ? '' : cur));
+    singleInputRef.current?.focus();
   }
 
   async function handleAddBulk(e: FormEvent) {
@@ -150,10 +156,13 @@ export function RegistrationScreen({
 
   async function handleAddSinglePair(e: FormEvent) {
     e.preventDefault();
-    if (!onAddFixedPair || !pairP1.trim() || !pairP2.trim()) return;
-    await onAddFixedPair(pairP1, pairP2);
-    setPairP1('');
-    setPairP2('');
+    const submittedP1 = pairP1;
+    const submittedP2 = pairP2;
+    if (!onAddFixedPair || !submittedP1.trim() || !submittedP2.trim()) return;
+    await onAddFixedPair(submittedP1, submittedP2);
+    setPairP1((cur) => (cur === submittedP1 ? '' : cur));
+    setPairP2((cur) => (cur === submittedP2 ? '' : cur));
+    pairP1InputRef.current?.focus();
   }
 
   async function handleAddBulkPairs(e: FormEvent) {
@@ -186,44 +195,55 @@ export function RegistrationScreen({
       projectedPairs >= 2 ? (projectedPairs * (projectedPairs - 1)) / 2 : 0;
     const projectedTables = Math.floor(projectedPairs / 2);
 
+    const mobileSummaryLabel =
+      formationMode === 'manual'
+        ? pairsCount >= 2
+          ? t.registration.fixedPairs.pairsRosterTitle(pairsCount)
+          : t.registration.fixedPairs.needMorePairs(2 - pairsCount)
+        : isEvenRoster
+          ? `${count} ${t.registration.registeredPlural} · ${t.home.pairsCount(projectedPairs)}`
+          : t.registration.fixedPairs.randomNeedEvenHint(count);
+
     return (
-      <div className="space-y-6">
-        {/* Header */}
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+      <div className="space-y-4 pb-24 sm:space-y-6 sm:pb-0">
+        {/* Header + Single Responsive Primary Action */}
+        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
           <div>
             <button
               type="button"
               onClick={onBackHome}
-              className="mb-2 inline-flex items-center gap-1.5 text-xs font-medium text-stone-500 hover:text-stone-900"
+              className="mb-1.5 inline-flex items-center gap-1.5 text-xs font-medium text-stone-500 hover:text-stone-900"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               {t.registration.backHome}
             </button>
-            <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-2xl font-bold text-stone-900">{t.registration.fixedPairs.title}</h1>
-              <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">
-                {t.registration.fixedPairs.modalityLockedBadge}
-              </span>
-            </div>
-            <p className="text-sm text-stone-500">
+            <h1 className="text-xl font-bold text-stone-900 sm:text-2xl">
+              {t.registration.fixedPairs.title}
+            </h1>
+            <p className="text-xs text-stone-500 sm:text-sm">
               {t.registration.tournamentLabel}{' '}
               <span className="font-semibold text-stone-800">{tournament.name}</span>
             </p>
           </div>
 
-          <button
-            type="button"
-            disabled={busy || !canGenerateFixedPairs}
-            onClick={() => void onGoToPreview()}
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-800 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            {t.registration.generateButton}
-            <ArrowRight className="h-4 w-4" />
-          </button>
+          <div className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-3 border-t border-stone-200 bg-white/95 px-4 pt-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))] shadow-[0_-4px_16px_rgba(0,0,0,0.08)] backdrop-blur-sm sm:static sm:z-auto sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none sm:backdrop-blur-none">
+            <span className="min-w-0 truncate text-xs font-medium text-stone-700 sm:hidden">
+              {mobileSummaryLabel}
+            </span>
+            <button
+              type="button"
+              disabled={busy || !canGenerateFixedPairs}
+              onClick={() => void onGoToPreview()}
+              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-emerald-800 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-40 sm:py-3"
+            >
+              {t.registration.generateButton}
+              <ArrowRight className="h-4 w-4" />
+            </button>
+          </div>
         </div>
 
         {/* Pair formation toggle */}
-        <div className="flex flex-col justify-between gap-3 rounded-2xl border border-stone-200 bg-white p-4 sm:flex-row sm:items-center">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-stone-200 bg-white px-4 py-3">
           <span className="text-xs font-semibold text-stone-700">
             {t.registration.fixedPairs.formationLabel}
           </span>
@@ -242,7 +262,7 @@ export function RegistrationScreen({
                   disabled={busy}
                   aria-pressed={active}
                   onClick={() => void onSetPairFormationMode?.(opt.id)}
-                  className={`rounded-xl border px-3.5 py-2 text-xs font-semibold transition ${
+                  className={`rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
                     active
                       ? 'border-emerald-700 bg-emerald-800 text-white'
                       : 'border-stone-300 bg-stone-50 text-stone-700 hover:bg-stone-100'
@@ -255,69 +275,49 @@ export function RegistrationScreen({
           </div>
         </div>
 
-        {/* Live Eligibility Banner */}
+        {/* Concise Status Banner */}
         <div
-          className={`flex items-start gap-3 rounded-2xl border p-4 text-sm ${
+          className={`flex items-center gap-2.5 rounded-2xl border px-4 py-3 text-xs sm:text-sm ${
             !canGenerateFixedPairs
               ? 'border-stone-200 bg-white text-stone-600'
               : 'border-emerald-200 bg-emerald-50 text-emerald-950'
           }`}
         >
           {canGenerateFixedPairs ? (
-            <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-700" />
+            <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-700" />
           ) : (
-            <Info className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
+            <Info className="h-4 w-4 shrink-0 text-amber-600" />
           )}
-          <div className="space-y-0.5">
-            {formationMode === 'manual' ? (
-              <>
-                <p className="font-semibold">
-                  {pairsCount >= 2
-                    ? t.registration.fixedPairs.readyBannerTitle(
-                        pairsCount,
-                        projectedMatches,
-                        projectedTables
-                      )
-                    : t.registration.fixedPairs.needMorePairs(2 - pairsCount)}
-                </p>
-                {pairsCount >= 2 && (
-                  <p className="text-xs opacity-90">
-                    {pairsCount % 2 === 1
-                      ? t.registration.fixedPairs.readyBannerHintOdd
-                      : t.registration.fixedPairs.readyBannerHintEven}
-                  </p>
-                )}
-              </>
-            ) : (
-              <>
-                <p className="font-semibold">
-                  {count}{' '}
-                  {count === 1 ? t.registration.registeredSingular : t.registration.registeredPlural}
-                  {isEvenRoster &&
-                    ` · ${t.home.pairsCount(projectedPairs)} · ${projectedMatches} ${
-                      locale === 'en' ? 'matches' : 'enfrentamientos'
-                    }`}
-                </p>
-                <p className="text-xs opacity-90">
-                  {t.registration.fixedPairs.randomNeedEvenHint(count)}
-                </p>
-              </>
-            )}
-          </div>
+          <p className="font-medium">
+            {formationMode === 'manual'
+              ? pairsCount >= 2
+                ? t.registration.fixedPairs.readyBannerTitle(
+                    pairsCount,
+                    projectedMatches,
+                    projectedTables
+                  )
+                : t.registration.fixedPairs.needMorePairs(2 - pairsCount)
+              : isEvenRoster
+                ? `${count} ${t.registration.registeredPlural} · ${t.home.pairsCount(projectedPairs)} · ${projectedMatches} ${
+                    locale === 'en' ? 'matches' : 'partidos'
+                  }`
+                : t.registration.fixedPairs.randomNeedEvenHint(count)}
+          </p>
         </div>
 
         {formationMode === 'manual' ? (
-          <div className="grid gap-6 lg:grid-cols-5">
-            <div className="space-y-5 lg:col-span-2">
-              {/* Single Pair Form */}
+          <div className="grid gap-5 lg:grid-cols-5">
+            <div className="space-y-3 lg:col-span-2">
+              {/* Single Pair Form (Primary) */}
               <form
                 onSubmit={handleAddSinglePair}
-                className="space-y-3 rounded-2xl border border-stone-200 bg-white p-5 shadow-xs"
+                className="space-y-3 rounded-2xl border border-stone-200 bg-white p-4 shadow-xs sm:p-5"
               >
                 <div className="grid gap-3 sm:grid-cols-2">
                   <label className="space-y-1 text-xs font-semibold text-stone-800">
                     <span>{t.registration.fixedPairs.player1Label}</span>
                     <input
+                      ref={pairP1InputRef}
                       type="text"
                       value={pairP1}
                       onChange={(e) => setPairP1(e.target.value)}
@@ -348,58 +348,86 @@ export function RegistrationScreen({
                 </button>
               </form>
 
-              {/* Bulk Paste Pairs */}
-              <form
-                onSubmit={handleAddBulkPairs}
-                className="space-y-3 rounded-2xl border border-stone-200 bg-white p-5 shadow-xs"
-              >
-                <div className="flex flex-wrap items-center justify-between gap-1">
-                  <label
-                    htmlFor="bulk-fixed-pairs-list"
-                    className="block text-sm font-semibold text-stone-900"
-                  >
-                    {t.registration.fixedPairs.bulkLabel}
-                  </label>
-                  <span className="text-xs text-stone-400">
-                    {t.registration.fixedPairs.bulkHint}
-                  </span>
-                </div>
-                <textarea
-                  id="bulk-fixed-pairs-list"
-                  rows={5}
-                  value={bulkPairsText}
-                  onChange={(e) => setBulkPairsText(e.target.value)}
-                  placeholder={t.registration.fixedPairs.bulkPlaceholder}
-                  className="w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm text-stone-900 placeholder:text-stone-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
-                />
+              {/* Collapsible Bulk Paste Pairs */}
+              <div className="rounded-2xl border border-stone-200 bg-white shadow-xs">
                 <button
-                  type="submit"
-                  disabled={busy || bulkPairsText.trim().length === 0}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-emerald-700 bg-emerald-50 px-4 py-2 text-sm font-semibold text-emerald-900 transition hover:bg-emerald-100 disabled:opacity-40"
+                  type="button"
+                  aria-expanded={showBulkPairs}
+                  onClick={() => setShowBulkPairs((v) => !v)}
+                  className="flex w-full items-center justify-between px-4 py-3 text-xs font-semibold text-stone-700 transition hover:text-stone-900"
                 >
-                  {t.registration.fixedPairs.addBulkPairsButton}
+                  <span>{t.registration.fixedPairs.bulkToggleLabel}</span>
+                  {showBulkPairs ? (
+                    <ChevronUp className="h-4 w-4 text-stone-400" />
+                  ) : (
+                    <ChevronDown className="h-4 w-4 text-stone-400" />
+                  )}
                 </button>
-              </form>
+                {showBulkPairs && (
+                  <form onSubmit={handleAddBulkPairs} className="space-y-3 border-t border-stone-100 p-4">
+                    <div className="flex flex-wrap items-center justify-between gap-1">
+                      <label
+                        htmlFor="bulk-fixed-pairs-list"
+                        className="block text-xs font-semibold text-stone-800"
+                      >
+                        {t.registration.fixedPairs.bulkLabel}
+                      </label>
+                      <span className="text-[11px] text-stone-400">
+                        {t.registration.fixedPairs.bulkHint}
+                      </span>
+                    </div>
+                    <textarea
+                      id="bulk-fixed-pairs-list"
+                      rows={4}
+                      value={bulkPairsText}
+                      onChange={(e) => setBulkPairsText(e.target.value)}
+                      placeholder={t.registration.fixedPairs.bulkPlaceholder}
+                      className="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm text-stone-900 placeholder:text-stone-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
+                    />
+                    <button
+                      type="submit"
+                      disabled={busy || bulkPairsText.trim().length === 0}
+                      className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-emerald-700 bg-emerald-50 px-4 py-2 text-xs font-semibold text-emerald-900 transition hover:bg-emerald-100 disabled:opacity-40"
+                    >
+                      {t.registration.fixedPairs.addBulkPairsButton}
+                    </button>
+                  </form>
+                )}
+              </div>
 
               {pairsCount === 0 && (
-                <div className="rounded-2xl border border-stone-200 bg-stone-100/70 p-4">
-                  <p className="flex items-center gap-1.5 text-xs font-semibold text-stone-700">
-                    <Sparkles className="h-3.5 w-3.5 text-amber-600" />
-                    {t.registration.fixedPairs.quickSampleTitle}
-                  </p>
-                  <div className="mt-2.5 flex flex-wrap gap-2">
-                    {[4, 6, 8].map((n) => (
-                      <button
-                        key={n}
-                        type="button"
-                        disabled={busy}
-                        onClick={() => void handleQuickSamplePairs(n)}
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-xs font-medium text-stone-700 transition hover:border-emerald-500 hover:text-emerald-800"
-                      >
-                        {t.registration.fixedPairs.quickSamplePairs(n)}
-                      </button>
-                    ))}
-                  </div>
+                <div className="rounded-2xl border border-stone-200 bg-stone-100/70">
+                  <button
+                    type="button"
+                    aria-expanded={showSamplePairs}
+                    onClick={() => setShowSamplePairs((v) => !v)}
+                    className="flex w-full items-center justify-between px-4 py-2.5 text-xs font-medium text-stone-600 transition hover:text-stone-900"
+                  >
+                    <span className="inline-flex items-center gap-1.5">
+                      <Sparkles className="h-3.5 w-3.5 text-amber-600" />
+                      {t.registration.fixedPairs.sampleToggleLabel}
+                    </span>
+                    {showSamplePairs ? (
+                      <ChevronUp className="h-4 w-4 text-stone-400" />
+                    ) : (
+                      <ChevronDown className="h-4 w-4 text-stone-400" />
+                    )}
+                  </button>
+                  {showSamplePairs && (
+                    <div className="flex flex-wrap gap-2 border-t border-stone-200/70 px-4 py-3">
+                      {[4, 6, 8].map((n) => (
+                        <button
+                          key={n}
+                          type="button"
+                          disabled={busy}
+                          onClick={() => void handleQuickSamplePairs(n)}
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-xs font-medium text-stone-700 transition hover:border-emerald-500 hover:text-emerald-800"
+                        >
+                          {t.registration.fixedPairs.quickSamplePairs(n)}
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 </div>
               )}
             </div>
@@ -411,7 +439,6 @@ export function RegistrationScreen({
                   <Users className="h-4 w-4 text-emerald-700" />
                   {t.registration.fixedPairs.pairsRosterTitle(pairsCount)}
                 </h2>
-                <span className="text-xs text-stone-400">{t.registration.autoNumbering}</span>
               </div>
 
               {pairsCount === 0 ? (
@@ -503,11 +530,11 @@ export function RegistrationScreen({
           </div>
         ) : (
           /* Random Draw Mode: Register individual players + Draw / Redraw pairs */
-          <div className="grid gap-6 lg:grid-cols-5">
-            <div className="space-y-5 lg:col-span-2">
+          <div className="grid gap-5 lg:grid-cols-5">
+            <div className="space-y-3 lg:col-span-2">
               <form
                 onSubmit={handleAddSingle}
-                className="space-y-3 rounded-2xl border border-stone-200 bg-white p-5 shadow-xs"
+                className="space-y-3 rounded-2xl border border-stone-200 bg-white p-4 shadow-xs sm:p-5"
               >
                 <label
                   htmlFor="single-participant-name"
@@ -517,6 +544,7 @@ export function RegistrationScreen({
                 </label>
                 <div className="flex gap-2">
                   <input
+                    ref={singleInputRef}
                     id="single-participant-name"
                     type="text"
                     value={singleName}
@@ -536,55 +564,83 @@ export function RegistrationScreen({
                 </div>
               </form>
 
-              <form
-                onSubmit={handleAddBulk}
-                className="space-y-3 rounded-2xl border border-stone-200 bg-white p-5 shadow-xs"
-              >
-                <div className="flex items-center justify-between">
-                  <label
-                    htmlFor="bulk-participant-list"
-                    className="block text-sm font-semibold text-stone-900"
-                  >
-                    {t.registration.bulkLabel}
-                  </label>
-                  <span className="text-xs text-stone-400">{t.registration.bulkHint}</span>
-                </div>
-                <textarea
-                  id="bulk-participant-list"
-                  rows={5}
-                  value={bulkText}
-                  onChange={(e) => setBulkText(e.target.value)}
-                  placeholder={t.registration.bulkPlaceholder}
-                  className="w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm text-stone-900 placeholder:text-stone-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
-                />
+              <div className="rounded-2xl border border-stone-200 bg-white shadow-xs">
                 <button
-                  type="submit"
-                  disabled={busy || bulkText.trim().length === 0}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-emerald-700 bg-emerald-50 px-4 py-2 text-sm font-semibold text-emerald-900 transition hover:bg-emerald-100 disabled:opacity-40"
+                  type="button"
+                  aria-expanded={showBulk}
+                  onClick={() => setShowBulk((v) => !v)}
+                  className="flex w-full items-center justify-between px-4 py-3 text-xs font-semibold text-stone-700 transition hover:text-stone-900"
                 >
-                  {t.registration.addListButton}
+                  <span>{t.registration.bulkToggleLabel}</span>
+                  {showBulk ? (
+                    <ChevronUp className="h-4 w-4 text-stone-400" />
+                  ) : (
+                    <ChevronDown className="h-4 w-4 text-stone-400" />
+                  )}
                 </button>
-              </form>
+                {showBulk && (
+                  <form onSubmit={handleAddBulk} className="space-y-3 border-t border-stone-100 p-4">
+                    <div className="flex items-center justify-between">
+                      <label
+                        htmlFor="bulk-participant-list"
+                        className="block text-xs font-semibold text-stone-800"
+                      >
+                        {t.registration.bulkLabel}
+                      </label>
+                      <span className="text-[11px] text-stone-400">{t.registration.bulkHint}</span>
+                    </div>
+                    <textarea
+                      id="bulk-participant-list"
+                      rows={4}
+                      value={bulkText}
+                      onChange={(e) => setBulkText(e.target.value)}
+                      placeholder={t.registration.bulkPlaceholder}
+                      className="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm text-stone-900 placeholder:text-stone-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
+                    />
+                    <button
+                      type="submit"
+                      disabled={busy || bulkText.trim().length === 0}
+                      className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-emerald-700 bg-emerald-50 px-4 py-2 text-xs font-semibold text-emerald-900 transition hover:bg-emerald-100 disabled:opacity-40"
+                    >
+                      {t.registration.addListButton}
+                    </button>
+                  </form>
+                )}
+              </div>
 
               {count === 0 && (
-                <div className="rounded-2xl border border-stone-200 bg-stone-100/70 p-4">
-                  <p className="flex items-center gap-1.5 text-xs font-semibold text-stone-700">
-                    <Sparkles className="h-3.5 w-3.5 text-amber-600" />
-                    {t.registration.quickSampleTitle}
-                  </p>
-                  <div className="mt-2.5 flex flex-wrap gap-2">
-                    {[8, 12, 16].map((n) => (
-                      <button
-                        key={n}
-                        type="button"
-                        disabled={busy}
-                        onClick={() => void handleQuickSample(n)}
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-xs font-medium text-stone-700 transition hover:border-emerald-500 hover:text-emerald-800"
-                      >
-                        {t.registration.quickSamplePlayers(n)}
-                      </button>
-                    ))}
-                  </div>
+                <div className="rounded-2xl border border-stone-200 bg-stone-100/70">
+                  <button
+                    type="button"
+                    aria-expanded={showSamples}
+                    onClick={() => setShowSamples((v) => !v)}
+                    className="flex w-full items-center justify-between px-4 py-2.5 text-xs font-medium text-stone-600 transition hover:text-stone-900"
+                  >
+                    <span className="inline-flex items-center gap-1.5">
+                      <Sparkles className="h-3.5 w-3.5 text-amber-600" />
+                      {t.registration.sampleToggleLabel}
+                    </span>
+                    {showSamples ? (
+                      <ChevronUp className="h-4 w-4 text-stone-400" />
+                    ) : (
+                      <ChevronDown className="h-4 w-4 text-stone-400" />
+                    )}
+                  </button>
+                  {showSamples && (
+                    <div className="flex flex-wrap gap-2 border-t border-stone-200/70 px-4 py-3">
+                      {[8, 12, 16].map((n) => (
+                        <button
+                          key={n}
+                          type="button"
+                          disabled={busy}
+                          onClick={() => void handleQuickSample(n)}
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-xs font-medium text-stone-700 transition hover:border-emerald-500 hover:text-emerald-800"
+                        >
+                          {t.registration.quickSamplePlayers(n)}
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 </div>
               )}
             </div>
@@ -645,7 +701,6 @@ export function RegistrationScreen({
                     <Users className="h-4 w-4 text-emerald-700" />
                     {t.registration.rosterTitle(count)}
                   </h2>
-                  <span className="text-xs text-stone-400">{t.registration.autoNumbering}</span>
                 </div>
 
                 {count === 0 ? (
@@ -730,46 +785,49 @@ export function RegistrationScreen({
   }
 
   const canGenerate = count >= 4;
-  const formats =
-    count >= 4
-      ? getAvailableTournamentFormats(count).map((f) => localizeFormatAvailability(f, count, locale))
-      : null;
   const isMultipleOf4 = count >= 4 && count % 4 === 0;
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+    <div className="space-y-4 pb-24 sm:space-y-6 sm:pb-0">
+      {/* Header + Single Responsive Primary Action */}
+      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div>
           <button
             type="button"
             onClick={onBackHome}
-            className="mb-2 inline-flex items-center gap-1.5 text-xs font-medium text-stone-500 hover:text-stone-900"
+            className="mb-1.5 inline-flex items-center gap-1.5 text-xs font-medium text-stone-500 hover:text-stone-900"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             {t.registration.backHome}
           </button>
-          <h1 className="text-2xl font-bold text-stone-900">{t.registration.title}</h1>
-          <p className="text-sm text-stone-500">
+          <h1 className="text-xl font-bold text-stone-900 sm:text-2xl">{t.registration.title}</h1>
+          <p className="text-xs text-stone-500 sm:text-sm">
             {t.registration.tournamentLabel}{' '}
             <span className="font-semibold text-stone-800">{tournament.name}</span>
           </p>
         </div>
 
-        <button
-          type="button"
-          disabled={busy || !canGenerate}
-          onClick={() => void onGoToPreview()}
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-800 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-40"
-        >
-          {t.registration.generateButton}
-          <ArrowRight className="h-4 w-4" />
-        </button>
+        <div className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-3 border-t border-stone-200 bg-white/95 px-4 pt-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))] shadow-[0_-4px_16px_rgba(0,0,0,0.08)] backdrop-blur-sm sm:static sm:z-auto sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none sm:backdrop-blur-none">
+          <span className="min-w-0 truncate text-xs font-medium text-stone-700 sm:hidden">
+            {count}{' '}
+            {count === 1 ? t.registration.registeredSingular : t.registration.registeredPlural}
+            {canGenerate ? ` · ${t.registration.tablesCount(Math.floor(count / 4))}` : ''}
+          </span>
+          <button
+            type="button"
+            disabled={busy || !canGenerate}
+            onClick={() => void onGoToPreview()}
+            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-emerald-800 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-40 sm:py-3"
+          >
+            {t.registration.generateButton}
+            <ArrowRight className="h-4 w-4" />
+          </button>
+        </div>
       </div>
 
-      {/* Live Eligibility Banner */}
+      {/* Concise Status Banner */}
       <div
-        className={`flex items-start gap-3 rounded-2xl border p-4 text-sm ${
+        className={`flex flex-wrap items-center justify-between gap-2 rounded-2xl border px-4 py-3 text-xs sm:text-sm ${
           !canGenerate
             ? 'border-stone-200 bg-white text-stone-600'
             : isMultipleOf4
@@ -777,50 +835,46 @@ export function RegistrationScreen({
               : 'border-amber-200 bg-amber-50 text-amber-950'
         }`}
       >
-        {isMultipleOf4 ? (
-          <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-700" />
-        ) : (
-          <Info className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
-        )}
-        <div className="space-y-0.5">
-          <p className="font-semibold">
+        <div className="flex items-center gap-2.5">
+          {isMultipleOf4 ? (
+            <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-700" />
+          ) : (
+            <Info className="h-4 w-4 shrink-0 text-amber-600" />
+          )}
+          <p className="font-medium">
             {count}{' '}
             {count === 1 ? t.registration.registeredSingular : t.registration.registeredPlural}
-            {canGenerate && ` · ${t.registration.tablesCount(Math.floor(count / 4))}`}
+            {canGenerate
+              ? ` · ${t.registration.tablesCount(Math.floor(count / 4))}`
+              : ` · ${t.registration.needMorePlayers(4 - count)}`}
           </p>
-          <p className="text-xs opacity-90">
-            {!canGenerate
-              ? t.registration.needMorePlayers(4 - count)
-              : isMultipleOf4
-                ? t.registration.multipleOf4Banner
-                : formats?.[0]?.reason}
-          </p>
-          {!isPro && (
-            <div className="flex flex-wrap items-center gap-2 pt-1 text-xs">
-              <span className="font-medium opacity-90">
-                {count >= FREE_MAX_PLAYERS
-                  ? t.registration.freeLimitReached(FREE_MAX_PLAYERS)
-                  : t.registration.freeLimitHint(count, FREE_MAX_PLAYERS)}
-              </span>
-              <button
-                type="button"
-                onClick={() => onOpenProModal('player_limit')}
-                className="inline-flex items-center gap-1 rounded-lg bg-amber-400 px-2.5 py-0.5 text-[11px] font-bold text-stone-950 transition hover:bg-amber-300"
-              >
-                <Crown className="h-3 w-3" />
-                {t.registration.upgradeProShort}
-              </button>
-            </div>
-          )}
         </div>
+
+        {!isPro && (
+          <div className="flex items-center gap-2 text-xs">
+            <span className="font-medium opacity-90">
+              {count >= FREE_MAX_PLAYERS
+                ? t.registration.freeLimitReached(FREE_MAX_PLAYERS)
+                : t.registration.freeLimitHint(count, FREE_MAX_PLAYERS)}
+            </span>
+            <button
+              type="button"
+              onClick={() => onOpenProModal('player_limit')}
+              className="inline-flex items-center gap-1 rounded-lg bg-amber-400 px-2.5 py-0.5 text-[11px] font-bold text-stone-950 transition hover:bg-amber-300"
+            >
+              <Crown className="h-3 w-3" />
+              {t.registration.upgradeProShort}
+            </button>
+          </div>
+        )}
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-5">
+      <div className="grid gap-5 lg:grid-cols-5">
         {/* Input Forms */}
-        <div className="space-y-5 lg:col-span-2">
+        <div className="space-y-3 lg:col-span-2">
           <form
             onSubmit={handleAddSingle}
-            className="space-y-3 rounded-2xl border border-stone-200 bg-white p-5 shadow-xs"
+            className="space-y-3 rounded-2xl border border-stone-200 bg-white p-4 shadow-xs sm:p-5"
           >
             <label
               htmlFor="single-participant-name"
@@ -830,6 +884,7 @@ export function RegistrationScreen({
             </label>
             <div className="flex gap-2">
               <input
+                ref={singleInputRef}
                 id="single-participant-name"
                 type="text"
                 value={singleName}
@@ -849,60 +904,89 @@ export function RegistrationScreen({
             </div>
           </form>
 
-          <form
-            onSubmit={handleAddBulk}
-            className="space-y-3 rounded-2xl border border-stone-200 bg-white p-5 shadow-xs"
-          >
-            <div className="flex items-center justify-between">
-              <label
-                htmlFor="bulk-participant-list"
-                className="block text-sm font-semibold text-stone-900"
-              >
-                {t.registration.bulkLabel}
-              </label>
-              <span className="text-xs text-stone-400">{t.registration.bulkHint}</span>
-            </div>
-            <textarea
-              id="bulk-participant-list"
-              rows={5}
-              value={bulkText}
-              onChange={(e) => setBulkText(e.target.value)}
-              placeholder={t.registration.bulkPlaceholder}
-              className="w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm text-stone-900 placeholder:text-stone-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
-            />
+          {/* Collapsible Bulk Paste */}
+          <div className="rounded-2xl border border-stone-200 bg-white shadow-xs">
             <button
-              type="submit"
-              disabled={busy || bulkText.trim().length === 0}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-emerald-700 bg-emerald-50 px-4 py-2 text-sm font-semibold text-emerald-900 transition hover:bg-emerald-100 disabled:opacity-40"
+              type="button"
+              aria-expanded={showBulk}
+              onClick={() => setShowBulk((v) => !v)}
+              className="flex w-full items-center justify-between px-4 py-3 text-xs font-semibold text-stone-700 transition hover:text-stone-900"
             >
-              {t.registration.addListButton}
+              <span>{t.registration.bulkToggleLabel}</span>
+              {showBulk ? (
+                <ChevronUp className="h-4 w-4 text-stone-400" />
+              ) : (
+                <ChevronDown className="h-4 w-4 text-stone-400" />
+              )}
             </button>
-          </form>
+            {showBulk && (
+              <form onSubmit={handleAddBulk} className="space-y-3 border-t border-stone-100 p-4">
+                <div className="flex items-center justify-between">
+                  <label
+                    htmlFor="bulk-participant-list"
+                    className="block text-xs font-semibold text-stone-800"
+                  >
+                    {t.registration.bulkLabel}
+                  </label>
+                  <span className="text-[11px] text-stone-400">{t.registration.bulkHint}</span>
+                </div>
+                <textarea
+                  id="bulk-participant-list"
+                  rows={4}
+                  value={bulkText}
+                  onChange={(e) => setBulkText(e.target.value)}
+                  placeholder={t.registration.bulkPlaceholder}
+                  className="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm text-stone-900 placeholder:text-stone-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
+                />
+                <button
+                  type="submit"
+                  disabled={busy || bulkText.trim().length === 0}
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-emerald-700 bg-emerald-50 px-4 py-2 text-xs font-semibold text-emerald-900 transition hover:bg-emerald-100 disabled:opacity-40"
+                >
+                  {t.registration.addListButton}
+                </button>
+              </form>
+            )}
+          </div>
 
           {count === 0 && (
-            <div className="rounded-2xl border border-stone-200 bg-stone-100/70 p-4">
-              <p className="flex items-center gap-1.5 text-xs font-semibold text-stone-700">
-                <Sparkles className="h-3.5 w-3.5 text-amber-600" />
-                {t.registration.quickSampleTitle}
-              </p>
-              <div className="mt-2.5 flex flex-wrap gap-2">
-                {[12, 15, 16, 25].map((n) => (
-                  <button
-                    key={n}
-                    type="button"
-                    disabled={busy}
-                    onClick={() => void handleQuickSample(n)}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-xs font-medium text-stone-700 transition hover:border-emerald-500 hover:text-emerald-800"
-                  >
-                    {t.registration.quickSamplePlayers(n)}
-                    {!isPro && n > FREE_MAX_PLAYERS && (
-                      <span className="rounded bg-amber-200 px-1.5 py-0.5 text-[10px] font-bold text-amber-950">
-                        {t.registration.proTag}
-                      </span>
-                    )}
-                  </button>
-                ))}
-              </div>
+            <div className="rounded-2xl border border-stone-200 bg-stone-100/70">
+              <button
+                type="button"
+                aria-expanded={showSamples}
+                onClick={() => setShowSamples((v) => !v)}
+                className="flex w-full items-center justify-between px-4 py-2.5 text-xs font-medium text-stone-600 transition hover:text-stone-900"
+              >
+                <span className="inline-flex items-center gap-1.5">
+                  <Sparkles className="h-3.5 w-3.5 text-amber-600" />
+                  {t.registration.sampleToggleLabel}
+                </span>
+                {showSamples ? (
+                  <ChevronUp className="h-4 w-4 text-stone-400" />
+                ) : (
+                  <ChevronDown className="h-4 w-4 text-stone-400" />
+                )}
+              </button>
+              {showSamples && (
+                <div className="flex flex-wrap gap-2 border-t border-stone-200/70 px-4 py-3">
+                  {[12, 15, 16, 25].map((n) => (
+                    <button
+                      key={n}
+                      type="button"
+                      disabled={busy}
+                      onClick={() => void handleQuickSample(n)}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-xs font-medium text-stone-700 transition hover:border-emerald-500 hover:text-emerald-800"
+                    >
+                      {t.registration.quickSamplePlayers(n)}
+                      {!isPro && n > FREE_MAX_PLAYERS && (
+                        <span className="rounded bg-amber-200 px-1.5 py-0.5 text-[10px] font-bold text-amber-950">
+                          {t.registration.proTag}
+                        </span>
+                      )}
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
           )}
         </div>
@@ -914,7 +998,6 @@ export function RegistrationScreen({
               <Users className="h-4 w-4 text-emerald-700" />
               {t.registration.rosterTitle(count)}
             </h2>
-            <span className="text-xs text-stone-400">{t.registration.autoNumbering}</span>
           </div>
 
           {count === 0 ? (
