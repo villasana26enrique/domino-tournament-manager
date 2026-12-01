@@ -3,6 +3,7 @@ import { cleanup, render, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { TournamentService } from '../../src/application/tournament-service.js';
+import { APP_VERSION } from '../../src/infrastructure/app-metadata.js';
 import { InMemoryTournamentRepository } from '../../src/infrastructure/in-memory-tournament-repository.js';
 import { THEME_STORAGE_KEY } from '../../src/infrastructure/theme-store.js';
 import { LOCALE_STORAGE_KEY } from '../../src/i18n/locale.js';
@@ -60,7 +61,7 @@ describe('Bilingual EN/ES UI & Auto-detection (TDD)', () => {
 
     const footer = view.getByRole('contentinfo');
     expect(footer).toHaveClass('no-print');
-    expect(within(footer).getByText(/v1\.0\.0/)).toBeInTheDocument();
+    expect(within(footer).getByText(new RegExp(`v${APP_VERSION}`))).toBeInTheDocument();
     expect(within(footer).getByText(/2026/)).toBeInTheDocument();
     expect(within(footer).getByText(/Enrique Villasana/)).toBeInTheDocument();
     expect(within(footer).getByText(/All rights reserved/)).toBeInTheDocument();
@@ -116,7 +117,7 @@ describe('Bilingual EN/ES UI & Auto-detection (TDD)', () => {
 
     const footer = view.getByRole('contentinfo');
     expect(footer).toHaveClass('no-print');
-    expect(within(footer).getByText(/v1\.0\.0/)).toBeInTheDocument();
+    expect(within(footer).getByText(new RegExp(`v${APP_VERSION}`))).toBeInTheDocument();
     expect(within(footer).getByText(/Enrique Villasana/)).toBeInTheDocument();
     expect(within(footer).getByText(/Todos los derechos reservados/)).toBeInTheDocument();
     expect(within(footer).getByRole('link', { name: 'Acerca de' })).toHaveAttribute(

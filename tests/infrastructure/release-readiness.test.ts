@@ -168,7 +168,7 @@ describe('Release Readiness, Multi-page SEO, Landing Assets & Tauri Config (TDD)
     expect(sitemap).toContain('<lastmod>');
   });
 
-  it('ships a proprietary LICENSE, synchronized v1.0.0 manifests, and app metadata constants', () => {
+  it('ships a proprietary LICENSE, synchronized SemVer manifests/footers, and app metadata constants', () => {
     const licensePath = path.join(repoRoot, 'LICENSE');
     expect(fs.existsSync(licensePath)).toBe(true);
     const license = readRepoFile('LICENSE');
@@ -180,14 +180,18 @@ describe('Release Readiness, Multi-page SEO, Landing Assets & Tauri Config (TDD)
       version?: string;
     };
     const cargoToml = readRepoFile('src-tauri/Cargo.toml');
+    const cargoMatch = cargoToml.match(/^\[package\][\s\S]*?^version\s*=\s*"([^"]+)"/m);
 
-    expect(pkg.version).toBe('1.0.0');
-    expect(tauriConf.version).toBe('1.0.0');
-    expect(cargoToml).toMatch(/^version = "1\.0\.0"$/m);
-    expect(APP_VERSION).toBe('1.0.0');
+    expect(pkg.version).toMatch(/^\d+\.\d+\.\d+$/);
+    expect(tauriConf.version).toBe(pkg.version);
+    expect(cargoMatch?.[1]).toBe(pkg.version);
     expect(APP_VERSION).toBe(pkg.version);
     expect(APP_COPYRIGHT_YEAR).toBe('2026');
     expect(APP_AUTHOR).toBe('Enrique Villasana');
+
+    for (const footerHtml of ['index.html', 'en/index.html', 'guia/index.html', 'en/guide/index.html']) {
+      expect(readRepoFile(footerHtml)).toContain(`Domino Tournament Manager · v${pkg.version} ·`);
+    }
   });
 
   it('pins tauri crate, @tauri-apps/api, and @tauri-apps/cli to the same tilde major.minor version', () => {

@@ -1,6 +1,6 @@
 [package]
 name = "domino-tournament-manager"
-version = "1.0.0"
+version = "1.1.0"
 description = "Offline-first desktop manager for short social domino tournaments"
 authors = ["Enrique Villasana"]
 edition = "2021"
