@@ -21,7 +21,7 @@ test.describe('Domino Tournament Manager — E2E (EN primary + ES)', () => {
       .getByLabel('Paste player list')
       .fill('Player 1\nPlayer 2\nPlayer 3\nPlayer 4\nPlayer 5\nPlayer 6');
     await page.getByRole('button', { name: 'Add list' }).click();
-    await page.getByRole('button', { name: 'View tables' }).click();
+    await page.getByRole('button', { name: 'Continue' }).click();
     await page.getByRole('button', { name: 'Start tournament' }).click();
 
     // Bracket tab is visible in qualifying_elimination
@@ -65,7 +65,7 @@ test.describe('Domino Tournament Manager — E2E (EN primary + ES)', () => {
       .getByLabel('Paste player list')
       .fill('P1\nP2\nP3\nP4\nP5\nP6\nP7\nP8');
     await page.getByRole('button', { name: 'Add list' }).click();
-    await page.getByRole('button', { name: 'View tables' }).click();
+    await page.getByRole('button', { name: 'Continue' }).click();
 
     await page.getByRole('button', { name: /Fixed Rounds/i }).click();
     await page.getByRole('button', { name: 'Start tournament' }).click();
@@ -99,7 +99,7 @@ test.describe('Domino Tournament Manager — E2E (EN primary + ES)', () => {
     await page.getByRole('button', { name: 'Paste list', exact: true }).click();
     await page.getByLabel('Paste player list').fill('A\nB\nC\nD');
     await page.getByRole('button', { name: 'Add list' }).click();
-    await page.getByRole('button', { name: 'View tables' }).click();
+    await page.getByRole('button', { name: 'Continue' }).click();
     await page.getByRole('button', { name: 'Start tournament' }).click();
 
     await expect(page.getByRole('button', { name: /Simulate results/i })).toHaveCount(0);

@@ -83,7 +83,7 @@ test.describe('Mobile Responsive Polish, Completed Summary Overflow & Privacy-Fi
     await page.getByRole('button', { name: 'Pegar lista', exact: true }).click();
     await page.getByLabel('Pegar lista de jugadores').fill(LONG_PLAYER_NAMES.join('\n'));
     await page.getByRole('button', { name: 'Agregar lista' }).click();
-    await page.getByRole('button', { name: 'Ver mesas' }).click();
+    await page.getByRole('button', { name: 'Continuar' }).click();
     await page.getByRole('button', { name: 'Comenzar torneo' }).click();
 
     // Verify P0 score validation in UI keeps inputs intact (90-70 rejected under target_score)

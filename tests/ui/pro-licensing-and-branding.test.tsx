@@ -121,7 +121,7 @@ describe('Pro Licensing, Free >16 Gate, Club Branding & WhatsApp Card UI (TDD)',
     expect(await view.findByText('Vecino 20')).toBeInTheDocument();
 
     // 4. Start tournament -> ProjectionView displays Club Branding
-    await user.click(view.getByRole('button', { name: /View tables/i }));
+    await user.click(view.getByRole('button', { name: /Continue/i }));
     await user.click(await view.findByRole('button', { name: /Fixed Rounds/i }));
     await user.click(view.getByRole('button', { name: /Start tournament/i }));
 

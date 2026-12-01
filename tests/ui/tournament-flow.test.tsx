@@ -41,7 +41,7 @@ describe('Fase 2 UI Flow (TDD — Inicio, Registro, Previsualización y Modalida
     await user.click(view.getByRole('button', { name: /Agregar lista/i }));
 
     expect(await view.findByText('Vecino 15')).toBeInTheDocument();
-    await user.click(view.getByRole('button', { name: /Ver mesas/i }));
+    await user.click(view.getByRole('button', { name: /Continuar/i }));
 
     // 3. Mesas iniciales with 15 players -> Por rondas MUST be disabled, Eliminaciones active
     expect(await view.findByRole('heading', { name: /Mesas iniciales/i })).toBeInTheDocument();
@@ -58,7 +58,7 @@ describe('Fase 2 UI Flow (TDD — Inicio, Registro, Previsualización y Modalida
     await user.click(view.getByRole('button', { name: /^Agregar$/i }));
     expect(await view.findByText('Vecino 16')).toBeInTheDocument();
 
-    await user.click(view.getByRole('button', { name: /Ver mesas/i }));
+    await user.click(view.getByRole('button', { name: /Continuar/i }));
     const enabledRoundsOption = await view.findByRole('button', { name: /Por rondas/i });
     expect(enabledRoundsOption).not.toBeDisabled();
     await user.click(enabledRoundsOption);

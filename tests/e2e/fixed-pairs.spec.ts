@@ -46,7 +46,7 @@ test.describe('Domino Tournament Manager — Fixed Pairs Phase 1 E2E (ES)', () =
     await expect(page.getByRole('heading', { name: /Parejas \(4\)/i })).toBeVisible();
 
     // 3. Preview: verify Swiss & Elimination disabled, Round Robin selected with 6 matches
-    await page.getByRole('button', { name: 'Ver mesas' }).click();
+    await page.getByRole('button', { name: 'Continuar' }).click();
     await expect(page.getByRole('button', { name: /Sistema suizo/i })).toBeDisabled();
     await expect(page.getByRole('button', { name: /Eliminación directa/i })).toBeDisabled();
     await expect(page.getByText(/6 enfrentamientos/i).first()).toBeVisible();
@@ -154,7 +154,7 @@ test.describe('Domino Tournament Manager — Fixed Pairs Phase 1 E2E (ES)', () =
     expect(await pairPreviewItems.nth(1).innerText()).toBe(drawnPairSecondText);
 
     // Confirm and start -> Fixed Pairs tab lists locked teams without swap controls
-    await page.getByRole('button', { name: 'Ver mesas' }).click();
+    await page.getByRole('button', { name: 'Continuar' }).click();
     await page.getByRole('button', { name: 'Comenzar torneo' }).click();
 
     await page.getByRole('button', { name: 'Parejas fijas' }).click();

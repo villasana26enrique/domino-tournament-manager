@@ -38,7 +38,7 @@ test.describe('Pro Licensing, Club Branding & Free >16 Gate (E2E)', () => {
     // 16 players still works 100% free & complete to Completed screen -> Share PNG Card gated
     await page.getByRole('button', { name: '16 players' }).click();
     await expect(page.getByText(/Free limit of 16 players reached/i)).toBeVisible();
-    await page.getByRole('button', { name: 'View tables' }).click();
+    await page.getByRole('button', { name: 'Continue' }).click();
     await page.getByRole('button', { name: 'Start tournament' }).click();
 
     // Play 1 quick round under Fixed Rounds? Use quick completed 4-player flow after finishing setup:
@@ -51,7 +51,7 @@ test.describe('Pro Licensing, Club Branding & Free >16 Gate (E2E)', () => {
     await page.getByRole('button', { name: 'Paste list', exact: true }).click();
     await page.getByLabel('Paste player list').fill('A\nB\nC\nD');
     await page.getByRole('button', { name: 'Add list' }).click();
-    await page.getByRole('button', { name: 'View tables' }).click();
+    await page.getByRole('button', { name: 'Continue' }).click();
     await page.getByText(/Tournament settings/i).click();
     await page.locator('select').nth(2).selectOption('3');
     await page.getByRole('button', { name: 'Start tournament' }).click();
@@ -111,7 +111,7 @@ test.describe('Pro Licensing, Club Branding & Free >16 Gate (E2E)', () => {
     await page.getByRole('button', { name: 'Add list' }).click();
     await expect(page.getByText('Player 20')).toBeVisible();
 
-    await page.getByRole('button', { name: 'View tables' }).click();
+    await page.getByRole('button', { name: 'Continue' }).click();
     await page.getByRole('button', { name: 'Start tournament' }).click();
 
     await page.getByRole('button', { name: 'Projection mode' }).click();

@@ -85,7 +85,7 @@ export const es: Translations = {
     backHome: 'Volver al inicio',
     title: 'Participantes',
     tournamentLabel: 'Torneo:',
-    generateButton: 'Ver mesas',
+    generateButton: 'Continuar',
     registeredSingular: 'jugador',
     registeredPlural: 'jugadores',
     tablesCount: (n: number) => `${n} ${n === 1 ? 'mesa' : 'mesas'}`,
@@ -153,7 +153,7 @@ export const es: Translations = {
       redrawPairsButton: 'Repetir sorteo',
       drawSeedHint: (seed: string) => `Sorteo #${seed}`,
       drawnPairsPreviewTitle: (n: number) => `Resultado del sorteo (${n} parejas)`,
-      drawnPairsPendingHint: 'Pulsa “Sortear parejas” o avanza directo a “Ver mesas”.'
+      drawnPairsPendingHint: 'Pulsa “Sortear parejas” o pulsa “Continuar”.'
     }
   },
   preview: {

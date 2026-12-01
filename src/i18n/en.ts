@@ -83,7 +83,7 @@ export const en = {
     backHome: 'Back to home',
     title: 'Players',
     tournamentLabel: 'Tournament:',
-    generateButton: 'View tables',
+    generateButton: 'Continue',
     registeredSingular: 'player',
     registeredPlural: 'players',
     tablesCount: (n: number) => `${n} ${n === 1 ? 'table' : 'tables'}`,
@@ -151,7 +151,7 @@ export const en = {
       redrawPairsButton: 'Reshuffle pairs',
       drawSeedHint: (seed: string) => `Draw #${seed}`,
       drawnPairsPreviewTitle: (n: number) => `Drawn pairs (${n})`,
-      drawnPairsPendingHint: 'Click “Draw pairs” or continue to “View tables”.'
+      drawnPairsPendingHint: 'Click “Draw pairs” or click “Continue”.'
     }
   },
   preview: {

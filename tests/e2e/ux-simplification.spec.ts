@@ -39,8 +39,8 @@ test.describe('UX Simplification Audit & Mobile Flow (375x812 & 1280x812)', () =
     await page.getByPlaceholder('Ej. Copa Vecinos del Sábado').fill('Torneo Simplificado 375');
     await page.getByRole('button', { name: 'Crear torneo' }).click();
 
-    // 2. Registration: bulk & sample start collapsed, single "Ver mesas" CTA disabled until >= 4 players
-    const viewTablesBtn = page.getByRole('button', { name: 'Ver mesas', exact: true });
+    // 2. Registration: bulk & sample start collapsed, single "Continuar" CTA disabled until >= 4 players
+    const viewTablesBtn = page.getByRole('button', { name: 'Continuar', exact: true });
     await expect(viewTablesBtn).toHaveCount(1);
     await expect(viewTablesBtn).toBeDisabled();
 
@@ -68,7 +68,7 @@ test.describe('UX Simplification Audit & Mobile Flow (375x812 & 1280x812)', () =
       const items = [...document.querySelectorAll('li')];
       const lastItem = items[items.length - 1];
       const verMesas = [...document.querySelectorAll('button')].find(
-        (b) => b.textContent?.trim() === 'Ver mesas'
+        (b) => b.textContent?.trim() === 'Continuar'
       );
       if (!lastItem || !verMesas) return { ok: false };
       const bar = verMesas.parentElement!;
@@ -181,7 +181,7 @@ test.describe('UX Simplification Audit & Mobile Flow (375x812 & 1280x812)', () =
     await page.getByPlaceholder('Ej. Copa Vecinos del Sábado').fill('Parejas UX Desktop');
     await page.getByRole('button', { name: 'Crear torneo' }).click();
 
-    await expect(page.getByRole('button', { name: 'Ver mesas', exact: true })).toHaveCount(1);
+    await expect(page.getByRole('button', { name: 'Continuar', exact: true })).toHaveCount(1);
     await expect(page.getByRole('button', { name: 'Pegar lista de parejas' })).toHaveAttribute(
       'aria-expanded',
       'false'
@@ -201,7 +201,7 @@ test.describe('UX Simplification Audit & Mobile Flow (375x812 & 1280x812)', () =
       await expect(page.getByText(`${a} / ${b}`, { exact: true })).toBeVisible();
     }
 
-    await page.getByRole('button', { name: 'Ver mesas', exact: true }).click();
+    await page.getByRole('button', { name: 'Continuar', exact: true }).click();
     await expect(page.getByRole('button', { name: 'Comenzar torneo', exact: true })).toHaveCount(1);
     await page.getByRole('button', { name: 'Comenzar torneo', exact: true }).click();
 
