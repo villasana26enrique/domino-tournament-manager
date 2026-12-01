@@ -114,7 +114,7 @@ export function HomeScreen({
               <div
                 role="radiogroup"
                 aria-label={t.home.modalityLabel}
-                className="grid gap-1.5 sm:grid-cols-2"
+                className="grid grid-cols-2 gap-1.5"
               >
                 {(
                   [
@@ -130,7 +130,7 @@ export function HomeScreen({
                       role="radio"
                       aria-checked={active}
                       onClick={() => setModality(opt.id)}
-                      className={`rounded-xl border px-3 py-2 text-left text-xs font-semibold transition ${
+                      className={`rounded-xl border px-3 py-2 text-center text-xs font-semibold transition ${
                         active
                           ? 'border-amber-300 bg-amber-400 text-stone-950 shadow-xs'
                           : 'border-white/20 bg-white/10 text-white hover:bg-white/20'

@@ -32,7 +32,7 @@ test.describe('Domino Tournament Manager — Fixed Pairs Phase 1 E2E (ES)', () =
     await page.goto('/app/?lang=es&demo=1');
 
     // 1. Select Fixed Pairs -> Manual pairs and create draft
-    await page.getByRole('radio', { name: /Por parejas — compañeros fijos/i }).click();
+    await page.getByRole('radio', { name: 'En parejas', exact: true }).click();
     await page.getByRole('radio', { name: /Parejas predefinidas/i }).click();
     await page.getByPlaceholder('Ej. Copa Vecinos del Sábado').fill('Copa Parejas E2E');
     await page.getByRole('button', { name: 'Crear torneo' }).click();
@@ -127,7 +127,7 @@ test.describe('Domino Tournament Manager — Fixed Pairs Phase 1 E2E (ES)', () =
   }) => {
     await page.goto('/app/?lang=es');
 
-    await page.getByRole('radio', { name: /Por parejas — compañeros fijos/i }).click();
+    await page.getByRole('radio', { name: 'En parejas', exact: true }).click();
     await page.getByRole('radio', { name: /Sorteo aleatorio al inicio/i }).click();
     await page.getByPlaceholder('Ej. Copa Vecinos del Sábado').fill('Torneo Sorteo E2E');
     await page.getByRole('button', { name: 'Crear torneo' }).click();
