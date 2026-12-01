@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -95,6 +95,8 @@ export function ActiveTournamentScreen({
   const [subTargetId, setSubTargetId] = useState<string | null>(null);
   const [subName, setSubName] = useState('');
   const [withdrawTargetId, setWithdrawTargetId] = useState<string | null>(null);
+  const tableButtonRefs = useRef<Map<string, HTMLButtonElement | null>>(new Map());
+  const advanceButtonRef = useRef<HTMLButtonElement | null>(null);
 
   const isFixedPairs = getTournamentModality(tournament) === 'fixed_pairs';
   const participantById = new Map(tournament.participants.map((p) => [p.id, p]));
@@ -163,6 +165,16 @@ export function ActiveTournamentScreen({
     const ok = await onRecordMatchResult(input);
     if (ok) {
       setEditingMatch(null);
+      window.requestAnimationFrame(() => {
+        const matches = currentRound?.matches ?? [];
+        const otherPending = matches.find(
+          (m) => m.id !== input.matchId && m.status !== 'completed'
+        );
+        const target = otherPending
+          ? tableButtonRefs.current.get(otherPending.id)
+          : tableButtonRefs.current.get(input.matchId) ?? advanceButtonRef.current;
+        target?.focus({ preventScroll: true });
+      });
     }
     return ok;
   }
@@ -181,32 +193,34 @@ export function ActiveTournamentScreen({
   }
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <div>
+    <div className="space-y-3 sm:space-y-5">
+      {/* Compact Header */}
+      <div className="flex flex-wrap items-start justify-between gap-2.5 sm:items-center">
+        <div className="min-w-0 flex-1">
           <button
             type="button"
             onClick={onRequestLeave}
-            className="mb-2 inline-flex items-center gap-1.5 text-xs font-medium text-stone-500 hover:text-stone-900"
+            className="mb-1 inline-flex items-center gap-1.5 text-xs font-medium text-stone-500 hover:text-stone-900"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             {t.active.leaveHome}
           </button>
 
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-xl font-bold text-stone-900 sm:text-2xl">{tournament.name}</h1>
-            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-3 py-0.5 text-xs font-semibold text-emerald-800">
+            <h1 className="truncate text-lg font-bold text-stone-900 sm:text-2xl">
+              {tournament.name}
+            </h1>
+            <span className="hidden items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-800 sm:inline-flex">
               <CheckCircle2 className="h-3.5 w-3.5" />
               {t.active.startedBadge}
             </span>
-            <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-white px-3 py-0.5 text-xs font-medium text-emerald-900">
+            <span className="hidden items-center gap-1 rounded-full border border-emerald-200 bg-white px-2.5 py-0.5 text-xs font-medium text-emerald-900 sm:inline-flex">
               <ShieldCheck className="h-3.5 w-3.5 text-emerald-700" />
               {t.active.autoSaveBadge}
             </span>
           </div>
 
-          <p className="mt-1 text-sm text-stone-500">
+          <p className="mt-0.5 text-xs text-stone-500 sm:text-sm">
             {t.active.roundProgress(
               currentStageName,
               tournament.currentRoundNumber,
@@ -216,18 +230,18 @@ export function ActiveTournamentScreen({
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex shrink-0 flex-wrap items-center gap-2">
           {currentRound && (
             <button
               type="button"
               onClick={() => setProjectionOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-stone-300 bg-white px-3.5 py-2 text-xs font-semibold text-stone-800 shadow-xs transition hover:bg-stone-100"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-stone-300 bg-white px-3 py-1.5 text-xs font-semibold text-stone-800 shadow-xs transition hover:bg-stone-100 sm:px-3.5 sm:py-2"
             >
               <Maximize2 className="h-3.5 w-3.5 text-emerald-700" />
               {t.active.projectionButton}
             </button>
           )}
-          <div className="inline-flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-semibold text-emerald-900">
+          <div className="hidden items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-900 sm:inline-flex">
             <Lock className="h-3.5 w-3.5" />
             {t.active.rulesFrozenBadge}
           </div>
@@ -248,7 +262,7 @@ export function ActiveTournamentScreen({
       )}
 
       {/* Navigation Tabs */}
-      <div className="flex gap-2 overflow-x-auto border-b border-stone-200 pb-2">
+      <div className="flex gap-1.5 overflow-x-auto border-b border-stone-200 pb-1.5 sm:gap-2 sm:pb-2">
         {(
           [
             { id: 'tables', label: t.active.tabs.tables, icon: Table2 },
@@ -271,7 +285,7 @@ export function ActiveTournamentScreen({
               key={tab.id}
               type="button"
               onClick={() => setActiveTab(tab.id)}
-              className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition sm:px-4 ${
+              className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition sm:px-4 sm:py-2 ${
                 active
                   ? 'bg-emerald-900 text-white shadow-xs'
                   : 'bg-white text-stone-600 hover:bg-stone-100'
@@ -289,58 +303,22 @@ export function ActiveTournamentScreen({
         })}
       </div>
 
-      {/* Tab 1: Tables & results */}
+      {/* Tab 1: Tables FIRST, then byes & single Advance Bar at bottom */}
       {activeTab === 'tables' && currentRound && (
-        <div className="space-y-5">
-          <div className="flex flex-col justify-between gap-3 rounded-2xl border border-stone-200 bg-white p-4 sm:flex-row sm:items-center">
-            <div className="text-xs text-stone-600">
-              {allMatchesRecorded ? (
-                <span className="font-semibold text-emerald-800">
-                  {t.active.allMatchesDone(currentStageName)}
-                </span>
-              ) : (
-                <span>{t.active.pendingMatches(pendingMatchesCount)}</span>
-              )}
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2.5">
-              {!allMatchesRecorded && showDemoTools && (
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={() => void onSimulateRoundResults()}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-stone-300 bg-stone-50 px-3.5 py-2 text-xs font-medium text-stone-700 transition hover:bg-stone-100 disabled:opacity-40"
-                >
-                  <FlaskConical className="h-3.5 w-3.5 text-amber-600" />
-                  {t.active.simulateButton}
-                </button>
-              )}
-
-              <button
-                type="button"
-                disabled={busy || !allMatchesRecorded}
-                onClick={() => void onCompleteRound()}
-                className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-800 px-5 py-2.5 text-xs font-bold text-white shadow-xs transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-40 sm:flex-none"
-              >
-                {isFinalStage ? t.active.finalizeTournament : t.active.closeAndAdvance}
-                <ArrowRight className="h-4 w-4" />
-              </button>
-            </div>
-          </div>
-
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className={`space-y-4 ${allMatchesRecorded ? 'pb-24 sm:pb-0' : ''}`}>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {currentRound.matches.map((m) => {
               const completed = m.status === 'completed';
               const isDraw = m.outcome === 'draw';
               return (
                 <article
                   key={m.id}
-                  className={`flex flex-col justify-between rounded-2xl border p-4 shadow-xs ${
+                  className={`flex flex-col justify-between rounded-2xl border p-3.5 shadow-xs ${
                     completed ? 'border-emerald-200 bg-white' : 'border-stone-200 bg-white'
                   }`}
                 >
                   <div>
-                    <div className="mb-3 flex items-center justify-between gap-2">
+                    <div className="mb-2 flex items-center justify-between gap-2">
                       <span className="rounded-lg bg-emerald-900 px-2.5 py-0.5 text-xs font-bold text-white">
                         {t.active.tableLabel(m.tableNumber)}
                       </span>
@@ -357,9 +335,9 @@ export function ActiveTournamentScreen({
                       )}
                     </div>
 
-                    <div className="space-y-2 text-xs">
+                    <div className="space-y-1.5 text-xs">
                       <div
-                        className={`flex items-center justify-between rounded-xl p-2.5 ${
+                        className={`flex items-center justify-between rounded-xl px-2.5 py-2 ${
                           m.winnerPair === 'A'
                             ? 'bg-emerald-100/80 ring-1 ring-emerald-300'
                             : 'bg-emerald-50/70'
@@ -381,7 +359,7 @@ export function ActiveTournamentScreen({
                       </div>
 
                       <div
-                        className={`flex items-center justify-between rounded-xl p-2.5 ${
+                        className={`flex items-center justify-between rounded-xl px-2.5 py-2 ${
                           m.winnerPair === 'B'
                             ? 'bg-emerald-100/80 ring-1 ring-emerald-300'
                             : 'bg-stone-100'
@@ -405,10 +383,13 @@ export function ActiveTournamentScreen({
                   </div>
 
                   <button
+                    ref={(el) => {
+                      tableButtonRefs.current.set(m.id, el);
+                    }}
                     type="button"
                     disabled={busy}
                     onClick={() => setEditingMatch(m)}
-                    className={`mt-4 inline-flex w-full items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold transition ${
+                    className={`mt-2.5 inline-flex w-full items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold transition ${
                       completed
                         ? 'border border-stone-200 bg-stone-50 text-stone-700 hover:bg-stone-100'
                         : 'bg-emerald-800 text-white hover:bg-emerald-700'
@@ -429,7 +410,7 @@ export function ActiveTournamentScreen({
           </div>
 
           {currentRound.byes.length > 0 && (
-            <div className="rounded-2xl border border-amber-200 bg-amber-50/80 p-4">
+            <div className="rounded-2xl border border-amber-200 bg-amber-50/80 p-3.5">
               <p className="flex items-center gap-2 text-xs font-bold text-amber-900">
                 <Coffee className="h-4 w-4 text-amber-700" />
                 {isFixedPairs
@@ -463,6 +444,50 @@ export function ActiveTournamentScreen({
               </div>
             </div>
           )}
+
+          {/* Single Advance Action below tables (sticky bottom bar on mobile once ready) */}
+          <div
+            className={
+              allMatchesRecorded
+                ? 'fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-3 border-t border-emerald-200 bg-white/95 px-4 pt-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))] shadow-[0_-4px_20px_rgba(0,0,0,0.08)] backdrop-blur-sm sm:static sm:z-auto sm:rounded-2xl sm:border sm:border-emerald-200 sm:bg-white sm:p-4 sm:shadow-xs sm:backdrop-blur-none'
+                : 'flex flex-col justify-between gap-3 rounded-2xl border border-stone-200 bg-white p-3.5 sm:flex-row sm:items-center sm:p-4'
+            }
+          >
+            <div className="min-w-0 text-xs text-stone-600">
+              {allMatchesRecorded ? (
+                <span className="block truncate font-semibold text-emerald-800">
+                  {t.active.allMatchesDone(currentStageName)}
+                </span>
+              ) : (
+                <span>{t.active.pendingMatches(pendingMatchesCount)}</span>
+              )}
+            </div>
+
+            <div className="flex shrink-0 flex-wrap items-center gap-2.5">
+              {!allMatchesRecorded && showDemoTools && (
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => void onSimulateRoundResults()}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-stone-300 bg-stone-50 px-3.5 py-2 text-xs font-medium text-stone-700 transition hover:bg-stone-100 disabled:opacity-40"
+                >
+                  <FlaskConical className="h-3.5 w-3.5 text-amber-600" />
+                  {t.active.simulateButton}
+                </button>
+              )}
+
+              <button
+                ref={advanceButtonRef}
+                type="button"
+                disabled={busy || !allMatchesRecorded}
+                onClick={() => void onCompleteRound()}
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-800 px-5 py-2.5 text-xs font-bold text-white shadow-xs transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-40 sm:text-sm"
+              >
+                {isFinalStage ? t.active.finalizeTournament : t.active.closeAndAdvance}
+                <ArrowRight className="h-4 w-4" />
+              </button>
+            </div>
+          </div>
         </div>
       )}
 

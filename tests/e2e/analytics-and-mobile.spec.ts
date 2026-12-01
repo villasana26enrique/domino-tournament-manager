@@ -80,13 +80,14 @@ test.describe('Mobile Responsive Polish, Completed Summary Overflow & Privacy-Fi
       .fill('Copa Larga De Prueba En Pantallas Estrechas');
     await page.getByRole('button', { name: 'Crear torneo' }).click();
 
+    await page.getByRole('button', { name: 'Pegar lista', exact: true }).click();
     await page.getByLabel('Pegar lista de jugadores').fill(LONG_PLAYER_NAMES.join('\n'));
     await page.getByRole('button', { name: 'Agregar lista' }).click();
-    await page.getByRole('button', { name: 'Generar torneo' }).click();
-    await page.getByRole('button', { name: 'Confirmar e iniciar torneo' }).click();
+    await page.getByRole('button', { name: 'Ver mesas' }).click();
+    await page.getByRole('button', { name: 'Comenzar torneo' }).click();
 
     // Verify P0 score validation in UI keeps inputs intact (90-70 rejected under target_score)
-    await page.getByRole('button', { name: 'Registrar resultado' }).first().click();
+    await page.getByRole('button', { name: 'Anotar puntos' }).first().click();
     const inputA = page.getByLabel(/Puntos Pareja A/i);
     const inputB = page.getByLabel(/Puntos Pareja B/i);
     await inputA.fill('90');
@@ -109,7 +110,7 @@ test.describe('Mobile Responsive Polish, Completed Summary Overflow & Privacy-Fi
         await finishBtn.click();
         break;
       }
-      const advanceBtn = page.getByRole('button', { name: 'Cerrar ronda y avanzar' });
+      const advanceBtn = page.getByRole('button', { name: 'Siguiente ronda' });
       await expect(advanceBtn).toBeEnabled();
       await advanceBtn.click();
       await expect(simBtn.or(page.getByText('Campeón Individual'))).toBeVisible();

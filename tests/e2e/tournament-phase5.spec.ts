@@ -16,12 +16,13 @@ test.describe('Domino Tournament Manager — E2E (EN primary + ES)', () => {
     await page.getByPlaceholder('e.g. Saturday Club Cup').fill('E2E Bracket Cup');
     await page.getByRole('button', { name: 'Create tournament' }).click();
 
+    await page.getByRole('button', { name: 'Paste list', exact: true }).click();
     await page
       .getByLabel('Paste player list')
       .fill('Player 1\nPlayer 2\nPlayer 3\nPlayer 4\nPlayer 5\nPlayer 6');
     await page.getByRole('button', { name: 'Add list' }).click();
-    await page.getByRole('button', { name: 'Generate tournament' }).click();
-    await page.getByRole('button', { name: 'Confirm & start tournament' }).click();
+    await page.getByRole('button', { name: 'View tables' }).click();
+    await page.getByRole('button', { name: 'Start tournament' }).click();
 
     // Bracket tab is visible in qualifying_elimination
     const bracketTab = page.getByRole('button', { name: 'Bracket', exact: true });
@@ -32,10 +33,10 @@ test.describe('Domino Tournament Manager — E2E (EN primary + ES)', () => {
     // Advance R1 -> R2 -> Grand Final using ?demo=1 simulation helper
     await page.getByRole('button', { name: 'Tables & results' }).click();
     await page.getByRole('button', { name: /Simulate results/i }).click();
-    await page.getByRole('button', { name: 'Close round & advance' }).click();
+    await page.getByRole('button', { name: 'Next round' }).click();
 
     await page.getByRole('button', { name: /Simulate results/i }).click();
-    await page.getByRole('button', { name: 'Close round & advance' }).click();
+    await page.getByRole('button', { name: 'Next round' }).click();
 
     // Grand Final shown in bracket + ProjectionView live bracket toggle
     await bracketTab.click();
@@ -59,14 +60,15 @@ test.describe('Domino Tournament Manager — E2E (EN primary + ES)', () => {
     await page.getByPlaceholder('e.g. Saturday Club Cup').fill('Rounds All Play E2E');
     await page.getByRole('button', { name: 'Create tournament' }).click();
 
+    await page.getByRole('button', { name: 'Paste list', exact: true }).click();
     await page
       .getByLabel('Paste player list')
       .fill('P1\nP2\nP3\nP4\nP5\nP6\nP7\nP8');
     await page.getByRole('button', { name: 'Add list' }).click();
-    await page.getByRole('button', { name: 'Generate tournament' }).click();
+    await page.getByRole('button', { name: 'View tables' }).click();
 
     await page.getByRole('button', { name: /Fixed Rounds/i }).click();
-    await page.getByRole('button', { name: 'Confirm & start tournament' }).click();
+    await page.getByRole('button', { name: 'Start tournament' }).click();
 
     await expect(page.getByRole('button', { name: 'Tables & results' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Bracket', exact: true })).toHaveCount(0);
@@ -94,13 +96,14 @@ test.describe('Domino Tournament Manager — E2E (EN primary + ES)', () => {
     // Start a tournament on normal "/" (without ?demo=1) -> Simulate button must be hidden
     await page.getByPlaceholder('e.g. Saturday Club Cup').fill('Clean Prod Cup');
     await page.getByRole('button', { name: 'Create tournament' }).click();
+    await page.getByRole('button', { name: 'Paste list', exact: true }).click();
     await page.getByLabel('Paste player list').fill('A\nB\nC\nD');
     await page.getByRole('button', { name: 'Add list' }).click();
-    await page.getByRole('button', { name: 'Generate tournament' }).click();
-    await page.getByRole('button', { name: 'Confirm & start tournament' }).click();
+    await page.getByRole('button', { name: 'View tables' }).click();
+    await page.getByRole('button', { name: 'Start tournament' }).click();
 
     await expect(page.getByRole('button', { name: /Simulate results/i })).toHaveCount(0);
-    await expect(page.getByRole('button', { name: 'Record result' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Enter score' })).toBeVisible();
   });
 
   test('switches EN <-> ES persistently and auto-detects Spanish browser locale', async ({

@@ -24,6 +24,7 @@ test.describe('Pro Licensing, Club Branding & Free >16 Gate (E2E)', () => {
     await page.getByRole('button', { name: 'Create tournament' }).click();
 
     // 25 players sample exceeds Free 16-player limit -> opens Pro modal without adding players
+    await page.getByRole('button', { name: /Sample players/i }).click();
     await page.getByRole('button', { name: /25 players/i }).click();
     const dialog = page.getByRole('dialog');
     await expect(dialog).toBeVisible();
@@ -37,8 +38,8 @@ test.describe('Pro Licensing, Club Branding & Free >16 Gate (E2E)', () => {
     // 16 players still works 100% free & complete to Completed screen -> Share PNG Card gated
     await page.getByRole('button', { name: '16 players' }).click();
     await expect(page.getByText(/Free limit of 16 players reached/i)).toBeVisible();
-    await page.getByRole('button', { name: 'Generate tournament' }).click();
-    await page.getByRole('button', { name: 'Confirm & start tournament' }).click();
+    await page.getByRole('button', { name: 'View tables' }).click();
+    await page.getByRole('button', { name: 'Start tournament' }).click();
 
     // Play 1 quick round under Fixed Rounds? Use quick completed 4-player flow after finishing setup:
     // Actually finish Fixed Rounds until Completed screen or verify Share Card button from a 4-player tournament
@@ -47,11 +48,13 @@ test.describe('Pro Licensing, Club Branding & Free >16 Gate (E2E)', () => {
 
     await page.getByPlaceholder('e.g. Saturday Club Cup').fill('Mini Free Cup');
     await page.getByRole('button', { name: 'Create tournament' }).click();
+    await page.getByRole('button', { name: 'Paste list', exact: true }).click();
     await page.getByLabel('Paste player list').fill('A\nB\nC\nD');
     await page.getByRole('button', { name: 'Add list' }).click();
-    await page.getByRole('button', { name: 'Generate tournament' }).click();
+    await page.getByRole('button', { name: 'View tables' }).click();
+    await page.getByText(/Tournament settings/i).click();
     await page.locator('select').nth(2).selectOption('3');
-    await page.getByRole('button', { name: 'Confirm & start tournament' }).click();
+    await page.getByRole('button', { name: 'Start tournament' }).click();
 
     for (let r = 0; r < 3; r += 1) {
       await page.getByRole('button', { name: /Simulate results/i }).click();
@@ -60,7 +63,7 @@ test.describe('Pro Licensing, Club Branding & Free >16 Gate (E2E)', () => {
         await finishBtn.click();
         break;
       }
-      await page.getByRole('button', { name: 'Close round & advance' }).click();
+      await page.getByRole('button', { name: 'Next round' }).click();
     }
 
     await page.getByRole('button', { name: /Share WhatsApp Card \(PNG\)/i }).click();
@@ -103,12 +106,13 @@ test.describe('Pro Licensing, Club Branding & Free >16 Gate (E2E)', () => {
     await page.getByPlaceholder('e.g. Saturday Club Cup').fill('Pro Club Open');
     await page.getByRole('button', { name: 'Create tournament' }).click();
     const twenty = Array.from({ length: 20 }, (_, idx) => `Player ${idx + 1}`).join('\n');
+    await page.getByRole('button', { name: 'Paste list', exact: true }).click();
     await page.getByLabel('Paste player list').fill(twenty);
     await page.getByRole('button', { name: 'Add list' }).click();
     await expect(page.getByText('Player 20')).toBeVisible();
 
-    await page.getByRole('button', { name: 'Generate tournament' }).click();
-    await page.getByRole('button', { name: 'Confirm & start tournament' }).click();
+    await page.getByRole('button', { name: 'View tables' }).click();
+    await page.getByRole('button', { name: 'Start tournament' }).click();
 
     await page.getByRole('button', { name: 'Projection mode' }).click();
     await expect(page.getByText('Club Vecinos')).toBeVisible();
@@ -167,8 +171,9 @@ test.describe('Pro Licensing, Club Branding & Free >16 Gate (E2E)', () => {
       // Open-registration verification: 25+ players allowed freely without Pro modal
       await page.getByPlaceholder('e.g. Saturday Club Cup').fill('Open 25 Players');
       await page.getByRole('button', { name: 'Create tournament' }).click();
+      await page.getByRole('button', { name: /Sample players/i }).click();
       await page.getByRole('button', { name: '25 players' }).click();
-      await expect(page.getByText('25 players registered')).toBeVisible();
+      await expect(page.getByRole('heading', { name: 'Registered roster (25)' })).toBeVisible();
       await expect(page.getByRole('dialog')).toHaveCount(0);
     }
   });

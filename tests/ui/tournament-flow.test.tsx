@@ -33,37 +33,38 @@ describe('Fase 2 UI Flow (TDD — Inicio, Registro, Previsualización y Modalida
     await user.click(view.getByRole('button', { name: /Crear torneo/i }));
 
     // 2. Registro de participantes -> bulk add 15 players
-    expect(await view.findByText(/Registro de participantes/i)).toBeInTheDocument();
+    expect(await view.findByRole('heading', { name: /Participantes/i })).toBeInTheDocument();
+    await user.click(view.getByRole('button', { name: /^Pegar lista$/i }));
     const bulkTextarea = view.getByLabelText(/Pegar lista de jugadores/i);
     const fifteenPlayers = Array.from({ length: 15 }, (_, i) => `Vecino ${i + 1}`).join('\n');
     await user.type(bulkTextarea, fifteenPlayers);
     await user.click(view.getByRole('button', { name: /Agregar lista/i }));
 
     expect(await view.findByText('Vecino 15')).toBeInTheDocument();
-    await user.click(view.getByRole('button', { name: /Generar torneo/i }));
+    await user.click(view.getByRole('button', { name: /Ver mesas/i }));
 
-    // 3. Previsualización with 15 players -> Por rondas MUST be disabled, Eliminaciones active
-    expect(await view.findByText(/Previsualización del torneo/i)).toBeInTheDocument();
+    // 3. Mesas iniciales with 15 players -> Por rondas MUST be disabled, Eliminaciones active
+    expect(await view.findByRole('heading', { name: /Mesas iniciales/i })).toBeInTheDocument();
     const roundsOption = view.getByRole('button', { name: /Por rondas/i });
     expect(roundsOption).toBeDisabled();
     expect(view.getAllByText(/Clasificatoria 1/i).length).toBeGreaterThan(0);
-    expect(view.getAllByText(/Gran Final/i).length).toBeGreaterThan(0);
+    await user.click(view.getByText(/Reglamento oficial/i));
     expect(view.getByText(/sin muerte súbita/i)).toBeInTheDocument();
 
     // 4. Return to registration, add player #16 -> Por rondas becomes enabled!
-    await user.click(view.getByRole('button', { name: /Editar participantes/i }));
-    const singleInput = await view.findByLabelText(/Nombre del participante/i);
+    await user.click(view.getByRole('button', { name: /Editar jugadores/i }));
+    const singleInput = await view.findByLabelText(/Nombre del jugador/i);
     await user.type(singleInput, 'Vecino 16');
-    await user.click(view.getByRole('button', { name: /Añadir jugador/i }));
+    await user.click(view.getByRole('button', { name: /^Agregar$/i }));
     expect(await view.findByText('Vecino 16')).toBeInTheDocument();
 
-    await user.click(view.getByRole('button', { name: /Generar torneo/i }));
+    await user.click(view.getByRole('button', { name: /Ver mesas/i }));
     const enabledRoundsOption = await view.findByRole('button', { name: /Por rondas/i });
     expect(enabledRoundsOption).not.toBeDisabled();
     await user.click(enabledRoundsOption);
 
     // 5. Confirm and start tournament
-    await user.click(view.getByRole('button', { name: /Confirmar e iniciar torneo/i }));
+    await user.click(view.getByRole('button', { name: /Comenzar torneo/i }));
     expect(await view.findByText(/Torneo iniciado/i)).toBeInTheDocument();
     expect(view.getByText(/Mesa 4/i)).toBeInTheDocument();
     expect(view.getByText(/Reglamento oficial congelado/i)).toBeInTheDocument();

@@ -223,7 +223,7 @@ test.describe('Spanish-Default Landing, Guides, Dark Mode, SEO & /app/ Navigatio
 
     await page.getByPlaceholder('Ej. Copa Vecinos del Sábado').fill('Torneo Solo IndexedDB');
     await page.getByRole('button', { name: 'Crear torneo' }).click();
-    await expect(page.getByText('Registro de participantes')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Participantes' })).toBeVisible();
 
     // Evict localStorage completely -> IndexedDB still retains "Torneo Solo IndexedDB"
     await page.evaluate(() => {

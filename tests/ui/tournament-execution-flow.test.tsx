@@ -49,7 +49,7 @@ describe('Fase 3 UI Flow (TDD — Leave Guard, Timer, Results, Audit & Champion)
 
     // Active screen should show auto-save reassurance and timer controls
     expect(await view.findByText(/Guardado automático/i)).toBeInTheDocument();
-    expect(view.getByRole('button', { name: /Iniciar ronda/i })).toBeInTheDocument();
+    expect(view.getByRole('button', { name: /Iniciar reloj/i })).toBeInTheDocument();
 
     // Clicking "Inicio" in top nav MUST NOT leave immediately — opens confirmation modal
     await user.click(view.getByRole('button', { name: /^Inicio$/i }));
@@ -75,14 +75,14 @@ describe('Fase 3 UI Flow (TDD — Leave Guard, Timer, Results, Audit & Champion)
     const service = createTestService();
     const view = await seedAndStartSixPlayerElimination(user, service);
 
-    // 1. Timer controls: Iniciar ronda -> Pausar -> Reanudar
-    await user.click(await view.findByRole('button', { name: /Iniciar ronda/i }));
+    // 1. Timer controls: Iniciar reloj -> Pausar -> Reanudar
+    await user.click(await view.findByRole('button', { name: /Iniciar reloj/i }));
     const pauseBtn = await view.findByRole('button', { name: /Pausar/i });
     await user.click(pauseBtn);
     expect(await view.findByRole('button', { name: /Reanudar/i })).toBeInTheDocument();
 
     // 2. Record a time-expired draw (64-64) on Mesa 1 manually
-    await user.click(view.getByRole('button', { name: /Registrar resultado/i }));
+    await user.click(view.getByRole('button', { name: /Anotar puntos/i }));
     const modal1 = await view.findByRole('dialog');
     const scoreAInput = within(modal1).getByLabelText(/Puntos Pareja A/i);
     const scoreBInput = within(modal1).getByLabelText(/Puntos Pareja B/i);
@@ -121,12 +121,12 @@ describe('Fase 3 UI Flow (TDD — Leave Guard, Timer, Results, Audit & Champion)
 
     // Return to tables tab and advance R1 (Clasificatoria 1) -> R2 (Clasificatoria 2) -> R3 (Gran Final)
     await user.click(view.getByRole('button', { name: /Mesas y resultados/i }));
-    await user.click(await view.findByRole('button', { name: /Cerrar ronda y avanzar/i }));
+    await user.click(await view.findByRole('button', { name: /Siguiente ronda/i }));
 
     // Round 2: Clasificatoria 2 (Corte)
     expect((await view.findAllByText(/Clasificatoria 2/i)).length).toBeGreaterThan(0);
     await user.click(view.getByRole('button', { name: /Simular resultados/i }));
-    await user.click(await view.findByRole('button', { name: /Cerrar ronda y avanzar/i }));
+    await user.click(await view.findByRole('button', { name: /Siguiente ronda/i }));
 
     // Round 3: Gran Final (1 table, 4 finalists)
     expect((await view.findAllByText(/Gran Final/i)).length).toBeGreaterThan(0);
