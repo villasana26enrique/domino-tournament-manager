@@ -8,6 +8,7 @@ import { localizeScoreMessages } from '../../i18n/domain-labels.js';
 interface MatchResultModalProps {
   match: PersistedMatch;
   targetScore: number;
+  defaultEndedBy?: MatchEndReason;
   nameOf: (participantId: string) => string;
   pairALabel?: string;
   pairBLabel?: string;
@@ -25,6 +26,7 @@ interface MatchResultModalProps {
 export function MatchResultModal({
   match,
   targetScore,
+  defaultEndedBy = 'target_score',
   nameOf,
   pairALabel,
   pairBLabel,
@@ -42,7 +44,7 @@ export function MatchResultModal({
     match.pairBScore !== null ? String(match.pairBScore) : ''
   );
   const [endedBy, setEndedBy] = useState<MatchEndReason>(
-    match.endedBy ?? 'target_score'
+    match.endedBy ?? defaultEndedBy
   );
   const [reason, setReason] = useState('');
   const [localError, setLocalError] = useState<string | null>(null);
@@ -138,6 +140,8 @@ export function MatchResultModal({
               <input
                 id="score-pair-a"
                 type="number"
+                inputMode="numeric"
+                pattern="[0-9]*"
                 min={0}
                 step={1}
                 value={pairAStr}
@@ -172,6 +176,8 @@ export function MatchResultModal({
               <input
                 id="score-pair-b"
                 type="number"
+                inputMode="numeric"
+                pattern="[0-9]*"
                 min={0}
                 step={1}
                 value={pairBStr}

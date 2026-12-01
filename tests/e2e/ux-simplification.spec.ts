@@ -56,6 +56,7 @@ test.describe('UX Simplification Audit & Mobile Flow (375x812 & 1280x812)', () =
       await singleInput.fill(`Amigo ${i}`);
       await addBtn.click();
       await expect(page.getByText(`Amigo ${i}`, { exact: true })).toBeVisible();
+      await expect(singleInput).toBeFocused();
       if (i < 4) {
         await expect(viewTablesBtn).toBeDisabled();
       }
@@ -108,6 +109,9 @@ test.describe('UX Simplification Audit & Mobile Flow (375x812 & 1280x812)', () =
 
     // 4. Active round -> start clock manually
     await startTournamentBtn.click();
+    await expect(page.getByText(/Ronda 1 de/i)).toBeVisible();
+    await expect(page.getByText(/Ronda 1 \(Ronda 1/i)).toHaveCount(0);
+    await expect(page.getByText('Reglamento oficial congelado')).toHaveCount(0);
     const startClockBtn = page.getByRole('button', { name: 'Iniciar reloj', exact: true });
     await expect(startClockBtn).toBeVisible();
     await expect(page.getByRole('button', { name: 'Finalizar tiempo' })).toHaveCount(0);
@@ -148,14 +152,20 @@ test.describe('UX Simplification Audit & Mobile Flow (375x812 & 1280x812)', () =
     await expect(nextRoundBtn).toBeDisabled();
 
     await page.getByRole('button', { name: 'Anotar puntos', exact: true }).first().click();
+    await expect(page.locator('#score-pair-a')).toHaveAttribute('inputmode', 'numeric');
+    await expect(page.locator('#score-pair-b')).toHaveAttribute('inputmode', 'numeric');
+    await expect(page.locator('form select')).toHaveValue('target_score');
     await page.locator('#score-pair-a').fill('106');
     await page.locator('#score-pair-b').fill('72');
     await page.getByRole('button', { name: 'Confirmar resultado' }).click();
     await expect(page.getByRole('dialog')).toBeHidden();
     await expect(nextRoundBtn).toBeDisabled();
 
-    // Scroll check + record Table 2 -> Siguiente ronda becomes enabled cleanly in bottom bar without scrolling to top
+    // Expire clock manually -> second table defaults endedBy to time_expired
+    await optionsBtn.click();
+    await page.getByRole('button', { name: 'Finalizar tiempo', exact: true }).click();
     await page.getByRole('button', { name: 'Anotar puntos', exact: true }).first().click();
+    await expect(page.locator('form select')).toHaveValue('time_expired');
     await page.locator('#score-pair-a').fill('110');
     await page.locator('#score-pair-b').fill('80');
     await page.getByRole('button', { name: 'Confirmar resultado' }).click();
@@ -199,6 +209,7 @@ test.describe('UX Simplification Audit & Mobile Flow (375x812 & 1280x812)', () =
       await p2.fill(b);
       await addPairBtn.click();
       await expect(page.getByText(`${a} / ${b}`, { exact: true })).toBeVisible();
+      await expect(p1).toBeFocused();
     }
 
     await page.getByRole('button', { name: 'Continuar', exact: true }).click();
@@ -217,5 +228,11 @@ test.describe('UX Simplification Audit & Mobile Flow (375x812 & 1280x812)', () =
     await finishBtn.click();
 
     await expect(page.getByText(/🏆 Pareja campeona/i)).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Tarjeta WhatsApp (PNG)' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Descargar reporte PDF' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Descargar reglamento PDF' })).toHaveCount(0);
+    await page.getByRole('button', { name: 'Más opciones', exact: true }).click();
+    await expect(page.getByRole('button', { name: 'Descargar reglamento PDF' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Guardar copia de respaldo' })).toBeVisible();
   });
 });

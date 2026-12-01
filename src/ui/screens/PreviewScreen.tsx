@@ -82,7 +82,6 @@ export function PreviewScreen({
     const localizedFixedFormats = (plan.fixedPairsFormats ?? []).map((opt) =>
       localizeFixedPairsFormatAvailability(opt, fixedPairs.length, locale)
     );
-    const activePairsInFirstTurn = (plan.firstRoundPreview.matches.length ?? 0) * 2;
     const byePairsInFirstTurn = plan.firstRoundPreview.byePairIds?.length ?? 0;
 
     const pairTitleOf = (pairId: string | undefined, fallbackPlayers: [string, string]) => {
@@ -142,13 +141,15 @@ export function PreviewScreen({
           <div className="rounded-xl border border-stone-200 bg-white px-3 py-2.5">
             <p className="flex items-center gap-1 text-[11px] font-medium text-stone-500">
               <Users className="h-3 w-3 text-emerald-700" />
-              {t.preview.tablesPerTurnLabel}
+              {t.preview.tablesCardLabel}
             </p>
             <p className="mt-0.5 text-lg font-bold text-stone-900">
-              {plan.tablesPerRound}{' '}
-              <span className="text-xs font-normal text-stone-500">
-                ({t.preview.fixedPairsActiveAndByes(activePairsInFirstTurn, byePairsInFirstTurn)})
-              </span>
+              {plan.tablesPerRound}
+              {byePairsInFirstTurn > 0 && (
+                <span className="ml-1.5 text-xs font-normal text-stone-500">
+                  · {byePairsInFirstTurn} {locale === 'en' ? 'bye' : 'descansa'}
+                </span>
+              )}
             </p>
           </div>
 
@@ -160,7 +161,7 @@ export function PreviewScreen({
             <p className="mt-0.5 text-lg font-bold text-stone-900">
               {plan.selectedRounds}{' '}
               <span className="text-xs font-normal text-stone-500">
-                ({t.preview.totalMatchdaysAndMatches(plan.totalMatches ?? 0)})
+                · {t.preview.totalMatchdaysAndMatches(plan.totalMatches ?? 0)}
               </span>
             </p>
           </div>
@@ -208,9 +209,6 @@ export function PreviewScreen({
                 locale
               )}
             </h2>
-            <span className="font-mono text-xs text-stone-400">
-              {t.preview.seedLabel(plan.seed)}
-            </span>
           </div>
 
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -471,7 +469,10 @@ export function PreviewScreen({
               <ChevronDown className="h-4 w-4 text-stone-400 transition group-open:rotate-180" />
             </summary>
             <div className="space-y-4 border-t border-stone-100 p-4">
-              <div className="flex justify-end">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="font-mono text-xs text-stone-400">
+                  {t.preview.seedLabel(plan.seed)}
+                </span>
                 <button
                   type="button"
                   onClick={() =>
@@ -559,13 +560,22 @@ export function PreviewScreen({
         <div className="rounded-xl border border-stone-200 bg-white px-3 py-2.5">
           <p className="flex items-center gap-1 text-[11px] font-medium text-stone-500">
             <Users className="h-3 w-3 text-emerald-700" />
-            {t.preview.initialTables}
+            {t.preview.tablesCardLabel}
           </p>
           <p className="mt-0.5 text-lg font-bold text-stone-900">
-            {plan.tablesPerRound}{' '}
-            <span className="text-xs font-normal text-stone-500">
-              ({t.preview.activeAndByes(plan.activePerRound, plan.byesPerRound)})
-            </span>
+            {plan.tablesPerRound}
+            {plan.byesPerRound > 0 && (
+              <span className="ml-1.5 text-xs font-normal text-stone-500">
+                · {plan.byesPerRound}{' '}
+                {locale === 'en'
+                  ? plan.byesPerRound === 1
+                    ? 'bye'
+                    : 'byes'
+                  : plan.byesPerRound === 1
+                    ? 'descanso'
+                    : 'descansos'}
+              </span>
+            )}
           </p>
         </div>
 
@@ -617,9 +627,6 @@ export function PreviewScreen({
             <Shuffle className="h-4 w-4 text-emerald-700" />
             {t.preview.round1PreviewTitle(firstStageName)}
           </h2>
-          <span className="font-mono text-xs text-stone-400">
-            {t.preview.seedLabel(plan.seed)}
-          </span>
         </div>
 
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -851,7 +858,10 @@ export function PreviewScreen({
             <ChevronDown className="h-4 w-4 text-stone-400 transition group-open:rotate-180" />
           </summary>
           <div className="space-y-4 border-t border-stone-100 p-4">
-            <div className="flex justify-end">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="font-mono text-xs text-stone-400">
+                {t.preview.seedLabel(plan.seed)}
+              </span>
               <button
                 type="button"
                 onClick={() =>

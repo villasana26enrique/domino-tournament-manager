@@ -57,7 +57,7 @@ test.describe('Domino Tournament Manager — Fixed Pairs Phase 1 E2E (ES)', () =
 
     // 5. Strict score validation check on Match 1, then record time draw & remaining 5 matches
     for (let round = 1; round <= 3; round += 1) {
-      await expect(page.getByText(new RegExp(`Jornada ${round}\\s*\\(`))).toBeVisible();
+      await expect(page.getByText(new RegExp(`Jornada ${round}\\s*·`))).toBeVisible();
       const recordButtons = page.getByRole('button', { name: 'Anotar puntos', exact: true });
       await expect(recordButtons).toHaveCount(2);
 

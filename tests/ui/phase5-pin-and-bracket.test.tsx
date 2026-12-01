@@ -89,6 +89,11 @@ describe('Fase 5 UI (TDD — Llave visual por fases y herramientas demo)', () =>
     expect((await view.findAllByText(/Campeón Individual/i)).length).toBeGreaterThan(0);
     expect(view.getByText(/Llave del torneo/i)).toBeInTheDocument();
 
+    const moreOptionsBtn = view.getByRole('button', {
+      name: /Más opciones|More options/i
+    });
+    await user.click(moreOptionsBtn);
+
     const saveBackupBtn = view.getByRole('button', {
       name: /Guardar copia de respaldo|Save backup copy/i
     });

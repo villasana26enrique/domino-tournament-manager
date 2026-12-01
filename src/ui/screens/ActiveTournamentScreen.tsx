@@ -10,7 +10,6 @@ import {
   FlaskConical,
   GitBranch,
   History,
-  Lock,
   Maximize2,
   ScrollText,
   ShieldCheck,
@@ -241,10 +240,6 @@ export function ActiveTournamentScreen({
               {t.active.projectionButton}
             </button>
           )}
-          <div className="hidden items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-900 sm:inline-flex">
-            <Lock className="h-3.5 w-3.5" />
-            {t.active.rulesFrozenBadge}
-          </div>
         </div>
       </div>
 
@@ -780,6 +775,9 @@ export function ActiveTournamentScreen({
         <MatchResultModal
           match={editingMatch}
           targetScore={tournament.config.targetScore}
+          defaultEndedBy={
+            currentRound?.status === 'time_expired' ? 'time_expired' : 'target_score'
+          }
           nameOf={nameOf}
           pairALabel={pairSideLabel(editingMatch.pairAId, t.matchModal.pairA)}
           pairBLabel={pairSideLabel(editingMatch.pairBId, t.matchModal.pairB)}

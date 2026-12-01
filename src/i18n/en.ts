@@ -19,7 +19,7 @@ export const en = {
   home: {
     heroTitle: 'Run your domino tournament in minutes',
     heroDescription:
-      'Add your players to automatically build balanced tables, rotate partners fairly, track round time, and generate official rules.',
+      'Build balanced tables, run the clock, and track rounds effortlessly.',
     tournamentNameLabel: 'Tournament name',
     tournamentNamePlaceholder: 'e.g. Saturday Club Cup',
     modalityLabel: 'Tournament modality',
@@ -168,6 +168,7 @@ export const en = {
     selectedBadge: 'Selected',
     comingSoonBadge: 'Coming soon',
     requiresMultipleOf4: 'Requires multiple of 4',
+    tablesCardLabel: 'Tables',
     initialTables: 'Initial tables',
     tablesPerTurnLabel: 'Tables per turn',
     activeAndByes: (active: number, byes: number) =>
@@ -210,7 +211,7 @@ export const en = {
     eliminationStagesTitle: 'Scheduled elimination stages',
     stageMeta: (p: number, t: number, b: number) =>
       `${p}p · ${t} ${t === 1 ? 'table' : 'tables'} · ${b > 0 ? `${b} free pass` : '0 byes'}`,
-    round1PreviewTitle: (stageName: string) => `Preview — ${stageName}`,
+    round1PreviewTitle: (stageName: string) => stageName,
     seedLabel: (seed: string) => `Draw #${seed}`,
     tableLabel: (n: number) => `Table ${n}`,
     pairA: 'Pair A',
@@ -226,7 +227,9 @@ export const en = {
     startedBadge: 'Tournament started',
     autoSaveBadge: 'Auto-saved',
     roundProgress: (stage: string, cur: number, total: number, target: number) =>
-      `${stage} (Round ${cur} of ${total}) · Target ${target} pts`,
+      stage.trim().toLowerCase() === `round ${cur}`
+        ? `Round ${cur} of ${total} · Target ${target} pts`
+        : `${stage} · Round ${cur} of ${total} · Target ${target} pts`,
     projectionButton: 'Projection mode',
     rulesFrozenBadge: 'Official rules locked',
     tabs: {
@@ -285,6 +288,7 @@ export const en = {
   },
   completed: {
     backHome: 'Back to home',
+    moreOptions: 'More options',
     downloadReportPdf: 'Download Report PDF',
     downloadRulesPdf: 'Download Rules PDF',
     print: 'Print',

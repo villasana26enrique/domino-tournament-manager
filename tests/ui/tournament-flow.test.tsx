@@ -67,6 +67,7 @@ describe('Fase 2 UI Flow (TDD — Inicio, Registro, Previsualización y Modalida
     await user.click(view.getByRole('button', { name: /Comenzar torneo/i }));
     expect(await view.findByText(/Torneo iniciado/i)).toBeInTheDocument();
     expect(view.getByText(/Mesa 4/i)).toBeInTheDocument();
+    await user.click(view.getByRole('button', { name: /Reglamento y auditoría/i }));
     expect(view.getByText(/Reglamento oficial congelado/i)).toBeInTheDocument();
   });
 

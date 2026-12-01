@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -116,6 +116,8 @@ export function RegistrationScreen({
   const [editingPairId, setEditingPairId] = useState<string | null>(null);
   const [editingPairP1, setEditingPairP1] = useState('');
   const [editingPairP2, setEditingPairP2] = useState('');
+  const singleInputRef = useRef<HTMLInputElement | null>(null);
+  const pairP1InputRef = useRef<HTMLInputElement | null>(null);
 
   const isFixedPairs = getTournamentModality(tournament) === 'fixed_pairs';
   const formationMode: PairFormationMode = tournament.pairFormationMode ?? 'manual';
@@ -130,6 +132,7 @@ export function RegistrationScreen({
     if (!submitted.trim()) return;
     await onAddParticipant(submitted);
     setSingleName((cur) => (cur === submitted ? '' : cur));
+    singleInputRef.current?.focus();
   }
 
   async function handleAddBulk(e: FormEvent) {
@@ -159,6 +162,7 @@ export function RegistrationScreen({
     await onAddFixedPair(submittedP1, submittedP2);
     setPairP1((cur) => (cur === submittedP1 ? '' : cur));
     setPairP2((cur) => (cur === submittedP2 ? '' : cur));
+    pairP1InputRef.current?.focus();
   }
 
   async function handleAddBulkPairs(e: FormEvent) {
@@ -313,6 +317,7 @@ export function RegistrationScreen({
                   <label className="space-y-1 text-xs font-semibold text-stone-800">
                     <span>{t.registration.fixedPairs.player1Label}</span>
                     <input
+                      ref={pairP1InputRef}
                       type="text"
                       value={pairP1}
                       onChange={(e) => setPairP1(e.target.value)}
@@ -434,7 +439,6 @@ export function RegistrationScreen({
                   <Users className="h-4 w-4 text-emerald-700" />
                   {t.registration.fixedPairs.pairsRosterTitle(pairsCount)}
                 </h2>
-                <span className="text-xs text-stone-400">{t.registration.autoNumbering}</span>
               </div>
 
               {pairsCount === 0 ? (
@@ -540,6 +544,7 @@ export function RegistrationScreen({
                 </label>
                 <div className="flex gap-2">
                   <input
+                    ref={singleInputRef}
                     id="single-participant-name"
                     type="text"
                     value={singleName}
@@ -696,7 +701,6 @@ export function RegistrationScreen({
                     <Users className="h-4 w-4 text-emerald-700" />
                     {t.registration.rosterTitle(count)}
                   </h2>
-                  <span className="text-xs text-stone-400">{t.registration.autoNumbering}</span>
                 </div>
 
                 {count === 0 ? (
@@ -880,6 +884,7 @@ export function RegistrationScreen({
             </label>
             <div className="flex gap-2">
               <input
+                ref={singleInputRef}
                 id="single-participant-name"
                 type="text"
                 value={singleName}
@@ -993,7 +998,6 @@ export function RegistrationScreen({
               <Users className="h-4 w-4 text-emerald-700" />
               {t.registration.rosterTitle(count)}
             </h2>
-            <span className="text-xs text-stone-400">{t.registration.autoNumbering}</span>
           </div>
 
           {count === 0 ? (

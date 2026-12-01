@@ -121,6 +121,7 @@ describe('Fase 4 UI Features (TDD — Delete with confirmation, Backup/Restore, 
     expect(view.getByText(/Puntos totales/i)).toBeInTheDocument();
     expect(view.getByText(/Mayor margen/i)).toBeInTheDocument();
     expect(view.getByRole('button', { name: /Descargar reporte PDF/i })).toBeInTheDocument();
+    await user.click(view.getByRole('button', { name: /Más opciones/i }));
     expect(view.getByRole('button', { name: /Descargar reglamento PDF/i })).toBeInTheDocument();
   });
 });

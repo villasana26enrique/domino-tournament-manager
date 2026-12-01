@@ -21,7 +21,7 @@ export const es: Translations = {
   home: {
     heroTitle: 'Organiza tu torneo de dominó en minutos',
     heroDescription:
-      'Inscribe a los jugadores para armar mesas balanceadas, rotar parejas sin repetir, controlar el reloj y tener el reglamento listo.',
+      'Arma mesas parejas, lleva el reloj y controla las rondas sin papel.',
     tournamentNameLabel: 'Nombre del torneo',
     tournamentNamePlaceholder: 'Ej. Copa Vecinos del Sábado',
     modalityLabel: 'Modalidad del torneo',
@@ -170,6 +170,7 @@ export const es: Translations = {
     selectedBadge: 'Seleccionada',
     comingSoonBadge: 'Próximamente',
     requiresMultipleOf4: 'Requiere múltiplo de 4',
+    tablesCardLabel: 'Mesas',
     initialTables: 'Mesas iniciales',
     tablesPerTurnLabel: 'Mesas por turno',
     activeAndByes: (active: number, byes: number) =>
@@ -212,7 +213,7 @@ export const es: Translations = {
     eliminationStagesTitle: 'Fases eliminatorias programadas',
     stageMeta: (p: number, t: number, b: number) =>
       `${p} jug. · ${t} ${t === 1 ? 'mesa' : 'mesas'} · ${b > 0 ? `${b} pase libre` : '0 descansos'}`,
-    round1PreviewTitle: (stageName: string) => `Vista previa — ${stageName}`,
+    round1PreviewTitle: (stageName: string) => stageName,
     seedLabel: (seed: string) => `Sorteo #${seed}`,
     tableLabel: (n: number) => `Mesa ${n}`,
     pairA: 'Pareja A',
@@ -228,7 +229,9 @@ export const es: Translations = {
     startedBadge: 'Torneo iniciado',
     autoSaveBadge: 'Guardado automático',
     roundProgress: (stage: string, cur: number, total: number, target: number) =>
-      `${stage} (Ronda ${cur} de ${total}) · Meta ${target} pts`,
+      stage.trim().toLowerCase() === `ronda ${cur}`
+        ? `Ronda ${cur} de ${total} · Meta ${target} pts`
+        : `${stage} · Ronda ${cur} de ${total} · Meta ${target} pts`,
     projectionButton: 'Modo proyección',
     rulesFrozenBadge: 'Reglamento oficial congelado',
     tabs: {
@@ -287,6 +290,7 @@ export const es: Translations = {
   },
   completed: {
     backHome: 'Volver al inicio',
+    moreOptions: 'Más opciones',
     downloadReportPdf: 'Descargar reporte PDF',
     downloadRulesPdf: 'Descargar reglamento PDF',
     print: 'Imprimir',

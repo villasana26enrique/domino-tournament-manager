@@ -336,30 +336,32 @@ export function HomeScreen({
         </section>
 
         {/* Sidebar Info Cards */}
-        <aside className="space-y-4">
-          <div className="rounded-2xl border border-stone-200 bg-white p-5 shadow-xs sm:p-6">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-100 text-emerald-800">
-              <BookOpen className="h-5 w-5" />
+        <aside className="space-y-3">
+          <div className="rounded-2xl border border-stone-200 bg-white p-4 shadow-xs">
+            <div className="flex items-center gap-2.5">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-100 text-emerald-800">
+                <BookOpen className="h-4 w-4" />
+              </div>
+              <h2 className="text-sm font-semibold text-stone-900">
+                {t.home.sidebarModalitiesTitle}
+              </h2>
             </div>
-            <h2 className="mt-4 text-base font-semibold text-stone-900">
-              {t.home.sidebarModalitiesTitle}
-            </h2>
             <p className="mt-1.5 text-xs leading-relaxed text-stone-600">
               {t.home.sidebarModalitiesDesc}
             </p>
             <button
               type="button"
               onClick={onOpenModalities}
-              className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2 text-xs font-semibold text-emerald-900 transition hover:bg-emerald-100"
+              className="mt-2.5 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-semibold text-emerald-900 transition hover:bg-emerald-100"
             >
               {t.home.viewModalitiesButton}
               <ArrowRight className="h-3.5 w-3.5" />
             </button>
           </div>
 
-          <div className="rounded-2xl border border-stone-200 bg-white p-5 shadow-xs">
+          <div className="rounded-2xl border border-stone-200 bg-white p-4 shadow-xs">
             <div className="flex items-center gap-2.5">
-              <HardDrive className="h-5 w-5 text-emerald-700" />
+              <HardDrive className="h-4 w-4 text-emerald-700" />
               <h2 className="text-sm font-semibold text-stone-900">
                 {t.home.sidebarBackupTitle}
               </h2>
@@ -370,14 +372,14 @@ export function HomeScreen({
             <button
               type="button"
               onClick={onOpenBackup}
-              className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-stone-300 bg-stone-50 px-4 py-2 text-xs font-semibold text-stone-800 transition hover:bg-stone-100"
+              className="mt-2.5 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-stone-300 bg-stone-50 px-3.5 py-2 text-xs font-semibold text-stone-800 transition hover:bg-stone-100"
             >
               <HardDrive className="h-3.5 w-3.5" />
               {t.home.backupButton}
             </button>
           </div>
 
-          <div className="rounded-2xl border border-stone-200 bg-stone-100/70 p-5 text-xs text-stone-600">
+          <div className="rounded-2xl border border-stone-200 bg-stone-100/70 p-4 text-xs text-stone-600">
             <p className="font-semibold text-stone-800">{t.home.sidebarTimeRuleTitle}</p>
             <p className="mt-1 leading-relaxed">{t.home.sidebarTimeRuleDesc}</p>
           </div>
