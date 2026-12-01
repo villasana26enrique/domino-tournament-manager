@@ -1,6 +1,8 @@
 import {
+  generateFixedPairsRules,
   generateTournamentRules,
   type EliminationStagePlan,
+  type FixedPairsFormatAvailability,
   type FormatAvailability,
   type RoundPlanRecommendation,
   type StructuredRulesDocument,
@@ -16,6 +18,14 @@ export function localizeStageName(stageName: string, locale: Locale): string {
   if (stageName === 'Semifinal') return 'Semifinals';
   if (stageName === 'Gran Final') return 'Grand Final';
 
+  const cycleTurnMatch = /^Jornada (\d+) · Turno (\d+)$/.exec(stageName);
+  if (cycleTurnMatch) {
+    return `Round ${cycleTurnMatch[1]} · Turn ${cycleTurnMatch[2]}`;
+  }
+  const cycleMatch = /^Jornada (\d+)$/.exec(stageName);
+  if (cycleMatch) {
+    return `Round ${cycleMatch[1]}`;
+  }
   const roundMatch = /^Ronda (\d+)$/.exec(stageName);
   if (roundMatch) {
     return `Round ${roundMatch[1]}`;
@@ -25,6 +35,34 @@ export function localizeStageName(stageName: string, locale: Locale): string {
     return `Knockout Top ${topMatch[1]}`;
   }
   return stageName;
+}
+
+export function localizeFixedPairsFormatAvailability(
+  option: FixedPairsFormatAvailability,
+  pairCount: number,
+  locale: Locale
+): FixedPairsFormatAvailability {
+  if (locale === 'es') return option;
+  if (option.format === 'round_robin') {
+    const matches = (pairCount * (pairCount - 1)) / 2;
+    return {
+      ...option,
+      title: 'Round Robin (All vs All)',
+      reason: `Every pair faces every other pair exactly once (${matches} matches total), with fair table rotation and balanced byes if N is odd.`
+    };
+  }
+  if (option.format === 'swiss') {
+    return {
+      ...option,
+      title: 'Swiss System',
+      reason: 'Coming soon for Fixed Pairs tournaments.'
+    };
+  }
+  return {
+    ...option,
+    title: 'Single Elimination',
+    reason: 'Coming soon for Fixed Pairs tournaments.'
+  };
 }
 
 export function localizeRuntimeLabel(runtimeLabel: string, locale: Locale): string {
@@ -117,6 +155,30 @@ export function localizeRulesDocument(
   if (locale === 'es') return snapshot;
 
   const p = snapshot.parameters;
+  if (snapshot.modality === 'fixed_pairs') {
+    const pairCount = p.pairCount ?? Math.floor(p.participantCount / 2);
+    const totalMatches = p.totalMatches ?? Math.floor((pairCount * (pairCount - 1)) / 2);
+    const logicalRoundsCount =
+      p.logicalRoundsCount ?? (pairCount % 2 === 0 ? Math.max(1, pairCount - 1) : pairCount);
+
+    return generateFixedPairsRules({
+      pairCount,
+      pairFormationMode: p.pairFormationMode ?? 'manual',
+      schedule: {
+        pairCount,
+        totalMatches,
+        logicalRoundsCount,
+        totalTurns: p.plannedRounds,
+        tablesPerTurn: p.tablesPerRound,
+        byesPerCycle: p.byesPerRound,
+        estimatedDurationMinutes: p.estimatedDurationMinutes,
+        rounds: []
+      },
+      config,
+      locale
+    });
+  }
+
   const syntheticPlan: RoundPlanRecommendation = {
     math: {
       participantCount: p.participantCount,

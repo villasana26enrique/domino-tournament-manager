@@ -1,11 +1,13 @@
 import type {
   CoreLocale,
   EliminationStagePlan,
+  PairFormationMode,
   RoundPlanRecommendation,
   StructuredRuleSection,
   StructuredRulesDocument,
   TournamentConfig
 } from '../domain/types.js';
+import type { FixedPairsSchedule } from '../algorithms/fixed-pairs-scheduler.js';
 
 function localizeStageNameCore(stageName: string, locale: CoreLocale): string {
   if (locale === 'es') return stageName;
@@ -14,6 +16,10 @@ function localizeStageNameCore(stageName: string, locale: CoreLocale): string {
   if (stageName === 'Cuartos de Final') return 'Quarterfinals';
   if (stageName === 'Semifinal') return 'Semifinals';
   if (stageName === 'Gran Final') return 'Grand Final';
+  const cycleTurnMatch = /^Jornada (\d+) · Turno (\d+)$/.exec(stageName);
+  if (cycleTurnMatch) return `Round ${cycleTurnMatch[1]} · Turn ${cycleTurnMatch[2]}`;
+  const cycleMatch = /^Jornada (\d+)$/.exec(stageName);
+  if (cycleMatch) return `Round ${cycleMatch[1]}`;
   const roundMatch = /^Ronda (\d+)$/.exec(stageName);
   if (roundMatch) return `Round ${roundMatch[1]}`;
   const topMatch = /^Eliminatoria Top (\d+)$/.exec(stageName);
@@ -318,6 +324,246 @@ export function generateTournamentRules(
       maxGamesPerPlayer: plan.maxGamesPerPlayer,
       rankingMode: plan.rankingMode,
       schedulingMode: config.schedulingMode,
+      tieResolutionRule: config.tieResolutionRule,
+      finalTieBreaker: config.finalTieBreaker
+    },
+    sections,
+    renderedMarkdown: mdLines.join('\n').trim()
+  };
+}
+
+export function generateFixedPairsRules(input: {
+  pairCount: number;
+  pairFormationMode: PairFormationMode;
+  schedule: FixedPairsSchedule;
+  config: TournamentConfig;
+  locale?: CoreLocale;
+}): StructuredRulesDocument {
+  const locale = input.locale ?? 'es';
+  const { pairCount, pairFormationMode, schedule, config } = input;
+  const roundDurationMinutes = Math.round(config.roundDurationSeconds / 60);
+  const warningMinutesBeforeEnd = Math.round(config.warningBeforeEndSeconds / 60);
+  const hasMultipleTurnsPerCycle = schedule.totalTurns > schedule.logicalRoundsCount;
+
+  if (locale === 'en') {
+    const modalityTitle = 'Fixed Pairs — Round Robin (Everyone Plays Every Other Pair)';
+    const formationText =
+      pairFormationMode === 'random_draw'
+        ? 'Initial pairs were formed via reproducible seeded random draw and locked permanently before play.'
+        : 'Fixed two-player pairs were pre-registered and locked permanently before play.';
+    const byeText =
+      schedule.byesPerCycle === 0
+        ? `Because there are ${pairCount} pairs (even count), every pair plays all ${schedule.logicalRoundsCount} matchdays with zero byes.`
+        : `Because there are ${pairCount} pairs (odd count), 1 pair has a balanced scheduled bye on each of the ${schedule.logicalRoundsCount} matchdays so every pair finishes with the exact same number of games (${pairCount - 1}) and byes (1).`;
+    const tablesText = hasMultipleTurnsPerCycle
+      ? `Physical table cap is ${schedule.tablesPerTurn} simultaneous ${
+          schedule.tablesPerTurn === 1 ? 'table' : 'tables'
+        }, splitting matchdays into ${schedule.totalTurns} conflict-free turns.`
+      : `${schedule.tablesPerTurn} simultaneous ${
+          schedule.tablesPerTurn === 1 ? 'table runs' : 'tables run'
+        } per matchday across ${schedule.logicalRoundsCount} rounds.`;
+
+    const summary = `This tournament features ${pairCount} fixed pairs (${pairCount * 2} players) in ${modalityTitle}. ${schedule.totalMatches} total matches (${pairCount} x (${pairCount} - 1) / 2) will be played across ${schedule.totalTurns} scheduled turns of ${roundDurationMinutes} minutes (estimated duration: ${schedule.estimatedDurationMinutes} minutes).`;
+
+    const sections: StructuredRuleSection[] = [
+      {
+        id: 'format',
+        title: '1. Modality, Pair Formation & Round Robin',
+        items: [
+          `Modality: ${modalityTitle}. Partners stay together throughout the entire championship (2 vs 2 per table).`,
+          formationText,
+          `Total unique matchups: N x (N - 1) / 2 = ${schedule.totalMatches} matches (${pairCount - 1} matches per pair).`,
+          tablesText
+        ]
+      },
+      {
+        id: 'scoring_and_time',
+        title: '2. Round Timer & Scoring',
+        items: [
+          `Each match targets ${config.targetScore} points. Once a pair reaches or exceeds ${config.targetScore} points, their match ends immediately.`,
+          `Actual points scored by both pairs are recorded without capping at ${config.targetScore}.`,
+          `Maximum round/turn time: ${roundDurationMinutes} minutes, with an audiovisual warning ${warningMinutesBeforeEnd} minutes before expiration and a final alarm.`,
+          'When time expires, tables finish only the hand in progress and record exact points: the higher score wins, or equal scores record an official draw (0.5 team points, no sudden death).'
+        ]
+      },
+      {
+        id: 'byes_and_fixed_teams',
+        title: '3. Byes & Fixed Team Integrity',
+        items: [
+          byeText,
+          'No pair ever plays two simultaneous matches, and duplicate matchups or ghost players are never generated.',
+          'Fixed pairs cannot swap partners after confirmation; all remaining matchups follow the locked schedule.'
+        ]
+      },
+      {
+        id: 'ranking',
+        title: '4. Team Standings & Tie-Breakers',
+        items: [
+          'Competition unit is the fixed pair: Win = 1 point, Time Draw = 0.5 points, Loss = 0 points.',
+          'Tie-breaker 1: Highest team match points.',
+          'Tie-breaker 2: Highest total point differential (Points For minus Points Against).',
+          'Tie-breaker 3: Highest total Points For.',
+          'Tie-breaker 4: Direct head-to-head match points among tied pairs.',
+          config.finalTieBreaker === 'shared_title'
+            ? 'Final rule if still tied at 1st place: never broken silently by ID or registration order — co-champion pairs are explicitly declared.'
+            : 'Final rule if still tied at 1st place: never broken silently by ID or registration order — requires an extra playoff match or explicit co-champion declaration.'
+        ]
+      },
+      {
+        id: 'integrity',
+        title: '5. Integrity & Audit Log',
+        items: [
+          'Team standings and the Champion Pair are recomputed from scratch from confirmed match results.',
+          'Every score entry and administrative correction is permanently logged with reason and timestamp.'
+        ]
+      }
+    ];
+
+    const mdLines: string[] = ['# Official Fixed Pairs Tournament Rules', '', summary, ''];
+    for (const section of sections) {
+      mdLines.push(`## ${section.title}`, '');
+      for (const item of section.items) {
+        mdLines.push(`- ${item}`);
+      }
+      mdLines.push('');
+    }
+
+    return {
+      version: '1.2.0',
+      modality: 'fixed_pairs',
+      format: config.format,
+      modalityTitle,
+      summary,
+      parameters: {
+        format: config.format,
+        participantCount: pairCount * 2,
+        pairCount,
+        pairFormationMode,
+        totalMatches: schedule.totalMatches,
+        logicalRoundsCount: schedule.logicalRoundsCount,
+        tablesPerRound: schedule.tablesPerTurn,
+        byesPerRound: schedule.byesPerCycle,
+        plannedRounds: schedule.totalTurns,
+        roundDurationMinutes,
+        warningMinutesBeforeEnd,
+        targetScore: config.targetScore,
+        estimatedDurationMinutes: schedule.estimatedDurationMinutes,
+        equalGamesAchieved: true,
+        minGamesPerPlayer: pairCount - 1,
+        maxGamesPerPlayer: pairCount - 1,
+        rankingMode: 'equal_games',
+        schedulingMode: 'fixed_schedule',
+        tieResolutionRule: config.tieResolutionRule,
+        finalTieBreaker: config.finalTieBreaker
+      },
+      sections,
+      renderedMarkdown: mdLines.join('\n').trim()
+    };
+  }
+
+  const modalityTitle = 'Por parejas fijas — Todos contra todos';
+  const formationText =
+    pairFormationMode === 'random_draw'
+      ? 'Las parejas se formaron mediante sorteo aleatorio reproducible por semilla y quedaron fijas antes de iniciar.'
+      : 'Las parejas fijas fueron inscritas de forma predefinida y permanecen unidas durante todo el campeonato.';
+  const byeText =
+    schedule.byesPerCycle === 0
+      ? `Al ser ${pairCount} parejas (cantidad par), ninguna pareja descansa y todas disputan las ${schedule.logicalRoundsCount} jornadas completas.`
+      : `Al ser ${pairCount} parejas (cantidad impar), descansa 1 pareja por jornada de forma equilibrada: al final de las ${schedule.logicalRoundsCount} jornadas cada pareja juega exactamente ${pairCount - 1} partidas y descansa 1 sola vez.`;
+  const tablesText = hasMultipleTurnsPerCycle
+    ? `Por límite de ${schedule.tablesPerTurn} mesa(s) física(s) simultánea(s), las ${schedule.logicalRoundsCount} jornadas se dividen en ${schedule.totalTurns} turnos consecutivos sin cruces duplicados.`
+    : `Se juegan ${schedule.tablesPerTurn} mesa(s) simultánea(s) por jornada durante ${schedule.logicalRoundsCount} jornadas.`;
+
+  const summary = `Este torneo reúne a ${pairCount} parejas fijas (${pairCount * 2} jugadores) en modalidad ${modalityTitle}. Se disputarán exactamente ${schedule.totalMatches} enfrentamientos (${pairCount} × (${pairCount} − 1) / 2) en ${schedule.totalTurns} turnos de ${roundDurationMinutes} minutos (duración total estimada: ${schedule.estimatedDurationMinutes} minutos).`;
+
+  const sections: StructuredRuleSection[] = [
+    {
+      id: 'format',
+      title: '1. Modalidad, formación de parejas y todos contra todos',
+      items: [
+        `Modalidad: ${modalityTitle}. Cada pareja es una unidad indivisible durante todo el campeonato (2 contra 2 por mesa).`,
+        formationText,
+        `Cobertura completa: N × (N − 1) / 2 = ${schedule.totalMatches} enfrentamientos (${pairCount - 1} partidos por pareja, sin cruces repetidos).`,
+        tablesText
+      ]
+    },
+    {
+      id: 'scoring_and_time',
+      title: '2. Duración de turnos y puntuación',
+      items: [
+        `Cada enfrentamiento tiene un objetivo de ${config.targetScore} puntos. La primera pareja en alcanzar o superar ${config.targetScore} puntos gana inmediatamente la partida.`,
+        `Se anotan los tantos reales completos de ambas parejas, sin recorte al límite de ${config.targetScore}.`,
+        `Tiempo máximo de ronda/turno: ${roundDurationMinutes} minutos, con aviso audiovisual cuando falten ${warningMinutesBeforeEnd} minutos y alarma final al agotarse el tiempo.`,
+        'Al agotarse el tiempo, las mesas activas terminan únicamente la mano en curso y registran los puntos exactos: gana quien tenga más puntos o queda empate oficial (0.5 puntos para cada pareja, sin muerte súbita).'
+      ]
+    },
+    {
+      id: 'byes_and_fixed_teams',
+      title: '3. Descansos e integridad del calendario',
+      items: [
+        byeText,
+        'Ninguna pareja juega dos partidos simultáneos ni enfrenta rivales imaginarios.',
+        'Las parejas no cambian de compañero una vez iniciado el campeonato; el calendario confirmado permanece fijo y persistente.'
+      ]
+    },
+    {
+      id: 'ranking',
+      title: '4. Clasificación por pareja y desempates',
+      items: [
+        'La unidad competitiva es la pareja: Victoria = 1 punto, Empate por tiempo = 0.5 puntos, Derrota = 0 puntos.',
+        'Criterio 1: Mayor cantidad de puntos de clasificación.',
+        'Criterio 2: Mayor diferencia de tantos (Tantos a favor menos Tantos en contra).',
+        'Criterio 3: Mayor cantidad de tantos a favor.',
+        'Criterio 4: Resultado en el enfrentamiento directo entre las parejas igualadas.',
+        config.finalTieBreaker === 'shared_title'
+          ? 'Resolución final en la cima si persiste empate absoluto: nunca se decide por orden de inscripción ni sorteo oculto; se declara empate en el 1.º puesto (título compartido).'
+          : 'Resolución final en la cima si persiste empate absoluto: nunca se decide por orden de inscripción ni sorteo oculto; se señala el empate explícito para partida extra de desempate o proclamación compartida.'
+      ]
+    },
+    {
+      id: 'integrity',
+      title: '5. Integridad y auditoría',
+      items: [
+        'La tabla por parejas y la Pareja Campeona se recalculan siempre desde cero a partir de los resultados confirmados.',
+        'Toda carga o corrección administrativa de marcador queda guardada en el historial de auditoría del torneo.'
+      ]
+    }
+  ];
+
+  const mdLines: string[] = ['# Reglamento Oficial — Torneo por Parejas Fijas', '', summary, ''];
+  for (const section of sections) {
+    mdLines.push(`## ${section.title}`, '');
+    for (const item of section.items) {
+      mdLines.push(`- ${item}`);
+    }
+    mdLines.push('');
+  }
+
+  return {
+    version: '1.2.0',
+    modality: 'fixed_pairs',
+    format: config.format,
+    modalityTitle,
+    summary,
+    parameters: {
+      format: config.format,
+      participantCount: pairCount * 2,
+      pairCount,
+      pairFormationMode,
+      totalMatches: schedule.totalMatches,
+      logicalRoundsCount: schedule.logicalRoundsCount,
+      tablesPerRound: schedule.tablesPerTurn,
+      byesPerRound: schedule.byesPerCycle,
+      plannedRounds: schedule.totalTurns,
+      roundDurationMinutes,
+      warningMinutesBeforeEnd,
+      targetScore: config.targetScore,
+      estimatedDurationMinutes: schedule.estimatedDurationMinutes,
+      equalGamesAchieved: true,
+      minGamesPerPlayer: pairCount - 1,
+      maxGamesPerPlayer: pairCount - 1,
+      rankingMode: 'equal_games',
+      schedulingMode: 'fixed_schedule',
       tieResolutionRule: config.tieResolutionRule,
       finalTieBreaker: config.finalTieBreaker
     },

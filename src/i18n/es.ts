@@ -24,6 +24,19 @@ export const es: Translations = {
       'Inscribe a los jugadores para armar mesas balanceadas, rotar parejas sin repetir, controlar el reloj y tener el reglamento listo.',
     tournamentNameLabel: 'Nombre del torneo',
     tournamentNamePlaceholder: 'Ej. Copa Vecinos del Sábado',
+    modalityLabel: 'Modalidad del torneo',
+    modalityIndividual: 'Individual — compañeros rotativos',
+    modalityFixedPairs: 'Por parejas — compañeros fijos',
+    pairFormationLabel: 'Formación de parejas',
+    pairFormationManual: 'Parejas predefinidas',
+    pairFormationRandom: 'Sorteo aleatorio al inicio',
+    modalityBadgeFixedPairs: 'Parejas fijas',
+    modalityBadgeIndividual: 'Individual',
+    pairsCount: (n: number) => `${n} ${n === 1 ? 'pareja' : 'parejas'}`,
+    formatFixedPairsRoundRobin: 'Todos contra todos',
+    completedMetaFixedPairs: (pairs: number, turns: number) =>
+      `${pairs} parejas · ${turns} ${turns === 1 ? 'turno' : 'turnos'}`,
+    championPairInline: (name: string) => `Pareja campeona: ${name}`,
     createButton: 'Crear torneo',
     activeSectionTitle: 'Torneos activos y borradores',
     recordSingular: 'registro',
@@ -99,21 +112,71 @@ export const es: Translations = {
     freeLimitReached: (max: number) =>
       `Límite gratuito de ${max} jugadores alcanzado. Activa Pro para 17+ jugadores.`,
     upgradeProShort: 'Activar Pro ($10)',
-    proTag: 'Pro'
+    proTag: 'Pro',
+    fixedPairs: {
+      title: 'Registro de parejas fijas',
+      modalityLockedBadge: 'Modalidad: Por parejas fijas',
+      formationLabel: 'Formación de parejas',
+      formationManual: 'Parejas predefinidas',
+      formationRandom: 'Sorteo aleatorio al inicio',
+      needMorePairs: (missing: number) =>
+        `Agrega ${missing} ${missing === 1 ? 'pareja más' : 'parejas más'} (mínimo 2 parejas) para armar el todos contra todos.`,
+      readyBannerTitle: (pairs: number, matches: number, tables: number) =>
+        `${pairs} parejas fijas (${pairs * 2} jugadores) · ${matches} enfrentamientos · hasta ${tables} ${tables === 1 ? 'mesa simultánea' : 'mesas simultáneas'}`,
+      readyBannerHintOdd:
+        'Cantidad impar de parejas: descansa 1 pareja equilibrada por jornada (cada pareja juega N - 1 partidos y descansa una vez).',
+      readyBannerHintEven:
+        'Cantidad par de parejas: todas las parejas juegan en cada jornada sin descansos.',
+      player1Label: 'Jugador 1',
+      player1Placeholder: 'Ej. José',
+      player2Label: 'Jugador 2',
+      player2Placeholder: 'Ej. Pedro',
+      addPairButton: 'Añadir pareja',
+      bulkLabel: 'Pegar lista de parejas',
+      bulkHint: 'Formato: Jugador 1 / Jugador 2',
+      bulkPlaceholder: 'José / Pedro\nLuis / Carlos\nMiguel / Ramón',
+      addBulkPairsButton: 'Agregar parejas en bloque',
+      quickSampleTitle: 'Cargar parejas de prueba',
+      quickSamplePairs: (n: number) => `${n} parejas`,
+      pairsRosterTitle: (n: number) => `Parejas inscritas (${n})`,
+      emptyPairsRoster: 'Todavía no hay parejas registradas.',
+      editPairAria: (name: string) => `Editar pareja ${name}`,
+      removePairAria: (name: string) => `Eliminar pareja ${name}`,
+      randomNeedEvenHint: (count: number) =>
+        count < 4
+          ? `Faltan ${4 - count} jugadores individuales (mínimo 4 y cantidad par) para realizar el sorteo de parejas.`
+          : count % 2 !== 0
+            ? `${count} jugadores inscritos (impar). Agrega 1 jugador más para completar parejas exactas.`
+            : `${count} jugadores listos para sortear ${count / 2} parejas fijas mediante semilla reproducible.`,
+      drawPairsButton: 'Sortear parejas',
+      redrawPairsButton: 'Repetir sorteo',
+      drawSeedHint: (seed: string) => `Sorteo con semilla #${seed} (fijo al confirmar inicio)`,
+      drawnPairsPreviewTitle: (n: number) => `Resultado del sorteo (${n} parejas)`,
+      drawnPairsPendingHint: 'Pulsa “Sortear parejas” para revisar las parejas antes de iniciar, o “Generar torneo” para realizarlo y ver el calendario.'
+    }
   },
   preview: {
     editParticipants: 'Editar participantes',
+    editPairs: 'Editar parejas',
     title: 'Previsualización del torneo',
     subtitlePrefix: 'Revisa la modalidad, las mesas iniciales y el reglamento oficial antes de iniciar',
     regenerateSeed: 'Regenerar sorteo',
     confirmAndStart: 'Confirmar e iniciar torneo',
     formatSectionTitle: 'Modalidad del torneo',
     selectedBadge: 'Seleccionada',
+    comingSoonBadge: 'Próximamente',
     requiresMultipleOf4: 'Requiere múltiplo de 4',
     initialTables: 'Mesas iniciales',
+    tablesPerTurnLabel: 'Mesas por turno',
     activeAndByes: (active: number, byes: number) =>
       `${active} activos · ${byes} ${byes === 1 ? 'descanso' : 'descansos'}`,
+    fixedPairsActiveAndByes: (activePairs: number, byePairs: number) =>
+      `${activePairs} parejas en juego · ${byePairs} descansa(n)`,
     totalRounds: 'Rondas totales',
+    totalMatchdaysAndMatches: (matches: number) => `${matches} enfrentamientos`,
+    turnsSummaryValue: (turns: number) => `${turns}`,
+    turnsDetailHint: (cycles: number, matches: number) =>
+      `${cycles} ${cycles === 1 ? 'jornada' : 'jornadas'} · ${matches} enfrentamientos`,
     roundsAllPlayHint: 'Todos juegan igual (0 descansos)',
     roundsElimHint: 'Hasta Gran Final de 1 partida',
     estimatedDuration: 'Duración estimada',
@@ -127,6 +190,15 @@ export const es: Translations = {
     pointsOption: (pts: number) => `${pts} puntos`,
     roundDurationLabel: 'Duración de ronda',
     minutesOption: (mins: number) => `${mins} minutos`,
+    maxTablesLabel: 'Mesas físicas disponibles',
+    maxTablesUnlimited: 'Sin límite (todas simultáneas)',
+    maxTablesOption: (n: number) => `${n} ${n === 1 ? 'mesa' : 'mesas'}`,
+    finalTieBreakerLabel: 'Desempate final en 1.º puesto',
+    tieBreakerSharedTitle: 'Declarar empate en 1.º puesto (título compartido)',
+    tieBreakerPlayoff: 'Requerir partida extra / título compartido',
+    confirmedPairsTitle: (n: number) => `Parejas fijas confirmadas (${n})`,
+    roundRobinCalendarTitle: (turns: number) => `Calendario completo todos contra todos (${turns} turnos)`,
+    byePairPrefix: 'Descansa:',
     roundsCountLabel: 'Cantidad de rondas',
     roundsOption: (r: number, recommended: boolean) =>
       `${r} rondas${recommended ? ' (Recomendado)' : ''}`,
@@ -160,8 +232,13 @@ export const es: Translations = {
       standings: 'Clasificación',
       bracket: 'Llave',
       participants: 'Participantes',
+      fixedPairsTab: 'Parejas fijas',
       rulesAudit: 'Reglamento y auditoría'
     },
+    fixedPairsHelp:
+      'En torneos por parejas fijas, ambos compañeros permanecen juntos durante todo el todos contra todos sin cambios de pareja.',
+    pairLabel: (num: number) => `Pareja #${num}`,
+    restingPairTitle: (stage: string) => `Pareja que descansa en ${stage}`,
     allMatchesDone: (stage: string) => `Todas las mesas de ${stage} tienen resultado confirmado.`,
     pendingMatches: (count: number) =>
       `Faltan ${count} ${count === 1 ? 'mesa' : 'mesas'} por registrar resultado.`,
@@ -217,6 +294,13 @@ export const es: Translations = {
     shareCardShared: '¡Tarjeta PNG compartida!',
     shareCardError: 'No se pudo generar la imagen en este navegador.',
     finishedBanner: (name: string) => `Torneo finalizado · ${name}`,
+    championPairHeading: '🏆 Pareja campeona',
+    coChampionPairsHeading: '🏆 Empate en 1.º puesto',
+    championPairRecord: (num: number, w: number, d: number, l: number, pts: number, diff: string) =>
+      `Pareja #${num} · ${w}V - ${d}E - ${l}D · ${pts} pts · Dif ${diff} pts`,
+    fixedPairsCountLabel: 'Parejas inscritas',
+    fixedPairsRoundRobinSummary: (pairs: number, cycles: number) =>
+      `${pairs} parejas · ${cycles} ${cycles === 1 ? 'jornada' : 'jornadas'}`,
     individualChampion: 'Campeón Individual',
     championRecord: (num: number, w: number, d: number, l: number, diff: string) =>
       `#${num} · ${w}V - ${d}E - ${l}D · Diferencia ${diff} pts`,
@@ -256,16 +340,19 @@ export const es: Translations = {
     elimTitle: 'Individual con parejas rotativas — Clasificatoria + Eliminaciones',
     elimDesc:
       'Disponible para cualquier cantidad desde 4 jugadores. Inicia con 2 rondas clasificatorias (si no es múltiplo de 4, quienes descansan al azar en R1 tienen pase libre y juegan R2), corta a múltiplo exacto de 4 (16 → 8 → 4) con 0 descansos y cierra con una Gran Final de 1 sola partida.',
+    fixedPairsTitle: 'Por parejas fijas — Todos contra todos',
+    fixedPairsDesc:
+      'Parejas permanentes formadas manualmente o mediante sorteo aleatorio reproducible por semilla. Cada pareja enfrenta exactamente una vez a las demás (N × (N − 1) / 2 partidos) con tabla por pareja y Pareja Campeona.',
     plannedHeading: 'Próximamente',
     plannedBadge: 'Prevista',
     plannedItems: [
       {
-        title: 'Parejas fijas',
-        desc: 'Los equipos de dos jugadores permanecen juntos durante todo el campeonato.'
+        title: 'Parejas fijas — Sistema suizo',
+        desc: 'Emparejamientos competitivos según la clasificación por pareja para torneos numerosos.'
       },
       {
-        title: 'Sistema suizo extendido',
-        desc: 'Emparejamientos competitivos puros para eventos largos de clubes.'
+        title: 'Parejas fijas — Eliminación directa',
+        desc: 'Cuadro de llaves directas entre parejas permanentes.'
       },
       {
         title: 'Ligas y ranking histórico',
@@ -354,6 +441,7 @@ export const es: Translations = {
   standings: {
     pos: 'Pos',
     player: 'Jugador',
+    pair: 'Pareja',
     gp: 'PJ',
     w: 'V',
     d: 'E',

@@ -1,5 +1,11 @@
 export type CoreLocale = 'en' | 'es';
 
+export type TournamentModality = 'individual_rotating_pairs' | 'fixed_pairs';
+
+export type PairFormationMode = 'manual' | 'random_draw';
+
+export type FixedPairsFormat = 'round_robin' | 'swiss' | 'single_elimination';
+
 export type TournamentFormat = 'rounds_all_play' | 'qualifying_elimination';
 
 export type RoundPhase = 'regular' | 'qualifying' | 'elimination' | 'final';
@@ -71,6 +77,22 @@ export interface FormatAvailability {
   reason: string;
 }
 
+export interface FixedPairsFormatAvailability {
+  format: FixedPairsFormat;
+  title: string;
+  available: boolean;
+  recommended: boolean;
+  reason: string;
+}
+
+export interface FixedPair {
+  id: string;
+  number: number;
+  playerIds: [string, string];
+  displayName: string;
+  status: 'active' | 'withdrawn';
+}
+
 export interface EliminationStagePlan {
   roundNumber: number;
   phase: RoundPhase;
@@ -136,6 +158,8 @@ export interface GeneratedMatch {
   tableNumber: number;
   pairA: [string, string];
   pairB: [string, string];
+  pairAId?: string;
+  pairBId?: string;
 }
 
 export interface RecordedMatch extends GeneratedMatch {
@@ -164,8 +188,11 @@ export interface GeneratedRound {
   roundNumber: number;
   phase?: RoundPhase;
   stageName?: string;
+  cycleNumber?: number;
+  turnNumber?: number;
   matches: GeneratedMatch[];
   byes: string[];
+  byePairIds?: string[];
   metrics: FairnessMetrics;
   explanations: string[];
 }
@@ -174,8 +201,11 @@ export interface CompletedRound {
   roundNumber: number;
   phase?: RoundPhase;
   stageName?: string;
+  cycleNumber?: number;
+  turnNumber?: number;
   matches: RecordedMatch[];
   byes: string[];
+  byePairIds?: string[];
   eliminatedParticipantIds?: string[];
   metrics: FairnessMetrics;
   explanations: string[];
@@ -220,6 +250,32 @@ export interface FinalChampionSummary {
   decidedByTieBreak: boolean;
 }
 
+export interface FixedPairStandingRow {
+  rank: number;
+  isTied: boolean;
+  pairId: string;
+  pairNumber: number;
+  displayName: string;
+  memberNames: [string, string];
+  gamesPlayed: number;
+  wins: number;
+  draws: number;
+  losses: number;
+  matchPoints: number;
+  winRate: number;
+  pointsFor: number;
+  pointsAgainst: number;
+  pointDiff: number;
+  byes: number;
+}
+
+export interface FixedPairChampionSummary {
+  champions: FixedPairStandingRow[];
+  isSharedTitle: boolean;
+  finalTieBreaker: FinalTieBreakerRule;
+  resolutionNote: string;
+}
+
 export interface StructuredRuleSection {
   id: string;
   title: string;
@@ -228,13 +284,17 @@ export interface StructuredRuleSection {
 
 export interface StructuredRulesDocument {
   version: string;
-  modality: 'individual_rotating_pairs';
+  modality: TournamentModality;
   format: TournamentFormat;
   modalityTitle: string;
   summary: string;
   parameters: {
     format: TournamentFormat;
     participantCount: number;
+    pairCount?: number;
+    pairFormationMode?: PairFormationMode;
+    totalMatches?: number;
+    logicalRoundsCount?: number;
     tablesPerRound: number;
     byesPerRound: number;
     plannedRounds: number;
@@ -256,6 +316,14 @@ export interface StructuredRulesDocument {
 
 export interface TournamentPlan {
   seed: string;
+  modality?: TournamentModality;
+  pairFormationMode?: PairFormationMode;
+  fixedPairsFormat?: FixedPairsFormat;
+  fixedPairsFormats?: FixedPairsFormatAvailability[];
+  fixedPairs?: FixedPair[];
+  totalMatches?: number;
+  logicalRoundsCount?: number;
+  fixedPairsSchedule?: GeneratedRound[];
   format: TournamentFormat;
   config: TournamentConfig;
   availableFormats: FormatAvailability[];

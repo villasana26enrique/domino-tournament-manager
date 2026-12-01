@@ -9,8 +9,14 @@ import {
   Sun,
   X
 } from 'lucide-react';
-import type { MatchEndReason, TournamentConfig, TournamentPlan } from '../core/index.js';
-import type { TournamentRecord } from '../application/ports/tournament-repository.js';
+import type {
+  MatchEndReason,
+  PairFormationMode,
+  TournamentConfig,
+  TournamentModality,
+  TournamentPlan
+} from '../core/index.js';
+import { getTournamentModality, type TournamentRecord } from '../application/ports/tournament-repository.js';
 import type { TournamentService } from '../application/tournament-service.js';
 import { I18nProvider, useI18n } from '../i18n/context.js';
 import type { Locale } from '../i18n/locale.js';
@@ -234,6 +240,11 @@ function AppContent({
     return service.computeStandingsForRecord(current);
   }, [current, service]);
 
+  const liveFixedPairStandings = useMemo(() => {
+    if (!current || getTournamentModality(current) !== 'fixed_pairs') return [];
+    return service.computeFixedPairStandingsForRecord(current);
+  }, [current, service]);
+
   async function runAction<T>(fn: () => Promise<T>): Promise<T | null> {
     setBusy(true);
     setErrorMessage(null);
@@ -257,8 +268,14 @@ function AppContent({
     setScreen(target);
   }
 
-  async function handleCreateTournament(name: string) {
-    const created = await runAction(() => service.createDraft(name));
+  async function handleCreateTournament(
+    name: string,
+    options?: {
+      modality?: TournamentModality;
+      pairFormationMode?: PairFormationMode;
+    }
+  ) {
+    const created = await runAction(() => service.createDraft(name, options));
     if (!created) return;
     setCurrent(created);
     setPreviewPlan(null);
@@ -353,10 +370,87 @@ function AppContent({
     }
   }
 
+  async function handleSetPairFormationMode(mode: PairFormationMode) {
+    if (!current) return;
+    const updated = await runAction(() => service.setPairFormationMode(current.id, mode));
+    if (updated) {
+      setCurrent(updated);
+      await refreshList();
+    }
+  }
+
+  async function handleAddFixedPair(player1Name: string, player2Name: string) {
+    if (!current) return;
+    if (!hasProAccess && current.participants.length + 2 > FREE_MAX_PLAYERS) {
+      openProModal('player_limit');
+      return;
+    }
+    const updated = await runAction(() =>
+      service.addFixedPair(current.id, player1Name, player2Name)
+    );
+    if (updated) {
+      setCurrent(updated);
+      await refreshList();
+    }
+  }
+
+  async function handleAddFixedPairsBulk(rawLines: string) {
+    if (!current) return;
+    const incomingLines = rawLines
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .filter((line) => line.length > 0).length;
+    if (!hasProAccess && current.participants.length + incomingLines * 2 > FREE_MAX_PLAYERS) {
+      openProModal('player_limit');
+      return;
+    }
+    const updated = await runAction(() => service.addFixedPairsBulk(current.id, rawLines));
+    if (updated) {
+      setCurrent(updated);
+      await refreshList();
+    }
+  }
+
+  async function handleUpdateFixedPair(pairId: string, player1Name: string, player2Name: string) {
+    if (!current) return;
+    const updated = await runAction(() =>
+      service.updateFixedPair(current.id, pairId, player1Name, player2Name)
+    );
+    if (updated) {
+      setCurrent(updated);
+      await refreshList();
+    }
+  }
+
+  async function handleRemoveFixedPair(pairId: string) {
+    if (!current) return;
+    const updated = await runAction(() => service.removeFixedPair(current.id, pairId));
+    if (updated) {
+      setCurrent(updated);
+      await refreshList();
+    }
+  }
+
+  async function handleDrawFixedPairs(regenerateSeed = false) {
+    if (!current) return;
+    const updated = await runAction(() =>
+      service.generateRandomFixedPairs(current.id, { regenerateSeed })
+    );
+    if (updated) {
+      setCurrent(updated);
+      await refreshList();
+    }
+  }
+
   async function handleGoToPreview() {
     if (!current) return;
     const plan = await runAction(() => service.previewTournament(current.id));
     if (plan) {
+      const refreshed = await service.getTournament(current.id);
+      if (refreshed) {
+        setCurrent(refreshed);
+        await refreshList();
+      }
       setPreviewPlan(plan);
       setScreen('preview');
     }
@@ -666,6 +760,12 @@ function AppContent({
             onAddBulk={handleAddBulk}
             onUpdateParticipant={handleUpdateParticipant}
             onRemoveParticipant={handleRemoveParticipant}
+            onSetPairFormationMode={handleSetPairFormationMode}
+            onAddFixedPair={handleAddFixedPair}
+            onAddFixedPairsBulk={handleAddFixedPairsBulk}
+            onUpdateFixedPair={handleUpdateFixedPair}
+            onRemoveFixedPair={handleRemoveFixedPair}
+            onDrawFixedPairs={handleDrawFixedPairs}
             onGoToPreview={handleGoToPreview}
             onOpenProModal={(reason) => openProModal(reason)}
           />
@@ -689,6 +789,7 @@ function AppContent({
           <ActiveTournamentScreen
             tournament={current}
             standings={liveStandings}
+            fixedPairStandings={liveFixedPairStandings}
             busy={busy}
             isPro={hasProAccess}
             {...(effectiveBranding ? { clubBranding: effectiveBranding } : {})}
@@ -710,6 +811,7 @@ function AppContent({
           <CompletedTournamentScreen
             tournament={current}
             standings={liveStandings}
+            fixedPairStandings={liveFixedPairStandings}
             isPro={hasProAccess}
             {...(effectiveBranding ? { clubBranding: effectiveBranding } : {})}
             onBackHome={() => setScreen('home')}

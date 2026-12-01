@@ -9,7 +9,11 @@ import {
   Trash2,
   Users
 } from 'lucide-react';
-import type { TournamentRecord } from '../../application/ports/tournament-repository.js';
+import type { PairFormationMode, TournamentModality } from '../../core/index.js';
+import {
+  getTournamentModality,
+  type TournamentRecord
+} from '../../application/ports/tournament-repository.js';
 import { useI18n } from '../../i18n/context.js';
 
 interface HomeScreenProps {
@@ -17,7 +21,13 @@ interface HomeScreenProps {
   busy: boolean;
   isPro: boolean;
   showProCard?: boolean;
-  onCreateTournament: (name: string) => Promise<void>;
+  onCreateTournament: (
+    name: string,
+    options?: {
+      modality?: TournamentModality;
+      pairFormationMode?: PairFormationMode;
+    }
+  ) => Promise<void>;
   onOpenTournament: (tournament: TournamentRecord) => void;
   onRequestDeleteTournament: (tournament: TournamentRecord) => void;
   onOpenBackup: () => void;
@@ -47,11 +57,16 @@ export function HomeScreen({
 }: HomeScreenProps) {
   const { t } = useI18n();
   const [name, setName] = useState('');
+  const [modality, setModality] = useState<TournamentModality>('individual_rotating_pairs');
+  const [pairFormationMode, setPairFormationMode] = useState<PairFormationMode>('manual');
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     if (!name.trim()) return;
-    await onCreateTournament(name);
+    await onCreateTournament(name, {
+      modality,
+      ...(modality === 'fixed_pairs' ? { pairFormationMode } : {})
+    });
     setName('');
   }
 
@@ -93,6 +108,77 @@ export function HomeScreen({
               maxLength={80}
               className="w-full rounded-xl border border-white/20 bg-white px-4 py-2.5 text-sm text-stone-900 placeholder:text-stone-400 focus:border-emerald-300 focus:outline-none focus:ring-2 focus:ring-emerald-300/40"
             />
+
+            <div className="space-y-1.5">
+              <p className="text-xs font-semibold text-emerald-100">{t.home.modalityLabel}</p>
+              <div
+                role="radiogroup"
+                aria-label={t.home.modalityLabel}
+                className="grid gap-1.5 sm:grid-cols-2"
+              >
+                {(
+                  [
+                    { id: 'individual_rotating_pairs', label: t.home.modalityIndividual },
+                    { id: 'fixed_pairs', label: t.home.modalityFixedPairs }
+                  ] as const
+                ).map((opt) => {
+                  const active = modality === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={active}
+                      onClick={() => setModality(opt.id)}
+                      className={`rounded-xl border px-3 py-2 text-left text-xs font-semibold transition ${
+                        active
+                          ? 'border-amber-300 bg-amber-400 text-stone-950 shadow-xs'
+                          : 'border-white/20 bg-white/10 text-white hover:bg-white/20'
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {modality === 'fixed_pairs' && (
+              <div className="space-y-1.5">
+                <p className="text-xs font-semibold text-emerald-100">{t.home.pairFormationLabel}</p>
+                <div
+                  role="radiogroup"
+                  aria-label={t.home.pairFormationLabel}
+                  className="grid grid-cols-2 gap-1.5"
+                >
+                  {(
+                    [
+                      { id: 'manual', label: t.home.pairFormationManual },
+                      { id: 'random_draw', label: t.home.pairFormationRandom }
+                    ] as const
+                  ).map((opt) => {
+                    const active = pairFormationMode === opt.id;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        role="radio"
+                        aria-checked={active}
+                        onClick={() => setPairFormationMode(opt.id)}
+                        className={`rounded-xl border px-3 py-2 text-left text-xs font-semibold transition ${
+                          active
+                            ? 'border-emerald-200 bg-white text-emerald-950 shadow-xs'
+                            : 'border-white/20 bg-white/10 text-white hover:bg-white/20'
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
             <button
               type="submit"
               disabled={busy || name.trim().length === 0}
@@ -125,7 +211,10 @@ export function HomeScreen({
             </div>
           ) : (
             <div className="space-y-3">
-              {activeOrDraft.map((item) => (
+              {activeOrDraft.map((item) => {
+                const isFixedPairs = getTournamentModality(item) === 'fixed_pairs';
+                const pairsCount = item.fixedPairs?.length ?? Math.floor(item.participants.length / 2);
+                return (
                 <article
                   key={item.id}
                   className="flex flex-col justify-between gap-4 rounded-2xl border border-stone-200 bg-white p-4 shadow-xs transition hover:border-emerald-300 sm:flex-row sm:items-center sm:p-5"
@@ -138,17 +227,26 @@ export function HomeScreen({
                       >
                         {t.home.status[item.status]}
                       </span>
+                      {isFixedPairs && (
+                        <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">
+                          {t.home.modalityBadgeFixedPairs}
+                        </span>
+                      )}
                     </div>
                     <div className="flex flex-wrap items-center gap-4 text-xs text-stone-500">
                       <span className="inline-flex items-center gap-1">
                         <Users className="h-3.5 w-3.5" />
-                        {t.home.participantsCount(item.participants.length)}
+                        {isFixedPairs
+                          ? t.home.pairsCount(pairsCount)
+                          : t.home.participantsCount(item.participants.length)}
                       </span>
                       <span className="inline-flex items-center gap-1">
                         <CalendarDays className="h-3.5 w-3.5" />
-                        {item.config.format === 'rounds_all_play'
-                          ? t.home.formatRounds
-                          : t.home.formatElimination}
+                        {isFixedPairs
+                          ? t.home.formatFixedPairsRoundRobin
+                          : item.config.format === 'rounds_all_play'
+                            ? t.home.formatRounds
+                            : t.home.formatElimination}
                       </span>
                     </div>
                   </div>
@@ -175,7 +273,8 @@ export function HomeScreen({
                     </button>
                   </div>
                 </article>
-              ))}
+                );
+              })}
             </div>
           )}
 
@@ -184,15 +283,31 @@ export function HomeScreen({
               <h2 className="text-lg font-semibold text-stone-900">
                 {t.home.completedSectionTitle}
               </h2>
-              {completed.map((item) => (
+              {completed.map((item) => {
+                const isFixedPairs = getTournamentModality(item) === 'fixed_pairs';
+                const pairsCount = item.fixedPairs?.length ?? Math.floor(item.participants.length / 2);
+                const champNames = item.fixedPairChampion?.champions
+                  .map((c) => c.displayName)
+                  .join(' · ');
+                return (
                 <article
                   key={item.id}
                   className="flex flex-col justify-between gap-3 rounded-2xl border border-stone-200 bg-white px-5 py-4 sm:flex-row sm:items-center"
                 >
                   <div>
-                    <h3 className="text-sm font-semibold text-stone-900">{item.name}</h3>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h3 className="text-sm font-semibold text-stone-900">{item.name}</h3>
+                      {isFixedPairs && (
+                        <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-800">
+                          {t.home.modalityBadgeFixedPairs}
+                        </span>
+                      )}
+                    </div>
                     <p className="text-xs text-stone-500">
-                      {t.home.completedMeta(item.participants.length, item.plannedRounds)}
+                      {isFixedPairs
+                        ? t.home.completedMetaFixedPairs(pairsCount, item.plannedRounds)
+                        : t.home.completedMeta(item.participants.length, item.plannedRounds)}
+                      {isFixedPairs && champNames ? ` · ${t.home.championPairInline(champNames)}` : ''}
                     </p>
                   </div>
                   <div className="flex items-center gap-2">
@@ -214,7 +329,8 @@ export function HomeScreen({
                     </button>
                   </div>
                 </article>
-              ))}
+                );
+              })}
             </div>
           )}
         </section>

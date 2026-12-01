@@ -1,18 +1,24 @@
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
-import type {
-  CoreLocale,
-  StandingRow,
-  StructuredRulesDocument,
-  TournamentStatistics
+import {
+  resolveFixedPairChampion,
+  type CoreLocale,
+  type FixedPairStandingRow,
+  type StandingRow,
+  type StructuredRulesDocument,
+  type TournamentStatistics
 } from '../core/index.js';
-import type { TournamentRecord } from '../application/ports/tournament-repository.js';
+import {
+  getTournamentModality,
+  type TournamentRecord
+} from '../application/ports/tournament-repository.js';
 import { localizeStageName } from '../i18n/domain-labels.js';
 import type { ClubBranding } from './club-branding-store.js';
 
 export interface PdfExportOptions {
   isPro?: boolean;
   clubBranding?: ClubBranding;
+  fixedPairStandings?: readonly FixedPairStandingRow[];
 }
 
 function resolveLogoFormat(dataUrl: string): 'PNG' | 'JPEG' | 'WEBP' | null {
@@ -222,20 +228,32 @@ export function generateFinalReportPdfBytes(
     margin,
     36
   );
+  const isFixedPairs = getTournamentModality(tournament) === 'fixed_pairs';
+  const teamStandings = options?.fixedPairStandings ?? [];
+  const pairCount = tournament.fixedPairs?.length ?? teamStandings.length;
+
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(10);
-  const formatLabel = isEn
-    ? tournament.config.format === 'rounds_all_play'
-      ? 'Fixed Rounds (Everyone plays)'
-      : 'Qualifying + Knockouts to the Final'
-    : tournament.config.format === 'rounds_all_play'
-      ? 'Por rondas (todos juegan)'
-      : 'Clasificatoria con eliminaciones hasta la Final';
+  const formatLabel = isFixedPairs
+    ? isEn
+      ? 'Fixed Pairs - Round Robin'
+      : 'Parejas fijas - Todos contra todos'
+    : isEn
+      ? tournament.config.format === 'rounds_all_play'
+        ? 'Fixed Rounds (Everyone plays)'
+        : 'Qualifying + Knockouts to the Final'
+      : tournament.config.format === 'rounds_all_play'
+        ? 'Por rondas (todos juegan)'
+        : 'Clasificatoria con eliminaciones hasta la Final';
   doc.text(
     sanitizePdfText(
-      isEn
-        ? `${formatLabel} | ${tournament.participants.length} players | ${tournament.plannedRounds} rounds`
-        : `${formatLabel} | ${tournament.participants.length} participantes | ${tournament.plannedRounds} rondas`
+      isFixedPairs
+        ? isEn
+          ? `${formatLabel} | ${pairCount} pairs | ${tournament.plannedRounds} turns`
+          : `${formatLabel} | ${pairCount} parejas | ${tournament.plannedRounds} turnos`
+        : isEn
+          ? `${formatLabel} | ${tournament.participants.length} players | ${tournament.plannedRounds} rounds`
+          : `${formatLabel} | ${tournament.participants.length} participantes | ${tournament.plannedRounds} rondas`
     ),
     margin,
     56
@@ -249,37 +267,79 @@ export function generateFinalReportPdfBytes(
   y = 108;
   doc.setTextColor(28, 25, 23);
 
-  const topChamp = tournament.finalChampion?.individualChampion ?? standings[0];
-  if (topChamp) {
-    doc.setFont('helvetica', 'bold');
-    doc.setFontSize(12);
-    const diffStr = topChamp.pointDiff >= 0 ? `+${topChamp.pointDiff}` : String(topChamp.pointDiff);
-    doc.text(
-      sanitizePdfText(
-        isEn
-          ? `Individual Champion: #${topChamp.participantNumber} ${topChamp.displayName} (${topChamp.wins}W-${topChamp.draws}D-${topChamp.losses}L, Diff ${diffStr})`
-          : `Campeon Individual: #${topChamp.participantNumber} ${topChamp.displayName} (${topChamp.wins}V-${topChamp.draws}E-${topChamp.losses}D, Dif ${diffStr})`
-      ),
-      margin,
-      y
-    );
-    y += 18;
-  }
+  if (isFixedPairs) {
+    const pairChampion =
+      tournament.fixedPairChampion ??
+      resolveFixedPairChampion(teamStandings, tournament.config.finalTieBreaker, locale);
+    if (pairChampion && pairChampion.champions.length > 0) {
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(12);
+      if (!pairChampion.isSharedTitle) {
+        const champ = pairChampion.champions[0]!;
+        const diffStr = champ.pointDiff >= 0 ? `+${champ.pointDiff}` : String(champ.pointDiff);
+        doc.text(
+          sanitizePdfText(
+            isEn
+              ? `Champion Pair: #${champ.pairNumber} ${champ.displayName} (${champ.wins}W-${champ.draws}D-${champ.losses}L, Diff ${diffStr})`
+              : `Pareja campeona: #${champ.pairNumber} ${champ.displayName} (${champ.wins}V-${champ.draws}E-${champ.losses}D, Dif ${diffStr})`
+          ),
+          margin,
+          y
+        );
+        y += 18;
+      } else {
+        const names = pairChampion.champions.map((c) => `#${c.pairNumber} ${c.displayName}`).join(' & ');
+        doc.text(
+          sanitizePdfText(
+            isEn ? `1st Place Tie: ${names}` : `Empate en 1.o puesto: ${names}`
+          ),
+          margin,
+          y
+        );
+        y += 14;
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(9.5);
+        const noteLines = doc.splitTextToSize(
+          sanitizePdfText(pairChampion.resolutionNote),
+          pageWidth - margin * 2
+        ) as string[];
+        doc.text(noteLines, margin, y);
+        y += noteLines.length * 12 + 8;
+      }
+    }
+  } else {
+    const topChamp = tournament.finalChampion?.individualChampion ?? standings[0];
+    if (topChamp) {
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(12);
+      const diffStr = topChamp.pointDiff >= 0 ? `+${topChamp.pointDiff}` : String(topChamp.pointDiff);
+      doc.text(
+        sanitizePdfText(
+          isEn
+            ? `Individual Champion: #${topChamp.participantNumber} ${topChamp.displayName} (${topChamp.wins}W-${topChamp.draws}D-${topChamp.losses}L, Diff ${diffStr})`
+            : `Campeon Individual: #${topChamp.participantNumber} ${topChamp.displayName} (${topChamp.wins}V-${topChamp.draws}E-${topChamp.losses}D, Dif ${diffStr})`
+        ),
+        margin,
+        y
+      );
+      y += 18;
+    }
 
-  if (tournament.finalChampion) {
-    const fc = tournament.finalChampion;
-    doc.setFont('helvetica', 'normal');
-    doc.setFontSize(10);
-    doc.text(
-      sanitizePdfText(
-        isEn
-          ? `Grand Final Winning Pair (${fc.finalMatch.pairAScore} - ${fc.finalMatch.pairBScore}): ${fc.winningPair[0].displayName} & ${fc.winningPair[1].displayName}`
-          : `Pareja Ganadora de la Final (${fc.finalMatch.pairAScore} - ${fc.finalMatch.pairBScore}): ${fc.winningPair[0].displayName} & ${fc.winningPair[1].displayName}`
-      ),
-      margin,
-      y
-    );
-    y += 18;
+    if (tournament.finalChampion) {
+      const fc = tournament.finalChampion;
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(10);
+      doc.text(
+        sanitizePdfText(
+          isEn
+            ? `Grand Final Winning Pair (${fc.finalMatch.pairAScore} - ${fc.finalMatch.pairBScore}): ${fc.winningPair[0].displayName} & ${fc.winningPair[1].displayName}`
+            : `Pareja Ganadora de la Final (${fc.finalMatch.pairAScore} - ${fc.finalMatch.pairBScore}): ${fc.winningPair[0].displayName} & ${fc.winningPair[1].displayName}`
+        ),
+        margin,
+        y
+      );
+      y += 18;
+    }
   }
 
   // Stats summary block
@@ -322,24 +382,43 @@ export function generateFinalReportPdfBytes(
     headStyles: { fillColor: [6, 78, 59], textColor: 255, fontSize: 8.5 },
     bodyStyles: { fontSize: 8.5 },
     head: [
-      isEn
-        ? ['Pos', 'Player', 'GP', 'W', 'D', 'L', 'Pts', 'Win%', 'PF', 'PA', 'Diff', 'Byes']
-        : ['Pos', 'Jugador', 'PJ', 'V', 'E', 'D', 'Pts', '% Efect', 'PF', 'PC', 'Dif', 'Desc']
+      isFixedPairs
+        ? isEn
+          ? ['Pos', 'Pair', 'GP', 'W', 'D', 'L', 'Pts', 'Win%', 'PF', 'PA', 'Diff', 'Byes']
+          : ['Pos', 'Pareja', 'PJ', 'V', 'E', 'D', 'Pts', '% Efect', 'TF', 'TC', 'Dif', 'Desc']
+        : isEn
+          ? ['Pos', 'Player', 'GP', 'W', 'D', 'L', 'Pts', 'Win%', 'PF', 'PA', 'Diff', 'Byes']
+          : ['Pos', 'Jugador', 'PJ', 'V', 'E', 'D', 'Pts', '% Efect', 'PF', 'PC', 'Dif', 'Desc']
     ],
-    body: standings.map((r) => [
-      `${r.rank}${r.isTied ? '=' : ''}`,
-      sanitizePdfText(`#${r.participantNumber} ${r.displayName}`),
-      String(r.gamesPlayed),
-      String(r.wins),
-      String(r.draws),
-      String(r.losses),
-      String(r.matchPoints),
-      `${(r.winRate * 100).toFixed(1)}%`,
-      String(r.pointsFor),
-      String(r.pointsAgainst),
-      r.pointDiff > 0 ? `+${r.pointDiff}` : String(r.pointDiff),
-      String(r.byes)
-    ])
+    body: isFixedPairs
+      ? teamStandings.map((r) => [
+          `${r.rank}${r.isTied ? '=' : ''}`,
+          sanitizePdfText(`#${r.pairNumber} ${r.displayName}`),
+          String(r.gamesPlayed),
+          String(r.wins),
+          String(r.draws),
+          String(r.losses),
+          String(r.matchPoints),
+          `${(r.winRate * 100).toFixed(1)}%`,
+          String(r.pointsFor),
+          String(r.pointsAgainst),
+          r.pointDiff > 0 ? `+${r.pointDiff}` : String(r.pointDiff),
+          String(r.byes)
+        ])
+      : standings.map((r) => [
+          `${r.rank}${r.isTied ? '=' : ''}`,
+          sanitizePdfText(`#${r.participantNumber} ${r.displayName}`),
+          String(r.gamesPlayed),
+          String(r.wins),
+          String(r.draws),
+          String(r.losses),
+          String(r.matchPoints),
+          `${(r.winRate * 100).toFixed(1)}%`,
+          String(r.pointsFor),
+          String(r.pointsAgainst),
+          r.pointDiff > 0 ? `+${r.pointDiff}` : String(r.pointDiff),
+          String(r.byes)
+        ])
   });
 
   const lastTableY =
@@ -347,9 +426,17 @@ export function generateFinalReportPdfBytes(
   let nextY = lastTableY + 22;
 
   const participantById = new Map(tournament.participants.map((p) => [p.id, p]));
+  const pairById = new Map((tournament.fixedPairs ?? []).map((pair) => [pair.id, pair]));
   const nameOf = (id: string) => {
     const p = participantById.get(id);
     return p ? `#${p.number} ${p.displayName}` : id;
+  };
+  const pairLabelOf = (pairId: string | undefined, playerIds: [string, string]) => {
+    if (isFixedPairs && pairId) {
+      const pair = pairById.get(pairId);
+      if (pair) return `#${pair.number} ${pair.displayName}`;
+    }
+    return `${nameOf(playerIds[0])} & ${nameOf(playerIds[1])}`;
   };
 
   if (nextY > doc.internal.pageSize.getHeight() - 80) {
@@ -368,8 +455,8 @@ export function generateFinalReportPdfBytes(
       matchRows.push([
         sanitizePdfText(localizeStageName(round.stageName, locale)),
         isEn ? `Table ${m.tableNumber}` : `Mesa ${m.tableNumber}`,
-        sanitizePdfText(`${nameOf(m.pairA[0])} & ${nameOf(m.pairA[1])}`),
-        sanitizePdfText(`${nameOf(m.pairB[0])} & ${nameOf(m.pairB[1])}`),
+        sanitizePdfText(pairLabelOf(m.pairAId, m.pairA)),
+        sanitizePdfText(pairLabelOf(m.pairBId, m.pairB)),
         m.status === 'completed'
           ? `${m.pairAScore} - ${m.pairBScore}`
           : isEn
