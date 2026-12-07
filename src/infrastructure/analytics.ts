@@ -1,3 +1,4 @@
+import type { PairFormationMode, TournamentModality } from '../core/domain/types.js';
 import { isTauriRuntime } from './runtime-repository.js';
 
 export const ANALYTICS_CONSENT_STORAGE_KEY = 'domino_tm_analytics_consent_v1';
@@ -7,6 +8,76 @@ export const PENDING_CTA_MAX_AGE_MS = 30_000;
 export type AnalyticsConsentStatus = 'granted' | 'denied' | 'unset';
 export type AnalyticsLanguage = 'es' | 'en';
 export type CreateTournamentCtaLocation = 'hero' | 'bottom_cta' | 'guide_cta';
+export type PlayerCountBucket = '0-8' | '9-16' | '17-32' | '33+';
+export type PdfExportType = 'rules' | 'final_report';
+
+/**
+ * Product-funnel milestones sent to GA4 so they can be marked as key events.
+ * Only enum-like values and coarse numbers are allowed: never tournament,
+ * player or club names.
+ */
+export type AnalyticsKeyEvent =
+  | { name: 'tournament_created'; modality: TournamentModality; pairFormationMode?: PairFormationMode }
+  | { name: 'tournament_started'; modality: TournamentModality; playerCount: number }
+  | { name: 'tournament_completed'; modality: TournamentModality; roundsPlayed: number }
+  | { name: 'pdf_exported'; pdfType: PdfExportType };
+
+const ALLOWED_MODALITIES: ReadonlySet<string> = new Set<TournamentModality>([
+  'individual_rotating_pairs',
+  'fixed_pairs'
+]);
+const ALLOWED_PAIR_FORMATION_MODES: ReadonlySet<string> = new Set<PairFormationMode>([
+  'manual',
+  'random_draw'
+]);
+const ALLOWED_PDF_TYPES: ReadonlySet<string> = new Set<PdfExportType>(['rules', 'final_report']);
+
+export function bucketPlayerCount(count: number): PlayerCountBucket {
+  if (!Number.isFinite(count) || count <= 8) return '0-8';
+  if (count <= 16) return '9-16';
+  if (count <= 32) return '17-32';
+  return '33+';
+}
+
+function pickAllowed(value: unknown, allowed: ReadonlySet<string>): string | undefined {
+  return typeof value === 'string' && allowed.has(value) ? value : undefined;
+}
+
+function buildKeyEventParams(event: AnalyticsKeyEvent): Record<string, unknown> | null {
+  switch (event.name) {
+    case 'tournament_created': {
+      const modality = pickAllowed(event.modality, ALLOWED_MODALITIES);
+      const mode =
+        modality === 'fixed_pairs'
+          ? pickAllowed(event.pairFormationMode, ALLOWED_PAIR_FORMATION_MODES)
+          : undefined;
+      return {
+        ...(modality ? { modality } : {}),
+        ...(mode ? { pair_formation_mode: mode } : {})
+      };
+    }
+    case 'tournament_started': {
+      const modality = pickAllowed(event.modality, ALLOWED_MODALITIES);
+      return {
+        ...(modality ? { modality } : {}),
+        player_count_bucket: bucketPlayerCount(event.playerCount)
+      };
+    }
+    case 'tournament_completed': {
+      const modality = pickAllowed(event.modality, ALLOWED_MODALITIES);
+      const rounds = Number.isFinite(event.roundsPlayed)
+        ? Math.min(99, Math.max(0, Math.floor(event.roundsPlayed)))
+        : 0;
+      return { ...(modality ? { modality } : {}), rounds_played: rounds };
+    }
+    case 'pdf_exported': {
+      const pdfType = pickAllowed(event.pdfType, ALLOWED_PDF_TYPES);
+      return pdfType ? { pdf_type: pdfType } : null;
+    }
+    default:
+      return null;
+  }
+}
 
 type GtagFn = {
   (command: 'js', date: Date): void;
@@ -123,6 +194,7 @@ export interface AnalyticsController {
   setConsent(choice: 'granted' | 'denied'): void;
   trackPageView(pathname?: string, safeTitle?: string): void;
   trackCreateTournamentCtaClick(params: TrackCreateTournamentCtaParams): void;
+  trackKeyEvent(event: AnalyticsKeyEvent): void;
   queueCreateTournamentCtaClick(params: {
     language: AnalyticsLanguage;
     ctaLocation: CreateTournamentCtaLocation;
@@ -283,6 +355,21 @@ export function createAnalyticsController(
     }
   }
 
+  function trackKeyEvent(event: AnalyticsKeyEvent): void {
+    if (!ensureGtagInitialized() || !win || !resolvedId) return;
+    try {
+      const params = buildKeyEventParams(event);
+      if (!params) return;
+      win.gtag?.('event', event.name, {
+        send_to: resolvedId,
+        ...params,
+        ...buildSanitizedPageFields()
+      });
+    } catch {
+      // Never break app flow due to analytics failure
+    }
+  }
+
   function queueCreateTournamentCtaClick(params: {
     language: AnalyticsLanguage;
     ctaLocation: CreateTournamentCtaLocation;
@@ -369,6 +456,7 @@ export function createAnalyticsController(
     setConsent,
     trackPageView,
     trackCreateTournamentCtaClick,
+    trackKeyEvent,
     queueCreateTournamentCtaClick,
     flushPendingCreateTournamentCtaClick
   };

@@ -277,6 +277,14 @@ function AppContent({
   ) {
     const created = await runAction(() => service.createDraft(name, options));
     if (!created) return;
+    const modality = getTournamentModality(created);
+    analyticsController.trackKeyEvent({
+      name: 'tournament_created',
+      modality,
+      ...(modality === 'fixed_pairs' && created.pairFormationMode
+        ? { pairFormationMode: created.pairFormationMode }
+        : {})
+    });
     setCurrent(created);
     setPreviewPlan(null);
     await refreshList();
@@ -491,6 +499,11 @@ function AppContent({
     if (!current) return;
     const started = await runAction(() => service.confirmAndStartTournament(current.id));
     if (started) {
+      analyticsController.trackKeyEvent({
+        name: 'tournament_started',
+        modality: getTournamentModality(started),
+        playerCount: started.participants.length
+      });
       setCurrent(started);
       await refreshList();
       setScreen('active');
@@ -567,6 +580,11 @@ function AppContent({
       setCurrent(updated);
       await refreshList();
       if (updated.status === 'completed') {
+        analyticsController.trackKeyEvent({
+          name: 'tournament_completed',
+          modality: getTournamentModality(updated),
+          roundsPlayed: updated.rounds.length
+        });
         setScreen('completed');
       }
     }

@@ -13,6 +13,7 @@ import {
   type TournamentRecord
 } from '../application/ports/tournament-repository.js';
 import { localizeStageName } from '../i18n/domain-labels.js';
+import { getAnalyticsController } from './analytics.js';
 import type { ClubBranding } from './club-branding-store.js';
 
 export interface PdfExportOptions {
@@ -526,6 +527,7 @@ export function downloadRulesPdf(
   const bytes = generateRulesPdfBytes(tournamentName, rules, seed, locale, options);
   const prefix = locale === 'en' ? 'domino-rules' : 'reglamento';
   triggerBrowserDownload(bytes, `${prefix}-${slugifyFilename(tournamentName)}.pdf`);
+  getAnalyticsController().trackKeyEvent({ name: 'pdf_exported', pdfType: 'rules' });
 }
 
 export function downloadFinalReportPdf(
@@ -538,4 +540,5 @@ export function downloadFinalReportPdf(
   const bytes = generateFinalReportPdfBytes(tournament, standings, stats, locale, options);
   const prefix = locale === 'en' ? 'domino-report' : 'reporte';
   triggerBrowserDownload(bytes, `${prefix}-${slugifyFilename(tournament.name)}.pdf`);
+  getAnalyticsController().trackKeyEvent({ name: 'pdf_exported', pdfType: 'final_report' });
 }

@@ -100,9 +100,11 @@ domino-tournament-manager/
 
 A partir de la Fase 2, toda funcionalidad nueva en `application/`, `infrastructure/`, `src-tauri/` y lógica de `ui/` sigue estrictamente:
 
-1. **Rojo (Red):** Escribir primero la prueba que especifica el comportamiento esperado y ejecutar `npm test` (o `cargo test`) confirmando que falla por la razón correcta.
-2. **Verde (Green):** Escribir la implementación mínima, limpia y tipada para hacer pasar la prueba.
+1. **Rojo (Red):** Escribir primero la prueba que especifica el comportamiento esperado, ejecutar `npm test` (o `cargo test`) confirmando que falla por la razón correcta y registrarlo en un **commit Rojo dedicado (`test(...)`)**.
+2. **Verde (Green):** Escribir la implementación mínima, limpia y tipada para hacer pasar la prueba, verificar la suite completa y registrarlo en un **commit Verde separado (`feat(...)` / `fix(...)`)** junto con la documentación correspondiente.
 3. **Refactor:** Mejorar nombres, extraer utilidades y eliminar duplicación manteniendo todas las pruebas en verde.
+
+> Esta regla de **2 commits separados (Rojo → Verde)** aplica siempre que se trabaje con TDD, incluidos ajustes de revisión y correcciones de errores.
 
 ### Reglas de calidad y honestidad técnica
 - TypeScript estricto (`strict: true`, `noUncheckedIndexedAccess: true`, `exactOptionalPropertyTypes: true`).
