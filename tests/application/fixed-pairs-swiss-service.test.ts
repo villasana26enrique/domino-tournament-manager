@@ -225,6 +225,7 @@ describe('Fixed Pairs Swiss Service, Concurrency, Corrections & Exports (TDD)', 
     await svc.updateConfig(draft.id, {}, 5);
 
     const started = await svc.confirmAndStartTournament(draft.id);
+    const initialRuleSnapshot = structuredClone(started.ruleSnapshot);
     const pairs = started.fixedPairs!;
 
     // Calling early termination while Round 1/2 is completely solvable MUST fail!
@@ -297,6 +298,8 @@ describe('Fixed Pairs Swiss Service, Concurrency, Corrections & Exports (TDD)', 
       })
     );
     expect(earlyCompleted.fixedPairChampion).toBeTruthy();
+    expect(earlyCompleted.ruleSnapshot).toEqual(initialRuleSnapshot);
+    expect(earlyCompleted.ruleSnapshot?.parameters.logicalRoundsCount).toBe(5);
 
     // Exports & Rules work seamlessly for ES & EN including Rivales/Opp & early-termination notice
     const standings = svc.computeFixedPairStandingsForRecord(earlyCompleted);
@@ -330,7 +333,15 @@ describe('Fixed Pairs Swiss Service, Concurrency, Corrections & Exports (TDD)', 
       earlyCompleted.name,
       earlyCompleted.ruleSnapshot!,
       earlyCompleted.seed,
-      'es'
+      'es',
+      { earlyTermination: earlyCompleted.earlyTermination }
+    );
+    const rulesEn = generateRulesPdfBytes(
+      earlyCompleted.name,
+      earlyCompleted.ruleSnapshot!,
+      earlyCompleted.seed,
+      'en',
+      { earlyTermination: earlyCompleted.earlyTermination }
     );
     const reportEs = generateFinalReportPdfBytes(earlyCompleted, individualStandings, stats, 'es', {
       fixedPairStandings: standings
@@ -347,15 +358,22 @@ describe('Fixed Pairs Swiss Service, Concurrency, Corrections & Exports (TDD)', 
     });
 
     expect(rulesEs.byteLength).toBeGreaterThan(500);
+    expect(rulesEn.byteLength).toBeGreaterThan(500);
     expect(reportEs.byteLength).toBeGreaterThan(500);
     expect(reportEn.byteLength).toBeGreaterThan(500);
     expect(cardSvg).toContain('jornadas suizas');
     expect(cardSvg).toContain('RESUMEN SISTEMA SUIZO');
 
+    const rulesTextEs = Buffer.from(rulesEs).toString('latin1');
+    const rulesTextEn = Buffer.from(rulesEn).toString('latin1');
     const reportTextEs = Buffer.from(reportEs).toString('latin1');
     const reportTextEn = Buffer.from(reportEn).toString('latin1');
-    expect(reportTextEs).toMatch(/Finalizacion anticipada|Finalizaci/i);
+    expect(rulesTextEs).toMatch(/Finalizacion anticipada|Incidencia de finalizacion anticipada/i);
+    expect(rulesTextEn).toMatch(/Early termination/i);
+    expect(reportTextEs).toMatch(/Finalizacion anticipada/i);
+    expect(reportTextEs).toContain('3/5 jornadas');
     expect(reportTextEn).toMatch(/Early termination/i);
+    expect(reportTextEn).toContain('3/5 rounds');
 
     // JSON backup preserves earlyTermination & Swiss fields cleanly
     const backup = await svc.exportBackupPayload();
@@ -365,6 +383,173 @@ describe('Fixed Pairs Swiss Service, Concurrency, Corrections & Exports (TDD)', 
     expect(importRes.importedCount).toBe(1);
     const restored = await repo2.getById(earlyCompleted.id);
     expect(restored?.earlyTermination?.reason).toBe('swiss_pairing_proven_impossible');
+    expect(restored?.ruleSnapshot).toEqual(initialRuleSnapshot);
     expect(restored?.fixedPairsFormat).toBe('swiss');
+  });
+
+  it('blocks finalizeSwissTournamentEarly while turns remain in the current jornada, then allows it after the last turn completes without mutating ruleSnapshot', async () => {
+    const repo = new InMemoryTournamentRepository();
+    const svc = createServiceWithRepo(repo, 'turns-guard');
+
+    const draft = await svc.createDraft('Suizo K33 2 Mesas', {
+      modality: 'fixed_pairs',
+      pairFormationMode: 'manual'
+    });
+    await svc.addFixedPairsBulk(draft.id, 'A1/A2\nB1/B2\nC1/C2\nD1/D2\nE1/E2\nF1/F2');
+    await svc.setFixedPairsFormat(draft.id, 'swiss');
+    await svc.updateConfig(draft.id, { maxPhysicalTables: 2 }, 5);
+
+    const started = await svc.confirmAndStartTournament(draft.id);
+    expect(started.plannedRounds).toBe(10);
+    const initialRuleSnapshot = structuredClone(started.ruleSnapshot);
+    const pairs = started.fixedPairs!;
+
+    const makeTurn = (
+      roundNumber: number,
+      cycle: number,
+      turn: number,
+      pairsIdxs: Array<[number, number]>,
+      completed: boolean
+    ) => ({
+      id: `rnd-k33-2m-${roundNumber}`,
+      roundNumber,
+      phase: 'regular' as const,
+      stageName: `Jornada ${cycle} · Turno ${turn}`,
+      cycleNumber: cycle,
+      turnNumber: turn,
+      status: completed ? ('completed' as const) : ('recording_results' as const),
+      durationSeconds: 1500,
+      elapsedBeforeRunMs: 0,
+      timerStartedAtUtcMs: null,
+      warningFiredAtUtcMs: null,
+      expiredFiredAtUtcMs: null,
+      matches: pairsIdxs.map(([ia, ib], idx) => ({
+        id: `m-k33-2m-${roundNumber}-${idx + 1}`,
+        tableNumber: idx + 1,
+        pairA: [...pairs[ia]!.playerIds] as [string, string],
+        pairB: [...pairs[ib]!.playerIds] as [string, string],
+        pairAId: pairs[ia]!.id,
+        pairBId: pairs[ib]!.id,
+        status: 'completed' as const,
+        pairAScore: 100,
+        pairBScore: 70,
+        winnerPair: 'A' as const,
+        outcome: 'pair_a_win' as const,
+        endedBy: 'target_score' as const,
+        recordedAt: '2026-12-07T15:00:00.000Z'
+      })),
+      byes: [] as string[],
+      byePairIds: [] as string[],
+      eliminatedParticipantIds: [] as string[],
+      metrics: started.rounds[0]!.metrics,
+      explanations: [`Jornada ${cycle} · Turno ${turn}`],
+      startedAt: '2026-12-07T15:00:00.000Z',
+      completedAt: completed ? '2026-12-07T15:20:00.000Z' : null
+    });
+
+    const round5 = makeTurn(5, 3, 1, [[0, 5], [1, 3]], false);
+    const scheduledTurn6 = {
+      roundNumber: 6,
+      phase: 'regular' as const,
+      stageName: 'Jornada 3 · Turno 2',
+      cycleNumber: 3,
+      turnNumber: 2,
+      matches: [
+        {
+          tableNumber: 1,
+          pairA: [...pairs[2]!.playerIds] as [string, string],
+          pairB: [...pairs[4]!.playerIds] as [string, string],
+          pairAId: pairs[2]!.id,
+          pairBId: pairs[4]!.id
+        }
+      ],
+      byes: [] as string[],
+      byePairIds: [] as string[],
+      metrics: started.rounds[0]!.metrics,
+      explanations: ['Jornada 3 · Turno 2']
+    };
+
+    await repo.save({
+      ...started,
+      currentRoundNumber: 5,
+      scheduledRounds: [
+        ...started.scheduledRounds!.slice(0, 2),
+        {
+          roundNumber: 3,
+          phase: 'regular',
+          stageName: 'Jornada 2 · Turno 1',
+          cycleNumber: 2,
+          turnNumber: 1,
+          matches: [],
+          byes: [],
+          metrics: started.rounds[0]!.metrics,
+          explanations: []
+        },
+        {
+          roundNumber: 4,
+          phase: 'regular',
+          stageName: 'Jornada 2 · Turno 2',
+          cycleNumber: 2,
+          turnNumber: 2,
+          matches: [],
+          byes: [],
+          metrics: started.rounds[0]!.metrics,
+          explanations: []
+        },
+        {
+          roundNumber: 5,
+          phase: 'regular',
+          stageName: 'Jornada 3 · Turno 1',
+          cycleNumber: 3,
+          turnNumber: 1,
+          matches: [],
+          byes: [],
+          metrics: started.rounds[0]!.metrics,
+          explanations: []
+        },
+        scheduledTurn6
+      ],
+      rounds: [
+        makeTurn(1, 1, 1, [[0, 3], [1, 4]], true),
+        makeTurn(2, 1, 2, [[2, 5]], true),
+        makeTurn(3, 2, 1, [[0, 4], [1, 5]], true),
+        makeTurn(4, 2, 2, [[2, 3]], true),
+        round5
+      ]
+    });
+
+    // At the end of Turn 1 of Jornada 3, Turn 2 still remains in Jornada 3 -> MUST block early termination!
+    await expect(svc.finalizeSwissTournamentEarly(started.id)).rejects.toThrow(
+      InvalidTournamentStateError
+    );
+    await expect(svc.finalizeSwissTournamentEarly(started.id)).rejects.toThrow(/faltan turnos/i);
+
+    // Completing Turn 1 opens Turn 2 normally without generating Jornada 4 yet
+    const onTurn2 = await svc.completeRoundAndAdvance(started.id);
+    expect(onTurn2.currentRoundNumber).toBe(6);
+    expect(onTurn2.rounds).toHaveLength(6);
+
+    const turn2MatchId = onTurn2.rounds[5]!.matches[0]!.id;
+    await svc.recordMatchResult(started.id, {
+      matchId: turn2MatchId,
+      pairAScore: 100,
+      pairBScore: 70,
+      endedBy: 'target_score'
+    });
+
+    // Now attempting to generate Jornada 4 hits proven mathematical impossibility (K_{3,3})
+    await expect(svc.completeRoundAndAdvance(started.id)).rejects.toThrow(SwissPairingError);
+
+    // And after the last turn of Jornada 3 completed, early termination succeeds WITHOUT mutating ruleSnapshot
+    const earlyCompleted = await svc.finalizeSwissTournamentEarly(started.id);
+    expect(earlyCompleted.status).toBe('completed');
+    expect(earlyCompleted.earlyTermination).toEqual(
+      expect.objectContaining({
+        reason: 'swiss_pairing_proven_impossible',
+        completedLogicalRounds: 3,
+        plannedLogicalRounds: 5
+      })
+    );
+    expect(earlyCompleted.ruleSnapshot).toEqual(initialRuleSnapshot);
   });
 });
