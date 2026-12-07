@@ -55,9 +55,10 @@ describe('App fires GA4 key events at funnel milestones (TDD — SEO & conversio
     await user.type(await view.findByLabelText(/Nombre del torneo/i), 'Copa El Cafetal');
     await user.click(view.getByRole('button', { name: /Crear torneo/i }));
     expect(await view.findByRole('heading', { name: /Participantes/i })).toBeInTheDocument();
-    expect(trackKeyEvent).toHaveBeenCalledWith(
-      expect.objectContaining({ name: 'tournament_created', modality: 'individual_rotating_pairs' })
-    );
+    expect(trackKeyEvent).toHaveBeenCalledWith({
+      name: 'tournament_created',
+      modality: 'individual_rotating_pairs'
+    });
 
     // Register 6 players and start
     await user.click(view.getByRole('button', { name: /^Pegar lista$/i }));

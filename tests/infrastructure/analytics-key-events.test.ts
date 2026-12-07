@@ -18,6 +18,7 @@ describe('GA4 key events for SEO / product funnel (TDD — consent-gated, no pri
     document.head.innerHTML = '';
     window.localStorage.clear();
     window.sessionStorage.clear();
+    window.history.replaceState({}, '', '/');
     delete (window as { dataLayer?: unknown[] }).dataLayer;
     delete (window as { gtag?: unknown }).gtag;
     delete (window as unknown as Record<string, unknown>)['__TAURI_INTERNALS__'];
@@ -92,22 +93,61 @@ describe('GA4 key events for SEO / product funnel (TDD — consent-gated, no pri
     expect(byName.get('tournament_created')).toEqual({
       send_to: 'G-TEST123456',
       modality: 'fixed_pairs',
-      pair_formation_mode: 'random_draw'
+      pair_formation_mode: 'random_draw',
+      page_path: '/',
+      page_location: `${window.location.origin}/`,
+      page_referrer: ''
     });
     expect(byName.get('tournament_started')).toEqual({
       send_to: 'G-TEST123456',
       modality: 'individual_rotating_pairs',
-      player_count_bucket: '9-16'
+      player_count_bucket: '9-16',
+      page_path: '/',
+      page_location: `${window.location.origin}/`,
+      page_referrer: ''
     });
     expect(byName.get('tournament_completed')).toEqual({
       send_to: 'G-TEST123456',
       modality: 'individual_rotating_pairs',
-      rounds_played: 3
+      rounds_played: 3,
+      page_path: '/',
+      page_location: `${window.location.origin}/`,
+      page_referrer: ''
     });
     expect(byName.get('pdf_exported')).toEqual({
       send_to: 'G-TEST123456',
-      pdf_type: 'final_report'
+      pdf_type: 'final_report',
+      page_path: '/',
+      page_location: `${window.location.origin}/`,
+      page_referrer: ''
     });
+  });
+
+  it('omits pair_formation_mode on individual tournaments and strips query/hash from page fields', () => {
+    window.history.replaceState({}, '', '/app/?demo=1&player=SecretName#section');
+    const ctrl = createAnalyticsController({ measurementId: 'G-TEST123456' });
+    ctrl.setConsent('granted');
+
+    ctrl.trackKeyEvent({
+      name: 'tournament_created',
+      modality: 'individual_rotating_pairs',
+      pairFormationMode: 'manual'
+    });
+
+    const events = readEvents();
+    expect(events).toHaveLength(1);
+    expect(events[0]![2]).toEqual({
+      send_to: 'G-TEST123456',
+      modality: 'individual_rotating_pairs',
+      page_path: '/app/',
+      page_location: `${window.location.origin}/app/`,
+      page_referrer: ''
+    });
+    expect(events[0]![2]).not.toHaveProperty('pair_formation_mode');
+
+    const serialized = JSON.stringify(events);
+    expect(serialized).not.toContain('SecretName');
+    expect(serialized).not.toContain('demo=1');
   });
 
   it('drops unexpected values and extra fields so private data cannot leak', () => {
