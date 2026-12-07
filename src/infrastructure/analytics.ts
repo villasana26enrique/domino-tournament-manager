@@ -17,7 +17,7 @@ export type PdfExportType = 'rules' | 'final_report';
  * player or club names.
  */
 export type AnalyticsKeyEvent =
-  | { name: 'tournament_created'; modality: TournamentModality; pairFormationMode: PairFormationMode }
+  | { name: 'tournament_created'; modality: TournamentModality; pairFormationMode?: PairFormationMode }
   | { name: 'tournament_started'; modality: TournamentModality; playerCount: number }
   | { name: 'tournament_completed'; modality: TournamentModality; roundsPlayed: number }
   | { name: 'pdf_exported'; pdfType: PdfExportType };
@@ -47,7 +47,10 @@ function buildKeyEventParams(event: AnalyticsKeyEvent): Record<string, unknown> 
   switch (event.name) {
     case 'tournament_created': {
       const modality = pickAllowed(event.modality, ALLOWED_MODALITIES);
-      const mode = pickAllowed(event.pairFormationMode, ALLOWED_PAIR_FORMATION_MODES);
+      const mode =
+        modality === 'fixed_pairs'
+          ? pickAllowed(event.pairFormationMode, ALLOWED_PAIR_FORMATION_MODES)
+          : undefined;
       return {
         ...(modality ? { modality } : {}),
         ...(mode ? { pair_formation_mode: mode } : {})
@@ -357,7 +360,11 @@ export function createAnalyticsController(
     try {
       const params = buildKeyEventParams(event);
       if (!params) return;
-      win.gtag?.('event', event.name, { send_to: resolvedId, ...params });
+      win.gtag?.('event', event.name, {
+        send_to: resolvedId,
+        ...params,
+        ...buildSanitizedPageFields()
+      });
     } catch {
       // Never break app flow due to analytics failure
     }

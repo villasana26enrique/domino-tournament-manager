@@ -9,11 +9,11 @@ Este archivo conserva evidencia real y reproducible de cada comando de verificac
 - **Fecha de ejecución:** 2026-12-07
 - **Rama / PR:** `feat/seo-canonical-key-events` → `main`
 - **Ciclo TDD:**
-  - **Rojo (commit `d8c9037`):** 7/7 pruebas nuevas fallaron (`trackKeyEvent is not a function`, `bucketPlayerCount is not a function`, y el espía de la prueba de interfaz nunca se llamó).
-  - **Verde:** después de implementar `trackKeyEvent` y conectarlo en `App.tsx` y `pdf-exporter.ts`, pasaron 7/7: 6 en `tests/infrastructure/analytics-key-events.test.ts` y 1 de flujo completo en `tests/ui/analytics-key-events.test.tsx`.
+  - **Rojo (commits `d8c9037` y `b5d6edf`):** en `d8c9037` fallaron 7/7 pruebas nuevas; en `b5d6edf` (revisión) fallaron 3/8 pruebas al exigir omitir `pair_formation_mode` en individuales y adjuntar campos sanitizados de página en `trackKeyEvent`.
+  - **Verde:** después de implementar `trackKeyEvent` y aplicar los fixes de revisión en `analytics.ts` y `App.tsx`, pasaron 8/8: 7 en `tests/infrastructure/analytics-key-events.test.ts` y 1 de flujo completo en `tests/ui/analytics-key-events.test.tsx`.
 - **Verificación completa:**
   - `npm run typecheck`: **APROBADO** (0 errores).
-  - `npm test`: **29/29 archivos, 153/153 pruebas aprobadas**.
+  - `npm test`: **29/29 archivos, 154/154 pruebas aprobadas**.
   - `npm run build`: **APROBADO** (PWA `generateSW`, 28 entradas precacheadas).
   - `npm run test:e2e`: **42 aprobadas, 4 omitidas** (las omitidas ya lo estaban por configuración).
 

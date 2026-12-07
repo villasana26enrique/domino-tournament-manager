@@ -277,10 +277,13 @@ function AppContent({
   ) {
     const created = await runAction(() => service.createDraft(name, options));
     if (!created) return;
+    const modality = getTournamentModality(created);
     analyticsController.trackKeyEvent({
       name: 'tournament_created',
-      modality: getTournamentModality(created),
-      pairFormationMode: created.pairFormationMode ?? 'manual'
+      modality,
+      ...(modality === 'fixed_pairs' && created.pairFormationMode
+        ? { pairFormationMode: created.pairFormationMode }
+        : {})
     });
     setCurrent(created);
     setPreviewPlan(null);
