@@ -166,6 +166,8 @@ export const en = {
     rulesToggleLabel: 'Official rules',
     formatSectionTitle: 'Format',
     selectedBadge: 'Selected',
+    recommendedBadge: 'Recommended',
+    min4PairsBadge: 'Min. 4 pairs',
     comingSoonBadge: 'Coming soon',
     requiresMultipleOf4: 'Requires multiple of 4',
     tablesCardLabel: 'Tables',
@@ -177,6 +179,10 @@ export const en = {
       `${activePairs} playing pairs · ${byePairs} resting`,
     totalRounds: 'Total rounds',
     totalMatchdaysAndMatches: (matches: number) => `${matches} total matches`,
+    swissSummaryDetail: (turns: number, matches: number) => `${turns} turns · ${matches} matches`,
+    swissRoundsCountLabel: 'Number of rounds',
+    swissRoundsOption: (r: number, recommended: boolean) =>
+      `${r} rounds${recommended ? ' (Recommended)' : ''}`,
     turnsSummaryValue: (turns: number) => `${turns}`,
     turnsDetailHint: (cycles: number, matches: number) =>
       `${cycles} ${cycles === 1 ? 'matchday' : 'matchdays'} · ${matches} ${matches === 1 ? 'match' : 'matches'}`,
@@ -242,6 +248,16 @@ export const en = {
     },
     fixedPairsHelp:
       'In Fixed Pairs tournaments, teammates stay paired permanently until the end of the Round Robin schedule.',
+    fixedPairsHelpSwiss:
+      'In Fixed Pairs Swiss tournaments, partners stay fixed and each new round scores-pairs teams without repeating opponents.',
+    previousTurnsToggle: (count: number) => `Edit earlier turns in this round (${count})`,
+    swissEarlyTitle: 'Proven mathematical pairing block',
+    swissEarlyBody:
+      'No valid pairing exists without repeating opponents. As an exceptional measure, you may finish the tournament with current results.',
+    swissEarlyAction: 'Finish tournament with current results',
+    swissEarlyConfirmTitle: 'Confirm early tournament finish?',
+    swissEarlyConfirmAction: 'Confirm early finish',
+    swissEarlyCancel: 'Go back',
     pairLabel: (num: number) => `Pair #${num}`,
     restingPairTitle: (stage: string) => `Resting pair in ${stage}`,
     allMatchesDone: (stage: string) => `All tables in ${stage} have confirmed results.`,
@@ -307,6 +323,10 @@ export const en = {
     fixedPairsCountLabel: 'Participating pairs',
     fixedPairsRoundRobinSummary: (pairs: number, cycles: number) =>
       `${pairs} pairs · ${cycles} ${cycles === 1 ? 'round' : 'rounds'}`,
+    fixedPairsSwissSummary: (pairs: number, cycles: number) =>
+      `${pairs} pairs · ${cycles} Swiss ${cycles === 1 ? 'round' : 'rounds'}`,
+    earlyTerminationBanner: (completed: number, planned: number) =>
+      `Early termination (${completed} of ${planned} planned rounds): closed after proven pairing impossibility without repeating opponents.`,
     individualChampion: 'Individual Champion',
     championRecord: (num: number, w: number, d: number, l: number, diff: string) =>
       `#${num} · ${w}W - ${d}D - ${l}L · Diff ${diff} pts`,
@@ -348,13 +368,12 @@ export const en = {
     fixedPairsTitle: 'Fixed Pairs — Round Robin (All vs All)',
     fixedPairsDesc:
       'Two-player teams stay together for the entire tournament, formed manually or via reproducible random draw. Every pair faces every other pair exactly once (N x (N - 1) / 2 matches) with team standings and a Champion Pair.',
+    fixedPairsSwissTitle: 'Fixed Pairs — Swiss System',
+    fixedPairsSwissDesc:
+      'Progressive score-paired rounds from 4+ fixed pairs without repeating opponents, rotating byes (+1 pt), and Adjusted Buchholz opponent-strength tie-breaks.',
     plannedHeading: 'Coming soon',
     plannedBadge: 'Planned',
     plannedItems: [
-      {
-        title: 'Fixed Pairs — Swiss System',
-        desc: 'Competitive pairing by team standings for larger clubs.'
-      },
       {
         title: 'Fixed Pairs — Single Elimination',
         desc: 'Direct knockout brackets for permanent pairs.'
@@ -450,6 +469,7 @@ export const en = {
     d: 'D',
     l: 'L',
     pts: 'Pts',
+    opp: 'Opp',
     winPct: 'Win %',
     pf: 'PF',
     pa: 'PA',

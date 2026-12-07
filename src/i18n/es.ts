@@ -168,6 +168,8 @@ export const es: Translations = {
     rulesToggleLabel: 'Reglamento oficial',
     formatSectionTitle: 'Formato',
     selectedBadge: 'Seleccionada',
+    recommendedBadge: 'Recomendado',
+    min4PairsBadge: 'Mín. 4 parejas',
     comingSoonBadge: 'Próximamente',
     requiresMultipleOf4: 'Requiere múltiplo de 4',
     tablesCardLabel: 'Mesas',
@@ -179,6 +181,10 @@ export const es: Translations = {
       `${activePairs} parejas en juego · ${byePairs} descansa(n)`,
     totalRounds: 'Rondas totales',
     totalMatchdaysAndMatches: (matches: number) => `${matches} enfrentamientos`,
+    swissSummaryDetail: (turns: number, matches: number) => `${turns} turnos · ${matches} partidas`,
+    swissRoundsCountLabel: 'Cantidad de jornadas',
+    swissRoundsOption: (r: number, recommended: boolean) =>
+      `${r} jornadas${recommended ? ' (Recomendado)' : ''}`,
     turnsSummaryValue: (turns: number) => `${turns}`,
     turnsDetailHint: (cycles: number, matches: number) =>
       `${cycles} ${cycles === 1 ? 'jornada' : 'jornadas'} · ${matches} enfrentamientos`,
@@ -244,6 +250,17 @@ export const es: Translations = {
     },
     fixedPairsHelp:
       'En torneos por parejas fijas, ambos compañeros permanecen juntos durante todo el todos contra todos sin cambios de pareja.',
+    fixedPairsHelpSwiss:
+      'En Sistema suizo por parejas, los compañeros permanecen fijos y cada nueva jornada empareja por puntuación sin repetir rivales.',
+    previousTurnsToggle: (count: number) =>
+      `Corregir turnos anteriores de esta jornada (${count})`,
+    swissEarlyTitle: 'Imposibilidad matemática demostrada',
+    swissEarlyBody:
+      'No existe ningún cruce válido sin repetir rivales. Como recurso excepcional, puedes cerrar el torneo con los resultados actuales.',
+    swissEarlyAction: 'Finalizar torneo con resultados actuales',
+    swissEarlyConfirmTitle: '¿Confirmar cierre anticipado del torneo?',
+    swissEarlyConfirmAction: 'Confirmar cierre anticipado',
+    swissEarlyCancel: 'Volver',
     pairLabel: (num: number) => `Pareja #${num}`,
     restingPairTitle: (stage: string) => `Pareja que descansa en ${stage}`,
     allMatchesDone: (stage: string) => `Todas las mesas de ${stage} tienen resultado confirmado.`,
@@ -309,6 +326,10 @@ export const es: Translations = {
     fixedPairsCountLabel: 'Parejas inscritas',
     fixedPairsRoundRobinSummary: (pairs: number, cycles: number) =>
       `${pairs} parejas · ${cycles} ${cycles === 1 ? 'jornada' : 'jornadas'}`,
+    fixedPairsSwissSummary: (pairs: number, cycles: number) =>
+      `${pairs} parejas · ${cycles} ${cycles === 1 ? 'jornada suiza' : 'jornadas suizas'}`,
+    earlyTerminationBanner: (completed: number, planned: number) =>
+      `Finalización anticipada (${completed} de ${planned} jornadas previstas): cerrado por imposibilidad matemática demostrada sin repetir rivales.`,
     individualChampion: 'Campeón Individual',
     championRecord: (num: number, w: number, d: number, l: number, diff: string) =>
       `#${num} · ${w}V - ${d}E - ${l}D · Diferencia ${diff} pts`,
@@ -351,13 +372,12 @@ export const es: Translations = {
     fixedPairsTitle: 'Por parejas fijas — Todos contra todos',
     fixedPairsDesc:
       'Parejas permanentes formadas manualmente o mediante sorteo aleatorio reproducible por semilla. Cada pareja enfrenta exactamente una vez a las demás (N × (N − 1) / 2 partidos) con tabla por pareja y Pareja Campeona.',
+    fixedPairsSwissTitle: 'Por parejas fijas — Sistema suizo',
+    fixedPairsSwissDesc:
+      'Jornadas progresivas desde 4 parejas fijas emparejando por puntuación sin repetir rivales, con descansos rotativos (+1 pt) y desempate por fuerza de rivales (Buchholz ajustado).',
     plannedHeading: 'Próximamente',
     plannedBadge: 'Prevista',
     plannedItems: [
-      {
-        title: 'Parejas fijas — Sistema suizo',
-        desc: 'Emparejamientos competitivos según la clasificación por pareja para torneos numerosos.'
-      },
       {
         title: 'Parejas fijas — Eliminación directa',
         desc: 'Cuadro de llaves directas entre parejas permanentes.'
@@ -456,6 +476,7 @@ export const es: Translations = {
     d: 'E',
     l: 'D',
     pts: 'Pts',
+    opp: 'Rivales',
     winPct: '% Efect.',
     pf: 'PF',
     pa: 'PC',

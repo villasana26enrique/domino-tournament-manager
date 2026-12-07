@@ -1,6 +1,7 @@
 import {
   generateFixedPairsRules,
   generateTournamentRules,
+  type EarlyTerminationInfo,
   type EliminationStagePlan,
   type FixedPairsFormatAvailability,
   type FormatAvailability,
@@ -55,7 +56,9 @@ export function localizeFixedPairsFormatAvailability(
     return {
       ...option,
       title: 'Swiss System',
-      reason: 'Coming soon for Fixed Pairs tournaments.'
+      reason: option.available
+        ? 'Score-based progressive rounds without repeating opponents. Rotating bye (+1 pt) if N is odd.'
+        : 'Requires at least 4 fixed pairs for Swiss pairing.'
     };
   }
   return {
@@ -150,13 +153,15 @@ export function localizeRulesDocument(
   snapshot: StructuredRulesDocument,
   config: TournamentConfig,
   eliminationStages: readonly EliminationStagePlan[] | null,
-  locale: Locale
+  locale: Locale,
+  earlyTermination?: EarlyTerminationInfo | null
 ): StructuredRulesDocument {
   if (locale === 'es') return snapshot;
 
   const p = snapshot.parameters;
   if (snapshot.modality === 'fixed_pairs') {
     const pairCount = p.pairCount ?? Math.floor(p.participantCount / 2);
+    const fixedPairsFormat = p.fixedPairsFormat ?? 'round_robin';
     const totalMatches = p.totalMatches ?? Math.floor((pairCount * (pairCount - 1)) / 2);
     const logicalRoundsCount =
       p.logicalRoundsCount ?? (pairCount % 2 === 0 ? Math.max(1, pairCount - 1) : pairCount);
@@ -164,6 +169,7 @@ export function localizeRulesDocument(
     return generateFixedPairsRules({
       pairCount,
       pairFormationMode: p.pairFormationMode ?? 'manual',
+      fixedPairsFormat,
       schedule: {
         pairCount,
         totalMatches,
@@ -175,7 +181,8 @@ export function localizeRulesDocument(
         rounds: []
       },
       config,
-      locale
+      locale,
+      ...(earlyTermination !== undefined ? { earlyTermination } : {})
     });
   }
 

@@ -67,6 +67,7 @@ test.describe('Domino Tournament Manager — Fixed Pairs Swiss E2E (ES)', () => 
 
       if (round < 3) {
         await page.getByRole('button', { name: 'Siguiente ronda', exact: true }).click();
+        await expect(page.getByText(new RegExp(`Jornada ${round + 1}\\s*·`))).toBeVisible();
         // Reload after generating Round 2 to prove progressive schedule persists cleanly
         if (round === 1) {
           await page.reload();

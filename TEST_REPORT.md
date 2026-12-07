@@ -4,6 +4,30 @@ Este archivo conserva evidencia real y reproducible de cada comando de verificac
 
 ---
 
+## Sistema Suizo por Parejas Fijas (ADR-019 — TDD estricto)
+
+- **Fecha de ejecución:** 2026-12-07
+- **Rama / PR:** `feature/fixed-pairs-swiss` → `main`
+- **Ciclo TDD (Rojo → Verde):**
+  - **Bloque 1 — Motor suizo, Blossom, lookahead, descansos y Buchholz ajustado:**
+    - Rojo (`9f697c7`): `tests/core/fixed-pairs-swiss.test.ts` (7/7 pruebas fallando antes de implementar).
+    - Verde (`8f60392`): implementación core en `fixed-pairs-swiss-scheduler.ts`, `fixed-pairs-ranking.ts`, `errors.ts` y `types.ts` (30/30 archivos, 161/161 pruebas aprobadas).
+  - **Bloque 2 — Servicio progresivo, concurrencia persistente CAS, reglamento, PDF y SVG:**
+    - Rojo (`d1c0767`): `tests/application/fixed-pairs-swiss-service.test.ts` (3/3 pruebas fallando antes de implementar).
+    - Verde (`3a5dfd8`): implementación en `tournament-service.ts`, repositorios, `rule-generator.ts`, `pdf-exporter.ts` y `share-card-exporter.ts` (31/31 archivos, 164/164 pruebas aprobadas).
+  - **Bloque 3 — UI, i18n (`Rivales` / `Opp`), E2E escritorio/móvil y confirmación de cierre anticipado:**
+    - Rojo (`2ffcba3`): `tests/ui/fixed-pairs-swiss-ui.test.tsx` (3/3 pruebas fallando) y `tests/e2e/fixed-pairs-swiss.spec.ts`.
+    - Verde: implementación en UI/i18n y ajuste de espera de render previo a recarga en `fixed-pairs-swiss.spec.ts`.
+- **Verificación completa final:**
+  - `npm run typecheck`: **APROBADO** (0 errores).
+  - `npm test`: **32/32 archivos, 167/167 pruebas aprobadas** (incluye motor individual, todos contra todos, suizo, servicio y UI).
+  - `npm run simulate:matrix -- --seeds 1,2,3`: **63 torneos simulados, 0 violaciones de restricciones**.
+  - `npm run build`: **APROBADO** (`tsc --noEmit && vite build`, PWA `generateSW`, 28 entradas precacheadas).
+  - `npm run test:e2e`: **44 aprobadas, 4 omitidas, 0 fallidas** en Chromium desktop y mobile (incluye `tests/e2e/fixed-pairs-swiss.spec.ts`, `tests/e2e/fixed-pairs.spec.ts`, individual y persistencia; las 4 omitidas corresponden a `tests/e2e/pro-licensing.spec.ts` por `PRO_MONETIZATION_ENABLED = false`).
+  - `cargo test` (`src-tauri`): no ejecutado porque `cargo` no está instalado en este entorno.
+
+---
+
 ## Eventos clave GA4 del embudo (ADR-018 — TDD estricto)
 
 - **Fecha de ejecución:** 2026-12-07
