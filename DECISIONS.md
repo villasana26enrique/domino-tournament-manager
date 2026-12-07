@@ -149,3 +149,13 @@ Este documento registra las decisiones arquitectónicas (ADR), matemáticas y de
   1. **Activos desktop Tauri (`src-tauri/icons/` + `tauri.conf.json`):** Generación del paquete oficial de íconos (`icon.ico`, `icon.icns`, PNGs) a partir de `public/icons/icon-512.png`, desbloqueando la compilación y pruebas Rust/SQLite (`cargo test`) en el job `windows-latest` de GitHub Actions.
   2. **Automatización de instalador Windows `.exe` (`.github/workflows/build-windows.yml`):** Workflow dedicado en `windows-latest` bajo demanda (`workflow_dispatch`) o tag `v*` que valida TypeScript, Vitest y Rust/SQLite antes de empaquetar el instalador NSIS (`npm run tauri:build`), subir el `.exe` como artefacto y adjuntarlo a GitHub Releases en tags.
   3. **Cierre documental y SEO (`MANUAL_ORGANIZADOR.md`, `README.md`, `docs/GOOGLE_INDEXING.md`, `index.html`, `public/sitemap.xml`):** Manual rápido imprimible de 1 página, guía de alta en Google Search Console, metadatos `robots`/`keywords`/`lastmod` y actualización integral del `README.md` manteniendo la monetización pausada por defecto (`PRO_MONETIZATION_ENABLED = false`).
+
+## ADR-018 — Eventos clave GA4 del embudo del producto
+
+- **Estado:** Propuesto (PR `feat/seo-canonical-key-events`)
+- **Contexto:** GA4 solo recibía `page_view` y `create_tournament_cta_click`. Eso no dice si la gente que llega desde Google usa la app de verdad, ni permite marcar conversiones (eventos clave) en GA4.
+- **Decisión:**
+  1. **`trackKeyEvent` en `src/infrastructure/analytics.ts`:** cuatro eventos tipados, `tournament_created`, `tournament_started`, `tournament_completed` y `pdf_exported`. Siguen la misma regla que el resto del módulo: solo con consentimiento, apagados en Tauri, y nunca rompen la app.
+  2. **Solo parámetros permitidos:** `modality`, `pair_formation_mode`, `player_count_bucket` (`0-8`, `9-16`, `17-32`, `33+`, nunca el número exacto), `rounds_played` (entero entre 0 y 99) y `pdf_type` (`rules` o `final_report`). Un valor fuera de la lista se descarta. Nunca se envían nombres de torneos, jugadores ni clubes.
+  3. **Dónde se disparan:** `App.tsx` al crear, iniciar y finalizar un torneo, y `pdf-exporter.ts` al descargar el reglamento o el reporte final.
+  4. **Canonical y hreflang:** ya existían en las 5 páginas (`/`, `/guia/`, `/en/`, `/en/guide/`, `/app/`) y en el sitio publicado, y los cubre `tests/e2e/landing-and-seo.spec.ts`. No hizo falta cambiarlos.

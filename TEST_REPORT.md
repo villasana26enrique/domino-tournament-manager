@@ -4,6 +4,21 @@ Este archivo conserva evidencia real y reproducible de cada comando de verificac
 
 ---
 
+## Eventos clave GA4 del embudo (ADR-018 — TDD estricto)
+
+- **Fecha de ejecución:** 2026-12-07
+- **Rama / PR:** `feat/seo-canonical-key-events` → `main`
+- **Ciclo TDD:**
+  - **Rojo (commit `d8c9037`):** 7/7 pruebas nuevas fallaron (`trackKeyEvent is not a function`, `bucketPlayerCount is not a function`, y el espía de la prueba de interfaz nunca se llamó).
+  - **Verde:** después de implementar `trackKeyEvent` y conectarlo en `App.tsx` y `pdf-exporter.ts`, pasaron 7/7: 6 en `tests/infrastructure/analytics-key-events.test.ts` y 1 de flujo completo en `tests/ui/analytics-key-events.test.tsx`.
+- **Verificación completa:**
+  - `npm run typecheck`: **APROBADO** (0 errores).
+  - `npm test`: **29/29 archivos, 153/153 pruebas aprobadas**.
+  - `npm run build`: **APROBADO** (PWA `generateSW`, 28 entradas precacheadas).
+  - `npm run test:e2e`: **42 aprobadas, 4 omitidas** (las omitidas ya lo estaban por configuración).
+
+---
+
 ## PWA 100% Offline, Wake Lock Web, SEO/Open Graph y Limpieza (ADR-015 — TDD estricto)
 
 - **Fecha de ejecución:** 2026-11-27
