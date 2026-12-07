@@ -262,11 +262,20 @@ export interface FixedPairStandingRow {
   draws: number;
   losses: number;
   matchPoints: number;
+  buchholz?: number;
   winRate: number;
   pointsFor: number;
   pointsAgainst: number;
   pointDiff: number;
   byes: number;
+}
+
+export interface EarlyTerminationInfo {
+  reason: 'swiss_pairing_proven_impossible';
+  completedLogicalRounds: number;
+  plannedLogicalRounds: number;
+  endedAt: string;
+  note: string;
 }
 
 export interface FixedPairChampionSummary {
@@ -290,6 +299,7 @@ export interface StructuredRulesDocument {
   summary: string;
   parameters: {
     format: TournamentFormat;
+    fixedPairsFormat?: FixedPairsFormat;
     participantCount: number;
     pairCount?: number;
     pairFormationMode?: PairFormationMode;
@@ -320,6 +330,11 @@ export interface TournamentPlan {
   pairFormationMode?: PairFormationMode;
   fixedPairsFormat?: FixedPairsFormat;
   fixedPairsFormats?: FixedPairsFormatAvailability[];
+  swissRoundsRange?: {
+    min: number;
+    max: number;
+    recommended: number;
+  };
   fixedPairs?: FixedPair[];
   totalMatches?: number;
   logicalRoundsCount?: number;
