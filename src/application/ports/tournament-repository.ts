@@ -1,4 +1,5 @@
 import type {
+  EarlyTerminationInfo,
   EliminationStagePlan,
   FairnessMetrics,
   FinalChampionSummary,
@@ -81,6 +82,7 @@ export interface TournamentRecord {
   fixedPairs?: FixedPair[];
   scheduledRounds?: GeneratedRound[];
   fixedPairChampion?: FixedPairChampionSummary | null;
+  earlyTermination?: EarlyTerminationInfo | null;
   status: TournamentStatus;
   seed: string;
   config: TournamentConfig;
@@ -106,8 +108,12 @@ export function getTournamentModality(
   return record.modality === 'fixed_pairs' ? 'fixed_pairs' : 'individual_rotating_pairs';
 }
 
+export interface SaveTournamentOptions {
+  expectedUpdatedAt?: string;
+}
+
 export interface TournamentRepository {
-  save(record: TournamentRecord): Promise<void>;
+  save(record: TournamentRecord, options?: SaveTournamentOptions): Promise<void>;
   getById(id: string): Promise<TournamentRecord | null>;
   list(): Promise<TournamentRecord[]>;
   delete(id: string): Promise<void>;

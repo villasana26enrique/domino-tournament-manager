@@ -300,6 +300,7 @@ describe('Fixed Pairs Swiss Service, Concurrency, Corrections & Exports (TDD)', 
 
     // Exports & Rules work seamlessly for ES & EN including Rivales/Opp & early-termination notice
     const standings = svc.computeFixedPairStandingsForRecord(earlyCompleted);
+    const individualStandings = svc.computeStandingsForRecord(earlyCompleted);
     const completedForStats = earlyCompleted.rounds.map((r) => ({
       roundNumber: r.roundNumber,
       matches: r.matches
@@ -319,7 +320,11 @@ describe('Fixed Pairs Swiss Service, Concurrency, Corrections & Exports (TDD)', 
       metrics: r.metrics,
       explanations: r.explanations
     }));
-    const stats = computeTournamentStats(earlyCompleted.participants, completedForStats);
+    const stats = computeTournamentStats(
+      earlyCompleted.participants,
+      completedForStats,
+      individualStandings
+    );
 
     const rulesEs = generateRulesPdfBytes(
       earlyCompleted.name,
@@ -327,10 +332,10 @@ describe('Fixed Pairs Swiss Service, Concurrency, Corrections & Exports (TDD)', 
       earlyCompleted.seed,
       'es'
     );
-    const reportEs = generateFinalReportPdfBytes(earlyCompleted, standings, stats, 'es', {
+    const reportEs = generateFinalReportPdfBytes(earlyCompleted, individualStandings, stats, 'es', {
       fixedPairStandings: standings
     });
-    const reportEn = generateFinalReportPdfBytes(earlyCompleted, standings, stats, 'en', {
+    const reportEn = generateFinalReportPdfBytes(earlyCompleted, individualStandings, stats, 'en', {
       fixedPairStandings: standings
     });
     const cardSvg = buildChampionCardSvg({
@@ -344,7 +349,8 @@ describe('Fixed Pairs Swiss Service, Concurrency, Corrections & Exports (TDD)', 
     expect(rulesEs.byteLength).toBeGreaterThan(500);
     expect(reportEs.byteLength).toBeGreaterThan(500);
     expect(reportEn.byteLength).toBeGreaterThan(500);
-    expect(cardSvg).toContain('Jornada');
+    expect(cardSvg).toContain('jornadas suizas');
+    expect(cardSvg).toContain('RESUMEN SISTEMA SUIZO');
 
     const reportTextEs = Buffer.from(reportEs).toString('latin1');
     const reportTextEn = Buffer.from(reportEn).toString('latin1');

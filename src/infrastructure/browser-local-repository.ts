@@ -1,4 +1,5 @@
 import type {
+  SaveTournamentOptions,
   TournamentRecord,
   TournamentRepository
 } from '../application/ports/tournament-repository.js';
@@ -269,10 +270,18 @@ export class BrowserLocalRepository implements TournamentRepository {
     this.channel?.close();
   }
 
-  public async save(record: TournamentRecord): Promise<void> {
+  public async save(record: TournamentRecord, options?: SaveTournamentOptions): Promise<void> {
     await this.withWriteLock(async () => {
       const snapshot = await this.loadMergedSnapshot(true);
       const existing = snapshot.records[record.id];
+      if (
+        options?.expectedUpdatedAt !== undefined &&
+        (!existing || existing.updatedAt !== options.expectedUpdatedAt)
+      ) {
+        throw new StorageConflictError(
+          `Conflicto entre pestañas: "${record.name}" cambió mientras se procesaba la operación.`
+        );
+      }
       if (existing && (existing.updatedAt ?? '') > (record.updatedAt ?? '')) {
         throw new StorageConflictError(
           `Conflicto entre pestañas: "${record.name}" tiene una versión más reciente guardada.`

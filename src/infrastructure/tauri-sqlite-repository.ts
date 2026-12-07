@@ -1,5 +1,6 @@
 import { invoke } from '@tauri-apps/api/core';
 import type {
+  SaveTournamentOptions,
   TournamentRecord,
   TournamentRepository
 } from '../application/ports/tournament-repository.js';
@@ -41,7 +42,7 @@ function normalizeRecord(raw: TournamentRecord): TournamentRecord {
 }
 
 export class TauriSqliteRepository implements TournamentRepository {
-  public async save(record: TournamentRecord): Promise<void> {
+  public async save(record: TournamentRecord, _options?: SaveTournamentOptions): Promise<void> {
     const envelope: TauriTournamentEnvelope = {
       id: record.id,
       name: record.name,
