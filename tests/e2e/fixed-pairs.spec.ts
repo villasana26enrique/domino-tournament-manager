@@ -45,9 +45,9 @@ test.describe('Domino Tournament Manager — Fixed Pairs Phase 1 E2E (ES)', () =
     await page.getByRole('button', { name: 'Agregar parejas en bloque' }).click();
     await expect(page.getByRole('heading', { name: /Parejas \(4\)/i })).toBeVisible();
 
-    // 3. Preview: verify Swiss & Elimination disabled, Round Robin selected with 6 matches
+    // 3. Preview: verify Round Robin selected, Swiss available (4 pairs), Elimination disabled, 6 matches
     await page.getByRole('button', { name: 'Continuar' }).click();
-    await expect(page.getByRole('button', { name: /Sistema suizo/i })).toBeDisabled();
+    await expect(page.getByRole('button', { name: /Sistema suizo/i })).toBeEnabled();
     await expect(page.getByRole('button', { name: /Eliminación directa/i })).toBeDisabled();
     await expect(page.getByText(/6 enfrentamientos/i).first()).toBeVisible();
 
