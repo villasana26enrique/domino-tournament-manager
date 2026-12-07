@@ -1,6 +1,5 @@
 import type {
   CoreLocale,
-  EarlyTerminationInfo,
   EliminationStagePlan,
   FixedPairsFormat,
   PairFormationMode,
@@ -341,7 +340,6 @@ export function generateFixedPairsRules(input: {
   schedule: FixedPairsSchedule;
   config: TournamentConfig;
   locale?: CoreLocale;
-  earlyTermination?: EarlyTerminationInfo | null;
 }): StructuredRulesDocument {
   const locale = input.locale ?? 'es';
   const { pairCount, pairFormationMode, schedule, config } = input;
@@ -411,12 +409,7 @@ export function generateFixedPairsRules(input: {
           'No pair ever plays two simultaneous matches, and duplicate matchups or ghost players are never generated.',
           isSwiss
             ? 'Fixed pairs cannot swap partners after confirmation. If a future round becomes mathematically impossible without repeating opponents, the tournament never fabricates rematches and can only be closed early with explicit organizer confirmation.'
-            : 'Fixed pairs cannot swap partners after confirmation; all remaining matchups follow the locked schedule.',
-          ...(input.earlyTermination
-            ? [
-                `Exceptional early termination recorded: closed after ${input.earlyTermination.completedLogicalRounds} of ${input.earlyTermination.plannedLogicalRounds} planned rounds (${input.earlyTermination.note}).`
-              ]
-            : [])
+            : 'Fixed pairs cannot swap partners after confirmation; all remaining matchups follow the locked schedule.'
         ]
       },
       {
@@ -554,12 +547,7 @@ export function generateFixedPairsRules(input: {
         'Ninguna pareja juega dos partidos simultáneos ni enfrenta rivales imaginarios.',
         isSwiss
           ? 'Las parejas no cambian de compañero una vez iniciado el campeonato. Si una jornada futura resulta matemáticamente imposible sin repetir rivales, nunca se fabrican cruces repetidos y solo el organizador puede confirmar un cierre anticipado excepcional.'
-          : 'Las parejas no cambian de compañero una vez iniciado el campeonato; el calendario confirmado permanece fijo y persistente.',
-        ...(input.earlyTermination
-          ? [
-              `Finalización anticipada excepcional registrada: torneo cerrado tras ${input.earlyTermination.completedLogicalRounds} de ${input.earlyTermination.plannedLogicalRounds} jornadas previstas (${input.earlyTermination.note}).`
-            ]
-          : [])
+          : 'Las parejas no cambian de compañero una vez iniciado el campeonato; el calendario confirmado permanece fijo y persistente.'
       ]
     },
     {

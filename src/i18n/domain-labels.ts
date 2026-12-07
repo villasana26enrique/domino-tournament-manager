@@ -1,7 +1,6 @@
 import {
   generateFixedPairsRules,
   generateTournamentRules,
-  type EarlyTerminationInfo,
   type EliminationStagePlan,
   type FixedPairsFormatAvailability,
   type FormatAvailability,
@@ -153,8 +152,7 @@ export function localizeRulesDocument(
   snapshot: StructuredRulesDocument,
   config: TournamentConfig,
   eliminationStages: readonly EliminationStagePlan[] | null,
-  locale: Locale,
-  earlyTermination?: EarlyTerminationInfo | null
+  locale: Locale
 ): StructuredRulesDocument {
   if (locale === 'es') return snapshot;
 
@@ -181,8 +179,7 @@ export function localizeRulesDocument(
         rounds: []
       },
       config,
-      locale,
-      ...(earlyTermination !== undefined ? { earlyTermination } : {})
+      locale
     });
   }
 

@@ -17,14 +17,17 @@ Este archivo conserva evidencia real y reproducible de cada comando de verificac
     - Verde (`3a5dfd8`): implementación en `tournament-service.ts`, repositorios, `rule-generator.ts`, `pdf-exporter.ts` y `share-card-exporter.ts` (31/31 archivos, 164/164 pruebas aprobadas).
   - **Bloque 3 — UI, i18n (`Rivales` / `Opp`), E2E escritorio/móvil y confirmación de cierre anticipado:**
     - Rojo (`2ffcba3`): `tests/ui/fixed-pairs-swiss-ui.test.tsx` (3/3 pruebas fallando) y `tests/e2e/fixed-pairs-swiss.spec.ts`.
-    - Verde: implementación en UI/i18n y ajuste de espera de render previo a recarga en `fixed-pairs-swiss.spec.ts`.
+    - Verde (`05ba180`): implementación en UI/i18n y ajuste de espera de render previo a recarga en `fixed-pairs-swiss.spec.ts`.
+  - **Revisión PR #25 — CAS atómico Tauri/SQLite, conservación de `ruleSnapshot` y bloqueo con turnos pendientes:**
+    - Rojo (`4d5c0e4`): `tests/infrastructure/tauri-sqlite-repository.test.ts` (3/5 nuevas fallando) y `tests/application/fixed-pairs-swiss-service.test.ts` (2/4 fallando antes de implementar).
+    - Verde: implementación de CAS atómico en `src-tauri/src/db/mod.rs` + `TauriSqliteRepository`, guarda de turnos pendientes y conservación de `ruleSnapshot` en `TournamentService` y exportación PDF.
 - **Verificación completa final:**
   - `npm run typecheck`: **APROBADO** (0 errores).
-  - `npm test`: **32/32 archivos, 167/167 pruebas aprobadas** (incluye motor individual, todos contra todos, suizo, servicio y UI).
+  - `npm test`: **33/33 archivos, 173/173 pruebas aprobadas** (incluye CAS de `TauriSqliteRepository`, motor individual, todos contra todos, suizo, servicio y UI).
   - `npm run simulate:matrix -- --seeds 1,2,3`: **63 torneos simulados, 0 violaciones de restricciones**.
   - `npm run build`: **APROBADO** (`tsc --noEmit && vite build`, PWA `generateSW`, 28 entradas precacheadas).
   - `npm run test:e2e`: **44 aprobadas, 4 omitidas, 0 fallidas** en Chromium desktop y mobile (incluye `tests/e2e/fixed-pairs-swiss.spec.ts`, `tests/e2e/fixed-pairs.spec.ts`, individual y persistencia; las 4 omitidas corresponden a `tests/e2e/pro-licensing.spec.ts` por `PRO_MONETIZATION_ENABLED = false`).
-  - `cargo test` (`src-tauri`): no ejecutado porque `cargo` no está instalado en este entorno.
+  - `cargo test` (`src-tauri`): no instalado `cargo` localmente; se verifica en el job `rust-sqlite-tests` (`windows-latest`) de GitHub Actions en PR #25 (incluyendo las 2 nuevas pruebas Rust de concurrencia SQLite).
 
 ---
 

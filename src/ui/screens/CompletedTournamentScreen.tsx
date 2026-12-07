@@ -123,8 +123,7 @@ export function CompletedTournamentScreen({
         tournament.ruleSnapshot,
         tournament.config,
         tournament.eliminationStages,
-        locale,
-        tournament.earlyTermination
+        locale
       )
     : null;
 
@@ -378,7 +377,10 @@ export function CompletedTournamentScreen({
                 onClick={() =>
                   downloadRulesPdf(tournament.name, localizedRules, tournament.seed, locale, {
                     isPro,
-                    ...(clubBranding ? { clubBranding } : {})
+                    ...(clubBranding ? { clubBranding } : {}),
+                    ...(tournament.earlyTermination
+                      ? { earlyTermination: tournament.earlyTermination }
+                      : {})
                   })
                 }
                 className="inline-flex items-center gap-1.5 rounded-xl border border-stone-300 bg-white px-3.5 py-2 text-xs font-semibold text-stone-800 hover:bg-stone-50"

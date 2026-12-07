@@ -13,7 +13,6 @@ import {
   forceExpireRoundTimer,
   formatFixedPairDisplayName,
   generateFixedPairsRoundRobinSchedule,
-  generateFixedPairsRules,
   generateFixedPairsSwissCycle,
   generateRound,
   getSwissRoundsPlan,
@@ -1902,6 +1901,33 @@ export class TournamentService {
       );
     }
 
+    const hasRemainingScheduledTurnsInCycle = (record.scheduledRounds ?? []).some(
+      (scheduled) =>
+        (scheduled.cycleNumber ?? scheduled.roundNumber) === currentCycle &&
+        scheduled.roundNumber > currentRound.roundNumber
+    );
+    const hasIncompletePersistedTurnsInCycle = finalUpdatedRounds.some(
+      (r) =>
+        (r.cycleNumber ?? r.roundNumber) === currentCycle &&
+        (r.status !== 'completed' || r.matches.some((m) => m.status !== 'completed'))
+    );
+    const expectedMatchesPerCycle = Math.floor((record.fixedPairs ?? []).length / 2);
+    const completedMatchesInCurrentCycle = finalUpdatedRounds
+      .filter((r) => (r.cycleNumber ?? r.roundNumber) === currentCycle)
+      .reduce(
+        (acc, r) => acc + r.matches.filter((m) => m.status === 'completed').length,
+        0
+      );
+    if (
+      hasRemainingScheduledTurnsInCycle ||
+      hasIncompletePersistedTurnsInCycle ||
+      completedMatchesInCurrentCycle < expectedMatchesPerCycle
+    ) {
+      throw new InvalidTournamentStateError(
+        `No se puede finalizar anticipadamente el torneo: aún faltan turnos por completar en la Jornada ${currentCycle}.`
+      );
+    }
+
     // Re-verify mathematically that next round pairing is truly proven_impossible
     let provenImpossible = false;
     try {
@@ -1952,27 +1978,6 @@ export class TournamentService {
       note: `Imposibilidad matemática demostrada al intentar generar la Jornada ${currentCycle + 1} sin repetir rivales.`
     };
 
-    const pairsCount = (record.fixedPairs ?? []).length;
-    const tablesPerTurn = record.ruleSnapshot?.parameters?.tablesPerRound ?? Math.floor(pairsCount / 2);
-    const updatedRules = generateFixedPairsRules({
-      pairCount: pairsCount,
-      pairFormationMode: record.pairFormationMode ?? 'manual',
-      fixedPairsFormat: 'swiss',
-      schedule: {
-        pairCount: pairsCount,
-        totalMatches: finalUpdatedRounds.reduce((acc, r) => acc + r.matches.length, 0),
-        logicalRoundsCount: currentCycle,
-        totalTurns: finalUpdatedRounds.length,
-        tablesPerTurn,
-        byesPerCycle: pairsCount % 2 === 1 ? 1 : 0,
-        estimatedDurationMinutes: record.ruleSnapshot?.parameters?.estimatedDurationMinutes ?? 0,
-        rounds: []
-      },
-      config: record.config,
-      locale: 'es',
-      earlyTermination
-    });
-
     const completedEarly: TournamentRecord = {
       ...record,
       status: 'completed',
@@ -1980,7 +1985,6 @@ export class TournamentService {
       fixedPairChampion,
       finalChampion: null,
       earlyTermination,
-      ruleSnapshot: updatedRules,
       completedAt: nowIso,
       updatedAt: nowIso
     };

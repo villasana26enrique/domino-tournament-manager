@@ -334,14 +334,14 @@ describe('Fixed Pairs Swiss Service, Concurrency, Corrections & Exports (TDD)', 
       earlyCompleted.ruleSnapshot!,
       earlyCompleted.seed,
       'es',
-      { earlyTermination: earlyCompleted.earlyTermination }
+      { earlyTermination: earlyCompleted.earlyTermination ?? null }
     );
     const rulesEn = generateRulesPdfBytes(
       earlyCompleted.name,
       earlyCompleted.ruleSnapshot!,
       earlyCompleted.seed,
       'en',
-      { earlyTermination: earlyCompleted.earlyTermination }
+      { earlyTermination: earlyCompleted.earlyTermination ?? null }
     );
     const reportEs = generateFinalReportPdfBytes(earlyCompleted, individualStandings, stats, 'es', {
       fixedPairStandings: standings

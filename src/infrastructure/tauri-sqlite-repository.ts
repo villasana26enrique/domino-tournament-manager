@@ -4,6 +4,7 @@ import type {
   TournamentRecord,
   TournamentRepository
 } from '../application/ports/tournament-repository.js';
+import { StorageConflictError } from './browser-local-repository.js';
 
 interface TauriTournamentEnvelope {
   id: string;
@@ -17,6 +18,7 @@ interface TauriTournamentEnvelope {
   startedAt: string | null;
   completedAt: string | null;
   updatedAt: string;
+  expectedUpdatedAt?: string;
   config: {
     format: string;
     schedulingMode: string;
@@ -42,7 +44,7 @@ function normalizeRecord(raw: TournamentRecord): TournamentRecord {
 }
 
 export class TauriSqliteRepository implements TournamentRepository {
-  public async save(record: TournamentRecord, _options?: SaveTournamentOptions): Promise<void> {
+  public async save(record: TournamentRecord, options?: SaveTournamentOptions): Promise<void> {
     const envelope: TauriTournamentEnvelope = {
       id: record.id,
       name: record.name,
@@ -55,6 +57,9 @@ export class TauriSqliteRepository implements TournamentRepository {
       startedAt: record.startedAt,
       completedAt: record.completedAt,
       updatedAt: record.updatedAt,
+      ...(options?.expectedUpdatedAt !== undefined
+        ? { expectedUpdatedAt: options.expectedUpdatedAt }
+        : {}),
       config: {
         format: record.config.format,
         schedulingMode: record.config.schedulingMode,
@@ -71,7 +76,15 @@ export class TauriSqliteRepository implements TournamentRepository {
       payloadJson: JSON.stringify(record)
     };
 
-    await invoke('save_tournament', { envelope });
+    try {
+      await invoke('save_tournament', { envelope });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      if (message.includes('STORAGE_CONFLICT:')) {
+        throw new StorageConflictError(message.replace(/^.*STORAGE_CONFLICT:\s*/, ''));
+      }
+      throw err;
+    }
   }
 
   public async getById(id: string): Promise<TournamentRecord | null> {

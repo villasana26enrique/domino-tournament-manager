@@ -3,6 +3,7 @@ import autoTable from 'jspdf-autotable';
 import {
   resolveFixedPairChampion,
   type CoreLocale,
+  type EarlyTerminationInfo,
   type FixedPairStandingRow,
   type StandingRow,
   type StructuredRulesDocument,
@@ -20,6 +21,7 @@ export interface PdfExportOptions {
   isPro?: boolean;
   clubBranding?: ClubBranding;
   fixedPairStandings?: readonly FixedPairStandingRow[];
+  earlyTermination?: EarlyTerminationInfo | null;
 }
 
 function resolveLogoFormat(dataUrl: string): 'PNG' | 'JPEG' | 'WEBP' | null {
@@ -199,6 +201,39 @@ export function generateRulesPdfBytes(
     y += 8;
   }
 
+  if (options?.earlyTermination) {
+    const et = options.earlyTermination;
+    const incidenceTitle = isEn
+      ? 'Early termination incidence'
+      : 'Incidencia de finalizacion anticipada';
+    const incidenceItems = isEn
+      ? [
+          `Closed exceptionally after ${et.completedLogicalRounds} of ${et.plannedLogicalRounds} planned rounds without altering the frozen initial rules.`,
+          `Recorded reason: ${et.note}`
+        ]
+      : [
+          `Torneo finalizado anticipadamente tras ${et.completedLogicalRounds} de ${et.plannedLogicalRounds} jornadas previstas, conservando intacto el reglamento inicial congelado.`,
+          `Motivo registrado: ${et.note}`
+        ];
+    ensureSpace(56);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(11);
+    doc.setTextColor(180, 83, 9);
+    doc.text(sanitizePdfText(incidenceTitle), margin, y);
+    y += 16;
+
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(10);
+    doc.setTextColor(41, 37, 36);
+    for (const item of incidenceItems) {
+      const wrapped = doc.splitTextToSize(sanitizePdfText(`- ${item}`), maxWidth - 10) as string[];
+      ensureSpace(wrapped.length * 14 + 6);
+      doc.text(wrapped, margin + 6, y);
+      y += wrapped.length * 14 + 5;
+    }
+    y += 8;
+  }
+
   applyFreeEditionFooter(doc, locale, options);
   return new Uint8Array(doc.output('arraybuffer'));
 }
@@ -255,13 +290,16 @@ export function generateFinalReportPdfBytes(
     tournament.ruleSnapshot?.parameters?.logicalRoundsCount ??
     tournament.overrideRounds ??
     tournament.plannedRounds;
+  const swissRoundsDisplay = tournament.earlyTermination
+    ? `${tournament.earlyTermination.completedLogicalRounds}/${logicalRounds}`
+    : String(logicalRounds);
   doc.text(
     sanitizePdfText(
       isFixedPairs
         ? isSwiss
           ? isEn
-            ? `${formatLabel} | ${pairCount} pairs | ${logicalRounds} rounds (${tournament.rounds.length} turns played)`
-            : `${formatLabel} | ${pairCount} parejas | ${logicalRounds} jornadas (${tournament.rounds.length} turnos jugados)`
+            ? `${formatLabel} | ${pairCount} pairs | ${swissRoundsDisplay} rounds (${tournament.rounds.length} turns played)`
+            : `${formatLabel} | ${pairCount} parejas | ${swissRoundsDisplay} jornadas (${tournament.rounds.length} turnos jugados)`
           : isEn
             ? `${formatLabel} | ${pairCount} pairs | ${tournament.plannedRounds} turns`
             : `${formatLabel} | ${pairCount} parejas | ${tournament.plannedRounds} turnos`
