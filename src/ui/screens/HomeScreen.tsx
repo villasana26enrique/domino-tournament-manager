@@ -243,7 +243,9 @@ export function HomeScreen({
                       <span className="inline-flex items-center gap-1">
                         <CalendarDays className="h-3.5 w-3.5" />
                         {isFixedPairs
-                          ? t.home.formatFixedPairsRoundRobin
+                          ? item.fixedPairsFormat === 'swiss'
+                            ? t.home.formatFixedPairsSwiss
+                            : t.home.formatFixedPairsRoundRobin
                           : item.config.format === 'rounds_all_play'
                             ? t.home.formatRounds
                             : t.home.formatElimination}

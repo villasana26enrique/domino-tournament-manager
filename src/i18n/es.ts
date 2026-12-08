@@ -34,6 +34,7 @@ export const es: Translations = {
     modalityBadgeIndividual: 'Individual',
     pairsCount: (n: number) => `${n} ${n === 1 ? 'pareja' : 'parejas'}`,
     formatFixedPairsRoundRobin: 'Todos contra todos',
+    formatFixedPairsSwiss: 'Sistema suizo',
     completedMetaFixedPairs: (pairs: number, turns: number) =>
       `${pairs} parejas · ${turns} ${turns === 1 ? 'turno' : 'turnos'}`,
     championPairInline: (name: string) => `Pareja campeona: ${name}`,

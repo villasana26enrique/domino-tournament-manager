@@ -225,6 +225,9 @@ export function TeamStandingsTable({
                   <td className="px-2.5 py-2.5 text-center font-bold tabular-nums">
                     {row.matchPoints}
                   </td>
+                  {displayOpp && (
+                    <td className="px-2.5 py-2.5 text-center tabular-nums">{row.buchholz ?? 0}</td>
+                  )}
                   <td className="px-2.5 py-2.5 text-center tabular-nums">
                     {(row.winRate * 100).toFixed(1)}%
                   </td>

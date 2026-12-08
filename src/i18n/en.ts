@@ -32,6 +32,7 @@ export const en = {
     modalityBadgeIndividual: 'Individual',
     pairsCount: (n: number) => `${n} ${n === 1 ? 'pair' : 'pairs'}`,
     formatFixedPairsRoundRobin: 'Round Robin',
+    formatFixedPairsSwiss: 'Swiss System',
     completedMetaFixedPairs: (pairs: number, turns: number) =>
       `${pairs} pairs · ${turns} ${turns === 1 ? 'round' : 'rounds'}`,
     championPairInline: (name: string) => `Champion pair: ${name}`,

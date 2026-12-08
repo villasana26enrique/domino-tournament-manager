@@ -20,14 +20,17 @@ Este archivo conserva evidencia real y reproducible de cada comando de verificac
     - Verde (`05ba180`): implementación en UI/i18n y ajuste de espera de render previo a recarga en `fixed-pairs-swiss.spec.ts`.
   - **Revisión PR #25 — CAS atómico Tauri/SQLite, conservación de `ruleSnapshot` y bloqueo con turnos pendientes:**
     - Rojo (`4d5c0e4`): `tests/infrastructure/tauri-sqlite-repository.test.ts` (3/5 nuevas fallando) y `tests/application/fixed-pairs-swiss-service.test.ts` (2/4 fallando antes de implementar).
-    - Verde: implementación de CAS atómico en `src-tauri/src/db/mod.rs` + `TauriSqliteRepository`, guarda de turnos pendientes y conservación de `ruleSnapshot` en `TournamentService` y exportación PDF.
+    - Verde (`cd91224`): implementación de CAS atómico en `src-tauri/src/db/mod.rs` + `TauriSqliteRepository`, guarda de turnos pendientes y conservación de `ruleSnapshot` en `TournamentService` y exportación PDF (CI run `47906278680` aprobada incluyendo `rust-sqlite-tests`).
+  - **Revisión independiente PR #25 — Celda `Rivales`/`Opp` en `TeamStandingsTable` y etiqueta suiza en `HomeScreen`:**
+    - Rojo (`e4b6c87`): `tests/ui/fixed-pairs-swiss-ui.test.tsx` (3/4 fallando: alineación 11 vs 12 celdas, Buchholz faltante y tarjeta en `HomeScreen` mostrando `Todos contra todos`/`Round Robin`) y `tests/e2e/fixed-pairs-swiss.spec.ts`.
+    - Verde: celda `row.buchholz ?? 0` añadida en `TeamStandingsTable` y etiqueta `Sistema suizo`/`Swiss System` en `HomeScreen`.
 - **Verificación completa final:**
   - `npm run typecheck`: **APROBADO** (0 errores).
-  - `npm test`: **33/33 archivos, 173/173 pruebas aprobadas** (incluye CAS de `TauriSqliteRepository`, motor individual, todos contra todos, suizo, servicio y UI).
+  - `npm test`: **33/33 archivos, 174/174 pruebas aprobadas** (incluye CAS de `TauriSqliteRepository`, alineación/valores `Rivales`/`Opp`, etiqueta `HomeScreen`, motor individual, todos contra todos, suizo, servicio y UI).
   - `npm run simulate:matrix -- --seeds 1,2,3`: **63 torneos simulados, 0 violaciones de restricciones**.
   - `npm run build`: **APROBADO** (`tsc --noEmit && vite build`, PWA `generateSW`, 28 entradas precacheadas).
   - `npm run test:e2e`: **44 aprobadas, 4 omitidas, 0 fallidas** en Chromium desktop y mobile (incluye `tests/e2e/fixed-pairs-swiss.spec.ts`, `tests/e2e/fixed-pairs.spec.ts`, individual y persistencia; las 4 omitidas corresponden a `tests/e2e/pro-licensing.spec.ts` por `PRO_MONETIZATION_ENABLED = false`).
-  - `cargo test` (`src-tauri`): no instalado `cargo` localmente; se verifica en el job `rust-sqlite-tests` (`windows-latest`) de GitHub Actions en PR #25 (incluyendo las 2 nuevas pruebas Rust de concurrencia SQLite).
+  - `cargo test` (`src-tauri`): verificado previamente en GitHub Actions `rust-sqlite-tests` (`windows-latest`, run `47906278680`, aprobado) y re-verificado en la nueva ejecución de CI sobre este commit.
 
 ---
 
