@@ -71,7 +71,10 @@ test.describe('Domino Tournament Manager — Fixed Pairs Swiss E2E (ES)', () => 
         // Reload after generating Round 2 to prove progressive schedule persists cleanly
         if (round === 1) {
           await page.reload();
-          await page.getByRole('button', { name: 'Continuar torneo' }).first().click();
+          const swissHomeCard = page.locator('article', { hasText: 'Suizo E2E Club' });
+          await expect(swissHomeCard).toContainText(/Sistema suizo/i);
+          await expect(swissHomeCard).not.toContainText(/Todos contra todos/i);
+          await swissHomeCard.getByRole('button', { name: 'Continuar torneo' }).click();
           await expect(page.getByText(/Jornada 2\s*·/)).toBeVisible();
         }
       } else {
@@ -79,9 +82,16 @@ test.describe('Domino Tournament Manager — Fixed Pairs Swiss E2E (ES)', () => 
       }
     }
 
-    // Completed screen: Rivales column, champion visible, 0px overflow, PDF download works
+    // Completed screen: Rivales column aligned with numeric Buchholz, champion visible, 0px overflow, PDF download works
     await expect(page.getByText(/🏆 (Pareja campeona|Empate en 1\.º puesto)/i)).toBeVisible();
     await expect(page.getByRole('columnheader', { name: 'Rivales', exact: true })).toBeVisible();
+
+    const standingsTable = page.locator('table').first();
+    await expect(standingsTable.locator('thead th')).toHaveCount(12);
+    const firstRowCells = standingsTable.locator('tbody tr').first().locator('td');
+    await expect(firstRowCells).toHaveCount(12);
+    await expect(firstRowCells.nth(6)).toHaveText(/^\d+(\.\d+)?$/);
+    await expect(firstRowCells.nth(7)).toHaveText(/%$/);
 
     const overflowEnd = await page.evaluate(
       () => document.documentElement.scrollWidth - window.innerWidth

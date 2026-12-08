@@ -34,9 +34,29 @@ afterEach(() => {
 });
 
 describe('Fixed Pairs Swiss UI & Exceptional Early Termination (TDD)', () => {
+  function assertSwissStandingsTableAlignment(container: HTMLElement): string[] {
+    const table = container.querySelector('table');
+    expect(table).not.toBeNull();
+    const headers = table!.querySelectorAll('thead th');
+    expect(headers).toHaveLength(12);
+
+    const rows = Array.from(table!.querySelectorAll('tbody tr'));
+    expect(rows.length).toBeGreaterThan(0);
+
+    return rows.map((tr) => {
+      const cells = Array.from(tr.querySelectorAll('td'));
+      expect(cells).toHaveLength(12);
+      const buchholzText = cells[6]!.textContent?.trim() ?? '';
+      const winPctText = cells[7]!.textContent?.trim() ?? '';
+      expect(buchholzText).toMatch(/^\d+(\.\d+)?$/);
+      expect(winPctText).toMatch(/%$/);
+      return buchholzText;
+    });
+  }
+
   it('allows switching to Swiss in PreviewScreen, configures jornadas in settings, shows Rivales column, and finishes cleanly', async () => {
     const user = userEvent.setup();
-    const { service } = createTestService('es');
+    const { service, repo } = createTestService('es');
 
     const view = render(<App service={service} runtimeLabel="Entorno de pruebas" initialLocale="es" showDemoTools />);
 
@@ -74,15 +94,23 @@ describe('Fixed Pairs Swiss UI & Exceptional Early Termination (TDD)', () => {
     await user.click(await view.findByRole('button', { name: /Siguiente ronda/i }));
     await user.click(view.getByRole('button', { name: /Simular resultados/i }));
 
-    // Check Clasificación tab shows Rivales column while active
+    // Check Clasificación tab shows Rivales column and aligned cells while active
     await user.click(view.getByRole('button', { name: /^Clasificación$/i }));
     expect(view.getByRole('columnheader', { name: /^Rivales$/i })).toBeInTheDocument();
+    assertSwissStandingsTableAlignment(view.container);
 
     await user.click(view.getByRole('button', { name: /^Mesas y resultados$/i }));
     await user.click(await view.findByRole('button', { name: /Finalizar torneo/i }));
 
     expect((await view.findAllByText(/Pareja campeona|Empate en 1\.º puesto/i)).length).toBeGreaterThan(0);
     expect(view.getByRole('columnheader', { name: /^Rivales$/i })).toBeInTheDocument();
+
+    const completedBuchholzTexts = assertSwissStandingsTableAlignment(view.container);
+    const savedTournaments = await repo.list();
+    const expectedStandings = service.computeFixedPairStandingsForRecord(savedTournaments[0]!);
+    expect(completedBuchholzTexts).toEqual(
+      expectedStandings.map((row) => String(row.buchholz ?? 0))
+    );
   });
 
   it('shows Recommended badge from 7+ pairs and Opp column in English', async () => {
@@ -109,6 +137,33 @@ describe('Fixed Pairs Swiss UI & Exceptional Early Termination (TDD)', () => {
     await user.click(await view.findByRole('button', { name: /Start tournament/i }));
     await user.click(await view.findByRole('button', { name: /Standings/i }));
     expect(view.getByRole('columnheader', { name: /^Opp$/i })).toBeInTheDocument();
+    assertSwissStandingsTableAlignment(view.container);
+  });
+
+  it('displays Swiss format label instead of Round Robin on HomeScreen cards in ES and EN', async () => {
+    const { service } = createTestService('home-label');
+    const draft = await service.createDraft('Suizo Home Card', {
+      modality: 'fixed_pairs',
+      pairFormationMode: 'manual'
+    });
+    await service.addFixedPairsBulk(draft.id, 'A1/A2\nB1/B2\nC1/C2\nD1/D2');
+    await service.setFixedPairsFormat(draft.id, 'swiss');
+
+    const viewEs = render(
+      <App service={service} runtimeLabel="Entorno de pruebas" initialLocale="es" />
+    );
+    const headingEs = await viewEs.findByRole('heading', { name: 'Suizo Home Card' });
+    const cardEs = headingEs.closest('article')!;
+    expect(within(cardEs).getByText(/Sistema suizo/i)).toBeInTheDocument();
+    expect(within(cardEs).queryByText(/Todos contra todos/i)).not.toBeInTheDocument();
+
+    cleanup();
+
+    const viewEn = render(<App service={service} runtimeLabel="Test" initialLocale="en" />);
+    const headingEn = await viewEn.findByRole('heading', { name: 'Suizo Home Card' });
+    const cardEn = headingEn.closest('article')!;
+    expect(within(cardEn).getByText(/Swiss System/i)).toBeInTheDocument();
+    expect(within(cardEn).queryByText(/Round Robin/i)).not.toBeInTheDocument();
   });
 
   it('offers explicit 2-step early termination ONLY on proven_impossible, never on search_limit_exceeded', async () => {
