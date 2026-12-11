@@ -134,7 +134,13 @@ export function CompletedTournamentScreen({
       resolveFixedPairChampion(fixedPairStandings, tournament.config.finalTieBreaker, locale)
     : null;
   const pairsCount = tournament.fixedPairs?.length ?? fixedPairStandings.length;
+  const isSwiss = isFixedPairs && tournament.fixedPairsFormat === 'swiss';
   const cyclesCount = pairsCount % 2 === 0 ? Math.max(1, pairsCount - 1) : Math.max(1, pairsCount);
+  const swissCyclesCount =
+    tournament.earlyTermination?.completedLogicalRounds ??
+    tournament.ruleSnapshot?.parameters?.logicalRoundsCount ??
+    tournament.overrideRounds ??
+    tournament.rounds.length;
 
   async function handleShareWhatsAppCard() {
     if (!isPro) {
@@ -204,6 +210,18 @@ export function CompletedTournamentScreen({
           <Trophy className="h-3.5 w-3.5 shrink-0" />
           <span className="break-words">{t.completed.finishedBanner(tournament.name)}</span>
         </span>
+
+        {tournament.earlyTermination && (
+          <div
+            data-testid="early-termination-banner"
+            className="mt-3 rounded-2xl border border-amber-300/50 bg-amber-500/20 px-3.5 py-2.5 text-xs font-medium text-amber-100"
+          >
+            {t.completed.earlyTerminationBanner(
+              tournament.earlyTermination.completedLogicalRounds,
+              tournament.earlyTermination.plannedLogicalRounds
+            )}
+          </div>
+        )}
 
         {isFixedPairs ? (
           pairChampion &&
@@ -359,7 +377,10 @@ export function CompletedTournamentScreen({
                 onClick={() =>
                   downloadRulesPdf(tournament.name, localizedRules, tournament.seed, locale, {
                     isPro,
-                    ...(clubBranding ? { clubBranding } : {})
+                    ...(clubBranding ? { clubBranding } : {}),
+                    ...(tournament.earlyTermination
+                      ? { earlyTermination: tournament.earlyTermination }
+                      : {})
                   })
                 }
                 className="inline-flex items-center gap-1.5 rounded-xl border border-stone-300 bg-white px-3.5 py-2 text-xs font-semibold text-stone-800 hover:bg-stone-50"
@@ -418,7 +439,9 @@ export function CompletedTournamentScreen({
             <p className="mt-1 text-2xl font-bold text-stone-900">{stats.totalPointsScored}</p>
             <p className="text-xs text-stone-500">
               {isFixedPairs
-                ? t.completed.fixedPairsRoundRobinSummary(pairsCount, cyclesCount)
+                ? isSwiss
+                  ? t.completed.fixedPairsSwissSummary(pairsCount, swissCyclesCount)
+                  : t.completed.fixedPairsRoundRobinSummary(pairsCount, cyclesCount)
                 : stats.repeatedPartnersCount === 0
                   ? t.completed.noRepeatPartners
                   : t.completed.repeatPartners(stats.repeatedPartnersCount)}
@@ -489,6 +512,7 @@ export function CompletedTournamentScreen({
           <TeamStandingsTable
             rows={fixedPairStandings}
             highlightTopCount={pairChampion?.champions.length ?? 1}
+            showBuchholz={tournament.fixedPairsFormat === 'swiss'}
           />
         ) : (
           <StandingsTable rows={standings} highlightTopCount={finalChampion ? 2 : 3} />

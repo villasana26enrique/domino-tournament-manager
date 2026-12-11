@@ -8,6 +8,7 @@ export * from './algorithms/bye-scheduler.js';
 export * from './algorithms/fixed-pairs-draw.js';
 export * from './algorithms/fixed-pairs-ranking.js';
 export * from './algorithms/fixed-pairs-scheduler.js';
+export * from './algorithms/fixed-pairs-swiss-scheduler.js';
 export * from './algorithms/elimination-planner.js';
 export * from './algorithms/fairness-evaluator.js';
 export * from './algorithms/constraint-validator.js';

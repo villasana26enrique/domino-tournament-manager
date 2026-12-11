@@ -104,12 +104,12 @@ describe('Fixed Pairs Service, Compatibility & Exports', () => {
     expect(removed.participants).toHaveLength(6);
     await service.addFixedPair(draft.id, 'Ana', 'María');
 
-    // Preview confirms Round Robin available and Swiss / Elimination explicitly disabled
+    // Preview confirms Round Robin recommended, Swiss available (4 pairs), and Elimination disabled
     const preview = await service.previewTournament(draft.id);
     expect(preview.modality).toBe('fixed_pairs');
     expect(preview.totalMatches).toBe(6);
     expect(preview.fixedPairsFormats?.find((f) => f.format === 'round_robin')?.available).toBe(true);
-    expect(preview.fixedPairsFormats?.find((f) => f.format === 'swiss')?.available).toBe(false);
+    expect(preview.fixedPairsFormats?.find((f) => f.format === 'swiss')?.available).toBe(true);
     expect(
       preview.fixedPairsFormats?.find((f) => f.format === 'single_elimination')?.available
     ).toBe(false);

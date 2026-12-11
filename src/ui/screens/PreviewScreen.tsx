@@ -16,6 +16,7 @@ import {
   Users
 } from 'lucide-react';
 import type {
+  FixedPairsFormat,
   TournamentConfig,
   TournamentFormat,
   TournamentPlan
@@ -38,6 +39,7 @@ interface PreviewScreenProps {
   isPro: boolean;
   clubBranding?: ClubBranding;
   onEditParticipants: () => void;
+  onSelectFixedPairsFormat?: (format: FixedPairsFormat) => Promise<void>;
   onUpdateConfig: (patch: Partial<TournamentConfig>, overrideRounds?: number | null) => Promise<void>;
   onRegenerateSeed: () => Promise<void>;
   onConfirmAndStart: () => Promise<void>;
@@ -50,6 +52,7 @@ export function PreviewScreen({
   isPro,
   clubBranding,
   onEditParticipants,
+  onSelectFixedPairsFormat,
   onUpdateConfig,
   onRegenerateSeed,
   onConfirmAndStart
@@ -79,10 +82,19 @@ export function PreviewScreen({
     const fixedPairs = plan.fixedPairs ?? tournament.fixedPairs ?? [];
     const pairById = new Map(fixedPairs.map((pair) => [pair.id, pair]));
     const schedule = plan.fixedPairsSchedule ?? [];
+    const currentFixedFormat: FixedPairsFormat =
+      plan.fixedPairsFormat ?? tournament.fixedPairsFormat ?? 'round_robin';
+    const isSwiss = currentFixedFormat === 'swiss';
     const localizedFixedFormats = (plan.fixedPairsFormats ?? []).map((opt) =>
       localizeFixedPairsFormatAvailability(opt, fixedPairs.length, locale)
     );
     const byePairsInFirstTurn = plan.firstRoundPreview.byePairIds?.length ?? 0;
+    const swissRoundChoices = plan.swissRoundsRange
+      ? Array.from(
+          { length: plan.swissRoundsRange.max - plan.swissRoundsRange.min + 1 },
+          (_, idx) => plan.swissRoundsRange!.min + idx
+        )
+      : [];
 
     const pairTitleOf = (pairId: string | undefined, fallbackPlayers: [string, string]) => {
       if (pairId) {
@@ -159,9 +171,12 @@ export function PreviewScreen({
               {t.preview.totalRounds}
             </p>
             <p className="mt-0.5 text-lg font-bold text-stone-900">
-              {plan.selectedRounds}{' '}
+              {isSwiss ? (plan.logicalRoundsCount ?? plan.selectedRounds) : plan.selectedRounds}{' '}
               <span className="text-xs font-normal text-stone-500">
-                · {t.preview.totalMatchdaysAndMatches(plan.totalMatches ?? 0)}
+                ·{' '}
+                {isSwiss
+                  ? t.preview.swissSummaryDetail(plan.selectedRounds, plan.totalMatches ?? 0)
+                  : t.preview.totalMatchdaysAndMatches(plan.totalMatches ?? 0)}
               </span>
             </p>
           </div>
@@ -259,17 +274,25 @@ export function PreviewScreen({
           </h2>
           <div className="grid gap-3 md:grid-cols-3">
             {localizedFixedFormats.map((option) => {
-              const selected = option.format === 'round_robin';
+              const selected = option.format === currentFixedFormat;
               return (
                 <button
                   key={option.format}
                   type="button"
                   disabled={!option.available || busy}
                   aria-disabled={!option.available}
+                  aria-pressed={selected}
+                  onClick={() => {
+                    if (!selected && option.available && onSelectFixedPairsFormat) {
+                      void onSelectFixedPairsFormat(option.format);
+                    }
+                  }}
                   className={`flex flex-col items-start rounded-2xl border p-3.5 text-left transition ${
                     selected
                       ? 'border-emerald-700 bg-emerald-50/70 ring-1 ring-emerald-700/20'
-                      : 'cursor-not-allowed border-stone-200 bg-stone-100/80 opacity-65'
+                      : option.available
+                        ? 'border-stone-200 bg-white hover:border-emerald-400 hover:bg-emerald-50/30'
+                        : 'cursor-not-allowed border-stone-200 bg-stone-100/80 opacity-65'
                   }`}
                 >
                   <div className="flex w-full flex-wrap items-center justify-between gap-2">
@@ -279,10 +302,18 @@ export function PreviewScreen({
                         <CheckCircle2 className="h-3 w-3" />
                         {t.preview.selectedBadge}
                       </span>
-                    ) : (
+                    ) : !option.available ? (
                       <span className="rounded-full bg-stone-200 px-2 py-0.5 text-[11px] font-medium text-stone-600">
-                        {t.preview.comingSoonBadge}
+                        {option.format === 'swiss'
+                          ? t.preview.min4PairsBadge
+                          : t.preview.comingSoonBadge}
                       </span>
+                    ) : (
+                      option.recommended && (
+                        <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-900">
+                          {t.preview.recommendedBadge}
+                        </span>
+                      )
                     )}
                   </div>
                   <p className="mt-1 text-xs leading-snug text-stone-600">{option.reason}</p>
@@ -376,6 +407,27 @@ export function PreviewScreen({
                     <option value="playoff_match">{t.preview.tieBreakerPlayoff}</option>
                   </select>
                 </label>
+
+                {isSwiss && plan.swissRoundsRange && swissRoundChoices.length > 0 && (
+                  <label className="space-y-1 text-xs font-medium text-stone-600">
+                    <span>{t.preview.swissRoundsCountLabel}</span>
+                    <select
+                      aria-label={t.preview.swissRoundsCountLabel}
+                      value={plan.logicalRoundsCount ?? plan.swissRoundsRange.recommended}
+                      onChange={(e) => void onUpdateConfig({}, Number(e.target.value))}
+                      className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900"
+                    >
+                      {swissRoundChoices.map((roundsCount) => (
+                        <option key={roundsCount} value={roundsCount}>
+                          {t.preview.swissRoundsOption(
+                            roundsCount,
+                            roundsCount === plan.swissRoundsRange!.recommended
+                          )}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )}
               </div>
 
               <div className="border-t border-stone-100 pt-3">
@@ -401,8 +453,8 @@ export function PreviewScreen({
             </div>
           </details>
 
-          {/* Complete Round Robin Schedule */}
-          {schedule.length > 1 && (
+          {/* Complete Round Robin Schedule (omitted for progressive Swiss) */}
+          {!isSwiss && schedule.length > 1 && (
             <details className="group rounded-2xl border border-stone-200 bg-white">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-4 py-3 text-sm font-semibold text-stone-800">
                 <span className="inline-flex items-center gap-2">

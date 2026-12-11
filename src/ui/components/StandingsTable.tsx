@@ -139,10 +139,16 @@ export function StandingsTable({ rows, highlightTopCount = 1 }: StandingsTablePr
 interface TeamStandingsTableProps {
   rows: FixedPairStandingRow[];
   highlightTopCount?: number;
+  showBuchholz?: boolean;
 }
 
-export function TeamStandingsTable({ rows, highlightTopCount = 1 }: TeamStandingsTableProps) {
+export function TeamStandingsTable({
+  rows,
+  highlightTopCount = 1,
+  showBuchholz
+}: TeamStandingsTableProps) {
   const { t } = useI18n();
+  const displayOpp = showBuchholz ?? rows.some((r) => r.buchholz !== undefined);
 
   return (
     <div className="min-w-0 space-y-1.5">
@@ -164,6 +170,7 @@ export function TeamStandingsTable({ rows, highlightTopCount = 1 }: TeamStanding
               <th className="px-2.5 py-3 text-center">{t.standings.d}</th>
               <th className="px-2.5 py-3 text-center">{t.standings.l}</th>
               <th className="px-2.5 py-3 text-center">{t.standings.pts}</th>
+              {displayOpp && <th className="px-2.5 py-3 text-center">{t.standings.opp}</th>}
               <th className="px-2.5 py-3 text-center">{t.standings.winPct}</th>
               <th className="px-2.5 py-3 text-right">{t.standings.pf}</th>
               <th className="px-2.5 py-3 text-right">{t.standings.pa}</th>
@@ -173,7 +180,7 @@ export function TeamStandingsTable({ rows, highlightTopCount = 1 }: TeamStanding
           </thead>
           <tbody className="divide-y divide-stone-100">
             {rows.map((row) => {
-              const isTop = row.rank <= highlightTopCount && row.gamesPlayed > 0;
+              const isTop = row.rank <= highlightTopCount && (row.gamesPlayed > 0 || row.matchPoints > 0);
               const stickyBgClass = isTop ? 'standings-sticky-top' : 'standings-sticky-cell';
 
               return (
@@ -218,6 +225,9 @@ export function TeamStandingsTable({ rows, highlightTopCount = 1 }: TeamStanding
                   <td className="px-2.5 py-2.5 text-center font-bold tabular-nums">
                     {row.matchPoints}
                   </td>
+                  {displayOpp && (
+                    <td className="px-2.5 py-2.5 text-center tabular-nums">{row.buchholz ?? 0}</td>
+                  )}
                   <td className="px-2.5 py-2.5 text-center tabular-nums">
                     {(row.winRate * 100).toFixed(1)}%
                   </td>

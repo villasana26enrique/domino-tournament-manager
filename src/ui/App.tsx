@@ -9,12 +9,14 @@ import {
   Sun,
   X
 } from 'lucide-react';
-import type {
-  MatchEndReason,
-  PairFormationMode,
-  TournamentConfig,
-  TournamentModality,
-  TournamentPlan
+import {
+  SwissPairingError,
+  type FixedPairsFormat,
+  type MatchEndReason,
+  type PairFormationMode,
+  type TournamentConfig,
+  type TournamentModality,
+  type TournamentPlan
 } from '../core/index.js';
 import { getTournamentModality, type TournamentRecord } from '../application/ports/tournament-repository.js';
 import type { TournamentService } from '../application/tournament-service.js';
@@ -154,6 +156,7 @@ function AppContent({
   const [pendingDeleteTournament, setPendingDeleteTournament] =
     useState<TournamentRecord | null>(null);
   const [backupModalOpen, setBackupModalOpen] = useState(false);
+  const [swissPairingBlocked, setSwissPairingBlocked] = useState(false);
 
   const licenseStore = useMemo(() => createLicenseStore(undefined, licensePublicKey), [licensePublicKey]);
   const brandingStore = useMemo(() => createClubBrandingStore(), []);
@@ -293,6 +296,7 @@ function AppContent({
 
   function handleOpenTournament(record: TournamentRecord) {
     setErrorMessage(null);
+    setSwissPairingBlocked(false);
     setCurrent(record);
     setPreviewPlan(null);
     if (record.status === 'completed') {
@@ -464,6 +468,20 @@ function AppContent({
     }
   }
 
+  async function handleSelectFixedPairsFormat(format: FixedPairsFormat) {
+    if (!current) return;
+    const result = await runAction(async () => {
+      const updated = await service.setFixedPairsFormat(current.id, format);
+      const plan = await service.previewTournament(updated.id);
+      return { updated, plan };
+    });
+    if (result) {
+      setCurrent(result.updated);
+      setPreviewPlan(result.plan);
+      await refreshList();
+    }
+  }
+
   async function handleUpdateConfig(
     patch: Partial<TournamentConfig>,
     overrideRounds?: number | null
@@ -555,6 +573,7 @@ function AppContent({
     reason?: string;
   }): Promise<boolean> {
     if (!current) return false;
+    setSwissPairingBlocked(false);
     const updated = await runAction(() => service.recordMatchResult(current.id, input));
     if (updated) {
       setCurrent(updated);
@@ -566,6 +585,7 @@ function AppContent({
 
   async function handleSimulateRoundResults() {
     if (!current) return;
+    setSwissPairingBlocked(false);
     const updated = await runAction(() => service.simulateCurrentRoundResults(current.id));
     if (updated) {
       setCurrent(updated);
@@ -575,8 +595,13 @@ function AppContent({
 
   async function handleCompleteRound() {
     if (!current) return;
-    const updated = await runAction(() => service.completeRoundAndAdvance(current.id));
-    if (updated) {
+    setBusy(true);
+    setErrorMessage(null);
+    setSwissPairingBlocked(false);
+    try {
+      const updated = await service.completeRoundAndAdvance(current.id, {
+        expectedRoundNumber: current.currentRoundNumber
+      });
       setCurrent(updated);
       await refreshList();
       if (updated.status === 'completed') {
@@ -587,6 +612,30 @@ function AppContent({
         });
         setScreen('completed');
       }
+    } catch (err) {
+      if (err instanceof SwissPairingError && err.reason === 'proven_impossible') {
+        setSwissPairingBlocked(true);
+      }
+      const msg = err instanceof Error ? err.message : t.app.unexpectedError;
+      setErrorMessage(msg);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleFinalizeSwissEarly() {
+    if (!current) return;
+    const completed = await runAction(() => service.finalizeSwissTournamentEarly(current.id));
+    if (completed) {
+      setSwissPairingBlocked(false);
+      setCurrent(completed);
+      await refreshList();
+      analyticsController.trackKeyEvent({
+        name: 'tournament_completed',
+        modality: getTournamentModality(completed),
+        roundsPlayed: completed.rounds.length
+      });
+      setScreen('completed');
     }
   }
 
@@ -797,6 +846,7 @@ function AppContent({
             isPro={hasProAccess}
             {...(effectiveBranding ? { clubBranding: effectiveBranding } : {})}
             onEditParticipants={() => setScreen('register')}
+            onSelectFixedPairsFormat={handleSelectFixedPairsFormat}
             onUpdateConfig={handleUpdateConfig}
             onRegenerateSeed={handleRegenerateSeed}
             onConfirmAndStart={handleConfirmAndStart}
@@ -808,6 +858,7 @@ function AppContent({
             tournament={current}
             standings={liveStandings}
             fixedPairStandings={liveFixedPairStandings}
+            swissPairingBlocked={swissPairingBlocked}
             busy={busy}
             isPro={hasProAccess}
             {...(effectiveBranding ? { clubBranding: effectiveBranding } : {})}
@@ -820,6 +871,7 @@ function AppContent({
             onRecordMatchResult={handleRecordMatchResult}
             onSimulateRoundResults={handleSimulateRoundResults}
             onCompleteRound={handleCompleteRound}
+            onFinalizeSwissEarly={handleFinalizeSwissEarly}
             onSubstitutePlayer={handleSubstitutePlayer}
             onWithdrawPlayer={handleWithdrawPlayer}
           />

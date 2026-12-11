@@ -21,22 +21,27 @@ export interface FixedPairsSchedule {
   rounds: GeneratedRound[];
 }
 
-export function getFixedPairsFormatAvailability(): FixedPairsFormatAvailability[] {
+export function getFixedPairsFormatAvailability(pairCount?: number): FixedPairsFormatAvailability[] {
+  const swissAllowed = pairCount === undefined || pairCount >= 4;
+  const swissRecommended = pairCount !== undefined && pairCount >= 7;
+
   return [
     {
       format: 'round_robin',
       title: 'Todos contra todos',
       available: true,
-      recommended: true,
+      recommended: !swissRecommended,
       reason:
         'Cada pareja enfrenta exactamente una vez a todas las demás parejas (N × (N − 1) / 2 enfrentamientos), con rotación justa de mesas y descansos si N es impar.'
     },
     {
       format: 'swiss',
       title: 'Sistema suizo',
-      available: false,
-      recommended: false,
-      reason: 'Próximamente disponible para torneos por parejas.'
+      available: swissAllowed,
+      recommended: swissRecommended,
+      reason: swissAllowed
+        ? 'Jornadas progresivas por puntos de clasificación similares sin repetir rivales. Descanso rotativo (+1 pt) si N es impar.'
+        : 'Requiere al menos 4 parejas fijas para generar emparejamientos suizos.'
     },
     {
       format: 'single_elimination',

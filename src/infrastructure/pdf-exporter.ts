@@ -3,6 +3,7 @@ import autoTable from 'jspdf-autotable';
 import {
   resolveFixedPairChampion,
   type CoreLocale,
+  type EarlyTerminationInfo,
   type FixedPairStandingRow,
   type StandingRow,
   type StructuredRulesDocument,
@@ -20,6 +21,7 @@ export interface PdfExportOptions {
   isPro?: boolean;
   clubBranding?: ClubBranding;
   fixedPairStandings?: readonly FixedPairStandingRow[];
+  earlyTermination?: EarlyTerminationInfo | null;
 }
 
 function resolveLogoFormat(dataUrl: string): 'PNG' | 'JPEG' | 'WEBP' | null {
@@ -199,6 +201,39 @@ export function generateRulesPdfBytes(
     y += 8;
   }
 
+  if (options?.earlyTermination) {
+    const et = options.earlyTermination;
+    const incidenceTitle = isEn
+      ? 'Early termination incidence'
+      : 'Incidencia de finalizacion anticipada';
+    const incidenceItems = isEn
+      ? [
+          `Closed exceptionally after ${et.completedLogicalRounds} of ${et.plannedLogicalRounds} planned rounds without altering the frozen initial rules.`,
+          `Recorded reason: ${et.note}`
+        ]
+      : [
+          `Torneo finalizado anticipadamente tras ${et.completedLogicalRounds} de ${et.plannedLogicalRounds} jornadas previstas, conservando intacto el reglamento inicial congelado.`,
+          `Motivo registrado: ${et.note}`
+        ];
+    ensureSpace(56);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(11);
+    doc.setTextColor(180, 83, 9);
+    doc.text(sanitizePdfText(incidenceTitle), margin, y);
+    y += 16;
+
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(10);
+    doc.setTextColor(41, 37, 36);
+    for (const item of incidenceItems) {
+      const wrapped = doc.splitTextToSize(sanitizePdfText(`- ${item}`), maxWidth - 10) as string[];
+      ensureSpace(wrapped.length * 14 + 6);
+      doc.text(wrapped, margin + 6, y);
+      y += wrapped.length * 14 + 5;
+    }
+    y += 8;
+  }
+
   applyFreeEditionFooter(doc, locale, options);
   return new Uint8Array(doc.output('arraybuffer'));
 }
@@ -230,15 +265,20 @@ export function generateFinalReportPdfBytes(
     36
   );
   const isFixedPairs = getTournamentModality(tournament) === 'fixed_pairs';
+  const isSwiss = isFixedPairs && tournament.fixedPairsFormat === 'swiss';
   const teamStandings = options?.fixedPairStandings ?? [];
   const pairCount = tournament.fixedPairs?.length ?? teamStandings.length;
 
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(10);
   const formatLabel = isFixedPairs
-    ? isEn
-      ? 'Fixed Pairs - Round Robin'
-      : 'Parejas fijas - Todos contra todos'
+    ? isSwiss
+      ? isEn
+        ? 'Fixed Pairs - Swiss System'
+        : 'Parejas fijas - Sistema suizo'
+      : isEn
+        ? 'Fixed Pairs - Round Robin'
+        : 'Parejas fijas - Todos contra todos'
     : isEn
       ? tournament.config.format === 'rounds_all_play'
         ? 'Fixed Rounds (Everyone plays)'
@@ -246,12 +286,23 @@ export function generateFinalReportPdfBytes(
       : tournament.config.format === 'rounds_all_play'
         ? 'Por rondas (todos juegan)'
         : 'Clasificatoria con eliminaciones hasta la Final';
+  const logicalRounds =
+    tournament.ruleSnapshot?.parameters?.logicalRoundsCount ??
+    tournament.overrideRounds ??
+    tournament.plannedRounds;
+  const swissRoundsDisplay = tournament.earlyTermination
+    ? `${tournament.earlyTermination.completedLogicalRounds}/${logicalRounds}`
+    : String(logicalRounds);
   doc.text(
     sanitizePdfText(
       isFixedPairs
-        ? isEn
-          ? `${formatLabel} | ${pairCount} pairs | ${tournament.plannedRounds} turns`
-          : `${formatLabel} | ${pairCount} parejas | ${tournament.plannedRounds} turnos`
+        ? isSwiss
+          ? isEn
+            ? `${formatLabel} | ${pairCount} pairs | ${swissRoundsDisplay} rounds (${tournament.rounds.length} turns played)`
+            : `${formatLabel} | ${pairCount} parejas | ${swissRoundsDisplay} jornadas (${tournament.rounds.length} turnos jugados)`
+          : isEn
+            ? `${formatLabel} | ${pairCount} pairs | ${tournament.plannedRounds} turns`
+            : `${formatLabel} | ${pairCount} parejas | ${tournament.plannedRounds} turnos`
         : isEn
           ? `${formatLabel} | ${tournament.participants.length} players | ${tournament.plannedRounds} rounds`
           : `${formatLabel} | ${tournament.participants.length} participantes | ${tournament.plannedRounds} rondas`
@@ -307,6 +358,20 @@ export function generateFinalReportPdfBytes(
         doc.text(noteLines, margin, y);
         y += noteLines.length * 12 + 8;
       }
+    }
+
+    if (tournament.earlyTermination) {
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(9.5);
+      const earlyMsg = isEn
+        ? `Early termination (${tournament.earlyTermination.completedLogicalRounds} of ${tournament.earlyTermination.plannedLogicalRounds} planned rounds): closed after proven pairing impossibility without repeating opponents.`
+        : `Finalizacion anticipada (${tournament.earlyTermination.completedLogicalRounds} de ${tournament.earlyTermination.plannedLogicalRounds} jornadas previstas): cerrado por imposibilidad matematica demostrada sin repetir rivales.`;
+      const earlyLines = doc.splitTextToSize(
+        sanitizePdfText(earlyMsg),
+        pageWidth - margin * 2
+      ) as string[];
+      doc.text(earlyLines, margin, y);
+      y += earlyLines.length * 12 + 6;
     }
   } else {
     const topChamp = tournament.finalChampion?.individualChampion ?? standings[0];
@@ -384,28 +449,50 @@ export function generateFinalReportPdfBytes(
     bodyStyles: { fontSize: 8.5 },
     head: [
       isFixedPairs
-        ? isEn
-          ? ['Pos', 'Pair', 'GP', 'W', 'D', 'L', 'Pts', 'Win%', 'PF', 'PA', 'Diff', 'Byes']
-          : ['Pos', 'Pareja', 'PJ', 'V', 'E', 'D', 'Pts', '% Efect', 'TF', 'TC', 'Dif', 'Desc']
+        ? isSwiss
+          ? isEn
+            ? ['Pos', 'Pair', 'GP', 'W', 'D', 'L', 'Pts', 'Opp', 'Win%', 'PF', 'PA', 'Diff', 'Byes']
+            : ['Pos', 'Pareja', 'PJ', 'V', 'E', 'D', 'Pts', 'Rivales', '% Efect', 'TF', 'TC', 'Dif', 'Desc']
+          : isEn
+            ? ['Pos', 'Pair', 'GP', 'W', 'D', 'L', 'Pts', 'Win%', 'PF', 'PA', 'Diff', 'Byes']
+            : ['Pos', 'Pareja', 'PJ', 'V', 'E', 'D', 'Pts', '% Efect', 'TF', 'TC', 'Dif', 'Desc']
         : isEn
           ? ['Pos', 'Player', 'GP', 'W', 'D', 'L', 'Pts', 'Win%', 'PF', 'PA', 'Diff', 'Byes']
           : ['Pos', 'Jugador', 'PJ', 'V', 'E', 'D', 'Pts', '% Efect', 'PF', 'PC', 'Dif', 'Desc']
     ],
     body: isFixedPairs
-      ? teamStandings.map((r) => [
-          `${r.rank}${r.isTied ? '=' : ''}`,
-          sanitizePdfText(`#${r.pairNumber} ${r.displayName}`),
-          String(r.gamesPlayed),
-          String(r.wins),
-          String(r.draws),
-          String(r.losses),
-          String(r.matchPoints),
-          `${(r.winRate * 100).toFixed(1)}%`,
-          String(r.pointsFor),
-          String(r.pointsAgainst),
-          r.pointDiff > 0 ? `+${r.pointDiff}` : String(r.pointDiff),
-          String(r.byes)
-        ])
+      ? teamStandings.map((r) =>
+          isSwiss
+            ? [
+                `${r.rank}${r.isTied ? '=' : ''}`,
+                sanitizePdfText(`#${r.pairNumber} ${r.displayName}`),
+                String(r.gamesPlayed),
+                String(r.wins),
+                String(r.draws),
+                String(r.losses),
+                String(r.matchPoints),
+                String(r.buchholz ?? 0),
+                `${(r.winRate * 100).toFixed(1)}%`,
+                String(r.pointsFor),
+                String(r.pointsAgainst),
+                r.pointDiff > 0 ? `+${r.pointDiff}` : String(r.pointDiff),
+                String(r.byes)
+              ]
+            : [
+                `${r.rank}${r.isTied ? '=' : ''}`,
+                sanitizePdfText(`#${r.pairNumber} ${r.displayName}`),
+                String(r.gamesPlayed),
+                String(r.wins),
+                String(r.draws),
+                String(r.losses),
+                String(r.matchPoints),
+                `${(r.winRate * 100).toFixed(1)}%`,
+                String(r.pointsFor),
+                String(r.pointsAgainst),
+                r.pointDiff > 0 ? `+${r.pointDiff}` : String(r.pointDiff),
+                String(r.byes)
+              ]
+        )
       : standings.map((r) => [
           `${r.rank}${r.isTied ? '=' : ''}`,
           sanitizePdfText(`#${r.participantNumber} ${r.displayName}`),

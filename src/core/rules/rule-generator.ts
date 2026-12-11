@@ -1,6 +1,7 @@
 import type {
   CoreLocale,
   EliminationStagePlan,
+  FixedPairsFormat,
   PairFormationMode,
   RoundPlanRecommendation,
   StructuredRuleSection,
@@ -335,24 +336,32 @@ export function generateTournamentRules(
 export function generateFixedPairsRules(input: {
   pairCount: number;
   pairFormationMode: PairFormationMode;
+  fixedPairsFormat?: FixedPairsFormat;
   schedule: FixedPairsSchedule;
   config: TournamentConfig;
   locale?: CoreLocale;
 }): StructuredRulesDocument {
   const locale = input.locale ?? 'es';
   const { pairCount, pairFormationMode, schedule, config } = input;
+  const fixedPairsFormat: FixedPairsFormat = input.fixedPairsFormat ?? 'round_robin';
+  const isSwiss = fixedPairsFormat === 'swiss';
   const roundDurationMinutes = Math.round(config.roundDurationSeconds / 60);
   const warningMinutesBeforeEnd = Math.round(config.warningBeforeEndSeconds / 60);
   const hasMultipleTurnsPerCycle = schedule.totalTurns > schedule.logicalRoundsCount;
 
   if (locale === 'en') {
-    const modalityTitle = 'Fixed Pairs — Round Robin (Everyone Plays Every Other Pair)';
+    const modalityTitle = isSwiss
+      ? 'Fixed Pairs — Swiss System (Score-Based Progressive Pairing)'
+      : 'Fixed Pairs — Round Robin (Everyone Plays Every Other Pair)';
     const formationText =
       pairFormationMode === 'random_draw'
         ? 'Initial pairs were formed via reproducible seeded random draw and locked permanently before play.'
         : 'Fixed two-player pairs were pre-registered and locked permanently before play.';
-    const byeText =
-      schedule.byesPerCycle === 0
+    const byeText = isSwiss
+      ? schedule.byesPerCycle === 0
+        ? `Because there are ${pairCount} pairs (even count), every pair plays all ${schedule.logicalRoundsCount} Swiss rounds with zero byes.`
+        : `Because there are ${pairCount} pairs (odd count), 1 pair rests per round prioritizing the lowest-ranked eligible pair with no prior bye (never assigning a second bye while 0-bye pairs remain). A bye grants +1 match point without counting as a played win or inventing score points.`
+      : schedule.byesPerCycle === 0
         ? `Because there are ${pairCount} pairs (even count), every pair plays all ${schedule.logicalRoundsCount} matchdays with zero byes.`
         : `Because there are ${pairCount} pairs (odd count), 1 pair has a balanced scheduled bye on each of the ${schedule.logicalRoundsCount} matchdays so every pair finishes with the exact same number of games (${pairCount - 1}) and byes (1).`;
     const tablesText = hasMultipleTurnsPerCycle
@@ -363,16 +372,22 @@ export function generateFixedPairsRules(input: {
           schedule.tablesPerTurn === 1 ? 'table runs' : 'tables run'
         } per matchday across ${schedule.logicalRoundsCount} rounds.`;
 
-    const summary = `This tournament features ${pairCount} fixed pairs (${pairCount * 2} players) in ${modalityTitle}. ${schedule.totalMatches} total matches (${pairCount} x (${pairCount} - 1) / 2) will be played across ${schedule.totalTurns} scheduled turns of ${roundDurationMinutes} minutes (estimated duration: ${schedule.estimatedDurationMinutes} minutes).`;
+    const summary = isSwiss
+      ? `This tournament features ${pairCount} fixed pairs (${pairCount * 2} players) in ${modalityTitle} over ${schedule.logicalRoundsCount} rounds (${schedule.totalTurns} turns of ${roundDurationMinutes} minutes, estimated duration: ${schedule.estimatedDurationMinutes} minutes). Round 1 uses a seeded draw; subsequent rounds are generated progressively by standings without repeating opponents.`
+      : `This tournament features ${pairCount} fixed pairs (${pairCount * 2} players) in ${modalityTitle}. ${schedule.totalMatches} total matches (${pairCount} x (${pairCount} - 1) / 2) will be played across ${schedule.totalTurns} scheduled turns of ${roundDurationMinutes} minutes (estimated duration: ${schedule.estimatedDurationMinutes} minutes).`;
 
     const sections: StructuredRuleSection[] = [
       {
         id: 'format',
-        title: '1. Modality, Pair Formation & Round Robin',
+        title: isSwiss
+          ? '1. Modality, Pair Formation & Progressive Swiss Format'
+          : '1. Modality, Pair Formation & Round Robin',
         items: [
-          `Modality: ${modalityTitle}. Partners stay together throughout the entire championship (2 vs 2 per table).`,
+          `Modality: ${modalityTitle}. Partners stay together throughout the entire championship (2 vs 2 per table). Adapted sports rules for domino (not federation-certified).`,
           formationText,
-          `Total unique matchups: N x (N - 1) / 2 = ${schedule.totalMatches} matches (${pairCount - 1} matches per pair).`,
+          isSwiss
+            ? `Progressive schedule: ${schedule.logicalRoundsCount} Swiss rounds; Round 1 by seeded draw and Rounds 2–${schedule.logicalRoundsCount} generated after each completed round pairing pairs with similar points and zero opponent repeats.`
+            : `Total unique matchups: N x (N - 1) / 2 = ${schedule.totalMatches} matches (${pairCount - 1} matches per pair).`,
           tablesText
         ]
       },
@@ -392,29 +407,42 @@ export function generateFixedPairsRules(input: {
         items: [
           byeText,
           'No pair ever plays two simultaneous matches, and duplicate matchups or ghost players are never generated.',
-          'Fixed pairs cannot swap partners after confirmation; all remaining matchups follow the locked schedule.'
+          isSwiss
+            ? 'Fixed pairs cannot swap partners after confirmation. If a future round becomes mathematically impossible without repeating opponents, the tournament never fabricates rematches and can only be closed early with explicit organizer confirmation.'
+            : 'Fixed pairs cannot swap partners after confirmation; all remaining matchups follow the locked schedule.'
         ]
       },
       {
         id: 'ranking',
         title: '4. Team Standings & Tie-Breakers',
-        items: [
-          'Competition unit is the fixed pair: Win = 1 point, Time Draw = 0.5 points, Loss = 0 points.',
-          'Tie-breaker 1: Highest team match points.',
-          'Tie-breaker 2: Highest total point differential (Points For minus Points Against).',
-          'Tie-breaker 3: Highest total Points For.',
-          'Tie-breaker 4: Direct head-to-head match points among tied pairs.',
-          config.finalTieBreaker === 'shared_title'
-            ? 'Final rule if still tied at 1st place: never broken silently by ID or registration order — co-champion pairs are explicitly declared.'
-            : 'Final rule if still tied at 1st place: never broken silently by ID or registration order — requires an extra playoff match or explicit co-champion declaration.'
-        ]
+        items: isSwiss
+          ? [
+              'Competition unit is the fixed pair: Win = 1 point, Time Draw = 0.5 points, Loss = 0 points, Assigned Bye = 1 point (without counting as a played game or win).',
+              'Tie-breaker 1: Highest team match points.',
+              'Tie-breaker 2 (Opp): Adjusted Buchholz — sum of match points of all real opponents faced; if a pair rested on a bye, the bye adds the average match points of its real opponents so byes neither penalize nor inflate opponent strength.',
+              'Tie-breaker 3: Highest total point differential (Points For minus Points Against).',
+              'Tie-breaker 4: Highest total Points For.',
+              config.finalTieBreaker === 'shared_title'
+                ? 'Final rule if still tied at 1st place: never broken silently by ID or registration order — co-champion pairs are explicitly declared.'
+                : 'Final rule if still tied at 1st place: never broken silently by ID or registration order — requires an extra playoff match or explicit co-champion declaration.'
+            ]
+          : [
+              'Competition unit is the fixed pair: Win = 1 point, Time Draw = 0.5 points, Loss = 0 points.',
+              'Tie-breaker 1: Highest team match points.',
+              'Tie-breaker 2: Highest total point differential (Points For minus Points Against).',
+              'Tie-breaker 3: Highest total Points For.',
+              'Tie-breaker 4: Direct head-to-head match points among tied pairs.',
+              config.finalTieBreaker === 'shared_title'
+                ? 'Final rule if still tied at 1st place: never broken silently by ID or registration order — co-champion pairs are explicitly declared.'
+                : 'Final rule if still tied at 1st place: never broken silently by ID or registration order — requires an extra playoff match or explicit co-champion declaration.'
+            ]
       },
       {
         id: 'integrity',
         title: '5. Integrity & Audit Log',
         items: [
           'Team standings and the Champion Pair are recomputed from scratch from confirmed match results.',
-          'Every score entry and administrative correction is permanently logged with reason and timestamp.'
+          'Every score entry and administrative correction is permanently logged with reason and timestamp. Once the next Swiss round is generated, previous rounds lock to keep the schedule consistent.'
         ]
       }
     ];
@@ -436,6 +464,7 @@ export function generateFixedPairsRules(input: {
       summary,
       parameters: {
         format: config.format,
+        fixedPairsFormat,
         participantCount: pairCount * 2,
         pairCount,
         pairFormationMode,
@@ -448,11 +477,13 @@ export function generateFixedPairsRules(input: {
         warningMinutesBeforeEnd,
         targetScore: config.targetScore,
         estimatedDurationMinutes: schedule.estimatedDurationMinutes,
-        equalGamesAchieved: true,
-        minGamesPerPlayer: pairCount - 1,
-        maxGamesPerPlayer: pairCount - 1,
-        rankingMode: 'equal_games',
-        schedulingMode: 'fixed_schedule',
+        equalGamesAchieved: !isSwiss,
+        minGamesPerPlayer: isSwiss
+          ? Math.max(0, schedule.logicalRoundsCount - schedule.byesPerCycle)
+          : pairCount - 1,
+        maxGamesPerPlayer: isSwiss ? schedule.logicalRoundsCount : pairCount - 1,
+        rankingMode: isSwiss && schedule.byesPerCycle > 0 ? 'unequal_games' : 'equal_games',
+        schedulingMode: isSwiss ? 'hybrid_competitive' : 'fixed_schedule',
         tieResolutionRule: config.tieResolutionRule,
         finalTieBreaker: config.finalTieBreaker
       },
@@ -461,29 +492,40 @@ export function generateFixedPairsRules(input: {
     };
   }
 
-  const modalityTitle = 'Por parejas fijas — Todos contra todos';
+  const modalityTitle = isSwiss
+    ? 'Por parejas fijas — Sistema suizo'
+    : 'Por parejas fijas — Todos contra todos';
   const formationText =
     pairFormationMode === 'random_draw'
       ? 'Las parejas se formaron mediante sorteo aleatorio reproducible por semilla y quedaron fijas antes de iniciar.'
       : 'Las parejas fijas fueron inscritas de forma predefinida y permanecen unidas durante todo el campeonato.';
-  const byeText =
-    schedule.byesPerCycle === 0
+  const byeText = isSwiss
+    ? schedule.byesPerCycle === 0
+      ? `Al ser ${pairCount} parejas (cantidad par), ninguna pareja descansa y todas disputan las ${schedule.logicalRoundsCount} jornadas completas.`
+      : `Al ser ${pairCount} parejas (cantidad impar), descansa 1 pareja por jornada eligiendo entre las de menor puntuación que aún no hayan descansado (sin repetir descanso mientras existan elegibles con 0 descansos). El descanso otorga +1 punto de clasificación sin contarse como victoria jugada ni inventar tantos.`
+    : schedule.byesPerCycle === 0
       ? `Al ser ${pairCount} parejas (cantidad par), ninguna pareja descansa y todas disputan las ${schedule.logicalRoundsCount} jornadas completas.`
       : `Al ser ${pairCount} parejas (cantidad impar), descansa 1 pareja por jornada de forma equilibrada: al final de las ${schedule.logicalRoundsCount} jornadas cada pareja juega exactamente ${pairCount - 1} partidas y descansa 1 sola vez.`;
   const tablesText = hasMultipleTurnsPerCycle
     ? `Por límite de ${schedule.tablesPerTurn} mesa(s) física(s) simultánea(s), las ${schedule.logicalRoundsCount} jornadas se dividen en ${schedule.totalTurns} turnos consecutivos sin cruces duplicados.`
     : `Se juegan ${schedule.tablesPerTurn} mesa(s) simultánea(s) por jornada durante ${schedule.logicalRoundsCount} jornadas.`;
 
-  const summary = `Este torneo reúne a ${pairCount} parejas fijas (${pairCount * 2} jugadores) en modalidad ${modalityTitle}. Se disputarán exactamente ${schedule.totalMatches} enfrentamientos (${pairCount} × (${pairCount} − 1) / 2) en ${schedule.totalTurns} turnos de ${roundDurationMinutes} minutos (duración total estimada: ${schedule.estimatedDurationMinutes} minutos).`;
+  const summary = isSwiss
+    ? `Este torneo reúne a ${pairCount} parejas fijas (${pairCount * 2} jugadores) en modalidad ${modalityTitle} a ${schedule.logicalRoundsCount} jornadas (${schedule.totalTurns} turnos de ${roundDurationMinutes} minutos; duración estimada: ${schedule.estimatedDurationMinutes} minutos). La Jornada 1 se sortea con semilla y las jornadas siguientes se generan progresivamente por puntuación sin repetir rivales.`
+    : `Este torneo reúne a ${pairCount} parejas fijas (${pairCount * 2} jugadores) en modalidad ${modalityTitle}. Se disputarán exactamente ${schedule.totalMatches} enfrentamientos (${pairCount} × (${pairCount} − 1) / 2) en ${schedule.totalTurns} turnos de ${roundDurationMinutes} minutos (duración total estimada: ${schedule.estimatedDurationMinutes} minutos).`;
 
   const sections: StructuredRuleSection[] = [
     {
       id: 'format',
-      title: '1. Modalidad, formación de parejas y todos contra todos',
+      title: isSwiss
+        ? '1. Modalidad, formación de parejas y sistema suizo progresivo'
+        : '1. Modalidad, formación de parejas y todos contra todos',
       items: [
-        `Modalidad: ${modalityTitle}. Cada pareja es una unidad indivisible durante todo el campeonato (2 contra 2 por mesa).`,
+        `Modalidad: ${modalityTitle}. Cada pareja es una unidad indivisible durante todo el campeonato (2 contra 2 por mesa). Reglas deportivas adaptadas al dominó sin certificación de federación.`,
         formationText,
-        `Cobertura completa: N × (N − 1) / 2 = ${schedule.totalMatches} enfrentamientos (${pairCount - 1} partidos por pareja, sin cruces repetidos).`,
+        isSwiss
+          ? `Calendario progresivo: ${schedule.logicalRoundsCount} jornadas; la Jornada 1 usa sorteo por semilla y las Jornadas 2–${schedule.logicalRoundsCount} se calculan al completar todos los turnos de la jornada vigente, emparejando por puntuación similar sin repetir rivales.`
+          : `Cobertura completa: N × (N − 1) / 2 = ${schedule.totalMatches} enfrentamientos (${pairCount - 1} partidos por pareja, sin cruces repetidos).`,
         tablesText
       ]
     },
@@ -503,29 +545,42 @@ export function generateFixedPairsRules(input: {
       items: [
         byeText,
         'Ninguna pareja juega dos partidos simultáneos ni enfrenta rivales imaginarios.',
-        'Las parejas no cambian de compañero una vez iniciado el campeonato; el calendario confirmado permanece fijo y persistente.'
+        isSwiss
+          ? 'Las parejas no cambian de compañero una vez iniciado el campeonato. Si una jornada futura resulta matemáticamente imposible sin repetir rivales, nunca se fabrican cruces repetidos y solo el organizador puede confirmar un cierre anticipado excepcional.'
+          : 'Las parejas no cambian de compañero una vez iniciado el campeonato; el calendario confirmado permanece fijo y persistente.'
       ]
     },
     {
       id: 'ranking',
       title: '4. Clasificación por pareja y desempates',
-      items: [
-        'La unidad competitiva es la pareja: Victoria = 1 punto, Empate por tiempo = 0.5 puntos, Derrota = 0 puntos.',
-        'Criterio 1: Mayor cantidad de puntos de clasificación.',
-        'Criterio 2: Mayor diferencia de tantos (Tantos a favor menos Tantos en contra).',
-        'Criterio 3: Mayor cantidad de tantos a favor.',
-        'Criterio 4: Resultado en el enfrentamiento directo entre las parejas igualadas.',
-        config.finalTieBreaker === 'shared_title'
-          ? 'Resolución final en la cima si persiste empate absoluto: nunca se decide por orden de inscripción ni sorteo oculto; se declara empate en el 1.º puesto (título compartido).'
-          : 'Resolución final en la cima si persiste empate absoluto: nunca se decide por orden de inscripción ni sorteo oculto; se señala el empate explícito para partida extra de desempate o proclamación compartida.'
-      ]
+      items: isSwiss
+        ? [
+            'La unidad competitiva es la pareja: Victoria = 1 punto, Empate por tiempo = 0.5 puntos, Derrota = 0 puntos, Descanso asignado = 1 punto (sin contar como partida ganada ni inventar tantos).',
+            'Criterio 1: Mayor cantidad de puntos de clasificación.',
+            'Criterio 2 (Rivales / Buchholz ajustado): suma de los puntos de clasificación de los rivales reales enfrentados; si una pareja tuvo descanso, ese descanso suma el promedio de puntos de sus rivales reales para no penalizar ni premiar artificialmente el descanso.',
+            'Criterio 3: Mayor diferencia de tantos (Tantos a favor menos Tantos en contra).',
+            'Criterio 4: Mayor cantidad de tantos a favor.',
+            config.finalTieBreaker === 'shared_title'
+              ? 'Resolución final en la cima si persiste empate absoluto: nunca se decide por orden de inscripción ni sorteo oculto; se declara empate en el 1.º puesto (título compartido).'
+              : 'Resolución final en la cima si persiste empate absoluto: nunca se decide por orden de inscripción ni sorteo oculto; se señala el empate explícito para partida extra de desempate o proclamación compartida.'
+          ]
+        : [
+            'La unidad competitiva es la pareja: Victoria = 1 punto, Empate por tiempo = 0.5 puntos, Derrota = 0 puntos.',
+            'Criterio 1: Mayor cantidad de puntos de clasificación.',
+            'Criterio 2: Mayor diferencia de tantos (Tantos a favor menos Tantos en contra).',
+            'Criterio 3: Mayor cantidad de tantos a favor.',
+            'Criterio 4: Resultado en el enfrentamiento directo entre las parejas igualadas.',
+            config.finalTieBreaker === 'shared_title'
+              ? 'Resolución final en la cima si persiste empate absoluto: nunca se decide por orden de inscripción ni sorteo oculto; se declara empate en el 1.º puesto (título compartido).'
+              : 'Resolución final en la cima si persiste empate absoluto: nunca se decide por orden de inscripción ni sorteo oculto; se señala el empate explícito para partida extra de desempate o proclamación compartida.'
+          ]
     },
     {
       id: 'integrity',
       title: '5. Integridad y auditoría',
       items: [
         'La tabla por parejas y la Pareja Campeona se recalculan siempre desde cero a partir de los resultados confirmados.',
-        'Toda carga o corrección administrativa de marcador queda guardada en el historial de auditoría del torneo.'
+        'Toda carga o corrección administrativa de marcador queda guardada en el historial de auditoría del torneo. Una vez generada la siguiente jornada suiza, las jornadas anteriores quedan bloqueadas para preservar la consistencia del calendario.'
       ]
     }
   ];
@@ -547,6 +602,7 @@ export function generateFixedPairsRules(input: {
     summary,
     parameters: {
       format: config.format,
+      fixedPairsFormat,
       participantCount: pairCount * 2,
       pairCount,
       pairFormationMode,
@@ -559,11 +615,13 @@ export function generateFixedPairsRules(input: {
       warningMinutesBeforeEnd,
       targetScore: config.targetScore,
       estimatedDurationMinutes: schedule.estimatedDurationMinutes,
-      equalGamesAchieved: true,
-      minGamesPerPlayer: pairCount - 1,
-      maxGamesPerPlayer: pairCount - 1,
-      rankingMode: 'equal_games',
-      schedulingMode: 'fixed_schedule',
+      equalGamesAchieved: !isSwiss,
+      minGamesPerPlayer: isSwiss
+        ? Math.max(0, schedule.logicalRoundsCount - schedule.byesPerCycle)
+        : pairCount - 1,
+      maxGamesPerPlayer: isSwiss ? schedule.logicalRoundsCount : pairCount - 1,
+      rankingMode: isSwiss && schedule.byesPerCycle > 0 ? 'unequal_games' : 'equal_games',
+      schedulingMode: isSwiss ? 'hybrid_competitive' : 'fixed_schedule',
       tieResolutionRule: config.tieResolutionRule,
       finalTieBreaker: config.finalTieBreaker
     },

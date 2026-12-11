@@ -30,3 +30,21 @@ export class InvalidTournamentStateError extends DomainError {
     this.name = 'InvalidTournamentStateError';
   }
 }
+
+export type SwissPairingFailureReason = 'proven_impossible' | 'search_limit_exceeded';
+
+export class SwissPairingError extends DomainError {
+  public readonly reason: SwissPairingFailureReason;
+
+  constructor(reason: SwissPairingFailureReason, message: string, details?: unknown) {
+    super(
+      reason === 'proven_impossible'
+        ? 'SWISS_PAIRING_PROVEN_IMPOSSIBLE'
+        : 'SWISS_SEARCH_LIMIT_EXCEEDED',
+      message,
+      details
+    );
+    this.name = 'SwissPairingError';
+    this.reason = reason;
+  }
+}

@@ -3,6 +3,7 @@ import type {
   CoreLocale,
   EliminationStagePlan,
   FixedPair,
+  FixedPairsFormat,
   GeneratedRound,
   PairFormationMode,
   Participant,
@@ -25,6 +26,10 @@ import {
   generateFixedPairsRoundRobinSchedule,
   getFixedPairsFormatAvailability
 } from './fixed-pairs-scheduler.js';
+import {
+  generateFixedPairsSwissCycle,
+  getSwissRoundsPlan
+} from './fixed-pairs-swiss-scheduler.js';
 import { buildTournamentHistory, createEmptyHistory } from './history.js';
 import { generateRound } from './matchmaking-engine.js';
 import { computeParticipationMath, planRoundCount } from './round-count-planner.js';
@@ -256,25 +261,174 @@ export function planTournament(input: {
 }
 
 /**
- * Produces the complete pre-start plan for Fixed Pairs (Phase 1: Round Robin).
+ * Produces the complete pre-start plan for Fixed Pairs (Round Robin or progressive Swiss).
  */
 export function planFixedPairsTournament(input: {
   pairs: readonly FixedPair[];
   pairFormationMode: PairFormationMode;
+  fixedPairsFormat?: FixedPairsFormat;
+  overrideRounds?: number | null;
+  participants?: readonly Participant[];
   config: TournamentConfig;
   seed: string;
   locale?: CoreLocale;
 }): TournamentPlan {
+  const requestedFormat: FixedPairsFormat =
+    input.fixedPairsFormat === 'swiss' ? 'swiss' : 'round_robin';
   const config = validateTournamentConfig({
     ...input.config,
     format: 'rounds_all_play',
-    schedulingMode: 'fixed_schedule'
+    schedulingMode: requestedFormat === 'swiss' ? 'hybrid_competitive' : 'fixed_schedule'
   });
   const seed = validateSeed(input.seed);
   const locale = input.locale ?? 'es';
   const activePairs = input.pairs
     .filter((p) => p.status === 'active')
     .sort((a, b) => a.number - b.number);
+
+  const swissRangeRaw = activePairs.length >= 4 ? getSwissRoundsPlan(activePairs.length) : null;
+
+  if (requestedFormat === 'swiss') {
+    if (!swissRangeRaw) {
+      throw new DomainValidationError(
+        `El sistema suizo requiere al menos 4 parejas fijas activas (actuales: ${activePairs.length}).`
+      );
+    }
+
+    const selectedLogicalRounds =
+      input.overrideRounds !== undefined &&
+      input.overrideRounds !== null &&
+      Number.isInteger(input.overrideRounds) &&
+      input.overrideRounds >= swissRangeRaw.minRounds &&
+      input.overrideRounds <= swissRangeRaw.maxRounds
+        ? input.overrideRounds
+        : swissRangeRaw.recommendedRounds;
+
+    const fallbackParticipants: Participant[] =
+      input.participants && input.participants.length > 0
+        ? [...input.participants]
+        : activePairs.flatMap((pair, idx) => {
+            const parts = pair.displayName.split('/').map((s) => s.trim());
+            return [
+              {
+                id: pair.playerIds[0],
+                playerId: pair.playerIds[0],
+                number: idx * 2 + 1,
+                displayName: parts[0] || pair.playerIds[0],
+                status: 'active' as const,
+                withdrawnAfterRound: null
+              },
+              {
+                id: pair.playerIds[1],
+                playerId: pair.playerIds[1],
+                number: idx * 2 + 2,
+                displayName: parts[1] || pair.playerIds[1],
+                status: 'active' as const,
+                withdrawnAfterRound: null
+              }
+            ];
+          });
+
+    const cycle1 = generateFixedPairsSwissCycle({
+      pairs: activePairs,
+      participants: fallbackParticipants,
+      completedRounds: [],
+      cycleNumber: 1,
+      totalLogicalRounds: selectedLogicalRounds,
+      maxPhysicalTables: config.maxPhysicalTables,
+      seed,
+      startingSequentialRoundNumber: 1
+    });
+
+    const turnsPerCycle = cycle1.rounds.length;
+    const totalTurns = selectedLogicalRounds * turnsPerCycle;
+    const matchesPerCycle = Math.floor(activePairs.length / 2);
+    const totalMatches = selectedLogicalRounds * matchesPerCycle;
+    const minutesPerTurn = Math.round(config.roundDurationSeconds / 60);
+    const estimatedDurationMinutes =
+      totalTurns * minutesPerTurn +
+      Math.max(0, totalTurns - 1) * config.transitionMinutesBetweenRounds;
+
+    const summarySchedule = {
+      pairCount: activePairs.length,
+      totalMatches,
+      logicalRoundsCount: selectedLogicalRounds,
+      totalTurns,
+      tablesPerTurn: cycle1.tablesPerTurn,
+      byesPerCycle: cycle1.byesInCycle,
+      estimatedDurationMinutes,
+      rounds: cycle1.rounds
+    };
+
+    const rulesDocument = generateFixedPairsRules({
+      pairCount: activePairs.length,
+      pairFormationMode: input.pairFormationMode,
+      fixedPairsFormat: 'swiss',
+      schedule: summarySchedule,
+      config,
+      locale
+    });
+
+    const plannedByesByRound: Record<number, string[]> = {};
+    for (const round of cycle1.rounds) {
+      plannedByesByRound[round.roundNumber] = [...round.byes];
+    }
+
+    const warnings: string[] = [];
+    if (cycle1.byesInCycle > 0) {
+      warnings.push(
+        `Cantidad impar (${activePairs.length} parejas): 1 pareja descansa por jornada (+1 pt) priorizando menor puntuación sin repetir descanso.`
+      );
+    }
+    if (turnsPerCycle > 1) {
+      warnings.push(
+        `Límite físico de ${cycle1.tablesPerTurn} mesa(s): cada jornada se dividirá en ${turnsPerCycle} turnos consecutivos (${totalTurns} turnos en total).`
+      );
+    }
+
+    const firstRoundPreview = cycle1.rounds[0]!;
+    return {
+      seed,
+      modality: 'fixed_pairs',
+      pairFormationMode: input.pairFormationMode,
+      fixedPairsFormat: 'swiss',
+      fixedPairsFormats: getFixedPairsFormatAvailability(activePairs.length),
+      swissRoundsRange: {
+        min: swissRangeRaw.minRounds,
+        max: swissRangeRaw.maxRounds,
+        recommended: swissRangeRaw.recommendedRounds
+      },
+      fixedPairs: activePairs,
+      totalMatches,
+      logicalRoundsCount: selectedLogicalRounds,
+      fixedPairsSchedule: cycle1.rounds,
+      format: 'rounds_all_play',
+      config,
+      availableFormats: getAvailableTournamentFormats(Math.max(4, activePairs.length * 2)),
+      participantCount: activePairs.length * 2,
+      tablesPerRound: cycle1.tablesPerTurn,
+      activePerRound: firstRoundPreview.matches.length * 4,
+      byesPerRound: cycle1.byesInCycle * 2,
+      recommendedRounds: swissRangeRaw.recommendedRounds * turnsPerCycle,
+      selectedRounds: totalTurns,
+      equalGamesAchieved: cycle1.byesInCycle === 0,
+      minGamesPerPlayer: Math.max(0, selectedLogicalRounds - cycle1.byesInCycle),
+      maxGamesPerPlayer: selectedLogicalRounds,
+      minByesPerPlayer: 0,
+      maxByesPerPlayer: cycle1.byesInCycle > 0 ? 1 : 0,
+      rankingMode: cycle1.byesInCycle > 0 ? 'unequal_games' : 'equal_games',
+      estimatedDurationMinutes,
+      eliminationStages: null,
+      plannedByesByRound,
+      firstRoundPreview,
+      fixedSchedulePreview: null,
+      rulesDocument,
+      explanations: [
+        `Modalidad seleccionada: Parejas fijas — Sistema suizo (${activePairs.length} parejas, ${selectedLogicalRounds} jornadas en ${totalTurns} turnos).`
+      ],
+      warnings
+    };
+  }
 
   const schedule = generateFixedPairsRoundRobinSchedule({
     pairs: activePairs,
@@ -292,6 +446,7 @@ export function planFixedPairsTournament(input: {
   const rulesDocument = generateFixedPairsRules({
     pairCount: schedule.pairCount,
     pairFormationMode: input.pairFormationMode,
+    fixedPairsFormat: 'round_robin',
     schedule,
     config,
     locale
@@ -320,7 +475,16 @@ export function planFixedPairsTournament(input: {
     modality: 'fixed_pairs',
     pairFormationMode: input.pairFormationMode,
     fixedPairsFormat: 'round_robin',
-    fixedPairsFormats: getFixedPairsFormatAvailability(),
+    fixedPairsFormats: getFixedPairsFormatAvailability(activePairs.length),
+    ...(swissRangeRaw
+      ? {
+          swissRoundsRange: {
+            min: swissRangeRaw.minRounds,
+            max: swissRangeRaw.maxRounds,
+            recommended: swissRangeRaw.recommendedRounds
+          }
+        }
+      : {}),
     fixedPairs: activePairs,
     totalMatches: schedule.totalMatches,
     logicalRoundsCount: schedule.logicalRoundsCount,

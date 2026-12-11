@@ -68,7 +68,7 @@ function emptyMetrics() {
 }
 
 describe('Fixed Pairs Core Engine', () => {
-  it('exposes Round Robin as available and Swiss / Single Elimination as explicitly disabled', () => {
+  it('exposes Round Robin and Swiss (4+ pairs) as available while keeping Single Elimination disabled', () => {
     const formats = getFixedPairsFormatAvailability();
     const rr = formats.find((f) => f.format === 'round_robin');
     const swiss = formats.find((f) => f.format === 'swiss');
@@ -76,8 +76,12 @@ describe('Fixed Pairs Core Engine', () => {
 
     expect(rr?.available).toBe(true);
     expect(rr?.recommended).toBe(true);
-    expect(swiss?.available).toBe(false);
+    expect(swiss?.available).toBe(true);
     expect(elim?.available).toBe(false);
+
+    expect(getFixedPairsFormatAvailability(3).find((f) => f.format === 'swiss')?.available).toBe(
+      false
+    );
   });
 
   it('generates conflict-free Round Robin schedules with N*(N-1)/2 matchups across N = 2, 3, 4, 5, 6, 8 pairs', () => {

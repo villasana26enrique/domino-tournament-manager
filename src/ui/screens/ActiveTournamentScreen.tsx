@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import {
+  AlertTriangle,
   ArrowLeft,
   ArrowRight,
   Award,
   CheckCircle2,
+  ChevronDown,
   Coffee,
   Download,
   Edit3,
@@ -46,6 +48,7 @@ interface ActiveTournamentScreenProps {
   tournament: TournamentRecord;
   standings: StandingRow[];
   fixedPairStandings?: FixedPairStandingRow[];
+  swissPairingBlocked?: boolean;
   busy: boolean;
   isPro?: boolean;
   clubBranding?: ClubBranding;
@@ -64,6 +67,7 @@ interface ActiveTournamentScreenProps {
   }) => Promise<boolean>;
   onSimulateRoundResults: () => Promise<void>;
   onCompleteRound: () => Promise<void>;
+  onFinalizeSwissEarly?: () => Promise<void>;
   onSubstitutePlayer: (participantId: string, substituteName: string) => Promise<void>;
   onWithdrawPlayer: (participantId: string) => Promise<void>;
 }
@@ -72,6 +76,7 @@ export function ActiveTournamentScreen({
   tournament,
   standings,
   fixedPairStandings = [],
+  swissPairingBlocked = false,
   busy,
   isPro = false,
   clubBranding,
@@ -84,12 +89,14 @@ export function ActiveTournamentScreen({
   onRecordMatchResult,
   onSimulateRoundResults,
   onCompleteRound,
+  onFinalizeSwissEarly,
   onSubstitutePlayer,
   onWithdrawPlayer
 }: ActiveTournamentScreenProps) {
   const { locale, t } = useI18n();
   const [activeTab, setActiveTab] = useState<TabId>('tables');
   const [editingMatch, setEditingMatch] = useState<PersistedMatch | null>(null);
+  const [confirmEarlyOpen, setConfirmEarlyOpen] = useState(false);
   const [projectionOpen, setProjectionOpen] = useState(false);
   const [subTargetId, setSubTargetId] = useState<string | null>(null);
   const [subName, setSubName] = useState('');
@@ -98,6 +105,13 @@ export function ActiveTournamentScreen({
   const advanceButtonRef = useRef<HTMLButtonElement | null>(null);
 
   const isFixedPairs = getTournamentModality(tournament) === 'fixed_pairs';
+  const isSwiss = isFixedPairs && tournament.fixedPairsFormat === 'swiss';
+
+  useEffect(() => {
+    if (!swissPairingBlocked) {
+      setConfirmEarlyOpen(false);
+    }
+  }, [swissPairingBlocked]);
   const participantById = new Map(tournament.participants.map((p) => [p.id, p]));
   const pairById = new Map((tournament.fixedPairs ?? []).map((pair) => [pair.id, pair]));
   const nameOf = (id: string) => {
@@ -440,6 +454,106 @@ export function ActiveTournamentScreen({
             </div>
           )}
 
+          {/* Same-jornada completed turns (allows correction before next jornada is generated) */}
+          {isSwiss &&
+            (() => {
+              const currentCycle = currentRound.cycleNumber ?? currentRound.roundNumber;
+              const earlierTurnsInCycle = tournament.rounds.filter(
+                (r) =>
+                  r.roundNumber < currentRound.roundNumber &&
+                  (r.cycleNumber ?? r.roundNumber) === currentCycle
+              );
+              if (earlierTurnsInCycle.length === 0) return null;
+              return (
+                <details className="group rounded-2xl border border-stone-200 bg-white">
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-4 py-3 text-xs font-semibold text-stone-700">
+                    <span>{t.active.previousTurnsToggle(earlierTurnsInCycle.length)}</span>
+                    <ChevronDown className="h-4 w-4 text-stone-400 transition group-open:rotate-180" />
+                  </summary>
+                  <div className="space-y-2 border-t border-stone-100 p-3.5">
+                    {earlierTurnsInCycle.map((turnRound) => (
+                      <div key={turnRound.id} className="space-y-1.5">
+                        <p className="text-[11px] font-bold text-stone-500 uppercase">
+                          {localizeStageName(turnRound.stageName, locale)}
+                        </p>
+                        <div className="grid gap-2 sm:grid-cols-2">
+                          {turnRound.matches.map((m) => (
+                            <div
+                              key={m.id}
+                              className="flex items-center justify-between gap-2 rounded-xl border border-stone-200 bg-stone-50 px-3 py-2 text-xs"
+                            >
+                              <div className="min-w-0">
+                                <p className="truncate font-semibold text-stone-900">
+                                  {t.active.tableLabel(m.tableNumber)}: {pairSideLabel(m.pairAId, t.active.pairA)}{' '}
+                                  {m.pairAScore}-{m.pairBScore} {pairSideLabel(m.pairBId, t.active.pairB)}
+                                </p>
+                              </div>
+                              <button
+                                type="button"
+                                disabled={busy}
+                                onClick={() => setEditingMatch(m)}
+                                className="shrink-0 rounded-lg border border-stone-300 bg-white px-2.5 py-1 text-[11px] font-medium text-stone-700 hover:bg-stone-100"
+                              >
+                                {t.active.correctResult}
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </details>
+              );
+            })()}
+
+          {/* Exceptional Early Termination on Proven Mathematical Impossibility */}
+          {isSwiss && swissPairingBlocked && onFinalizeSwissEarly && (
+            <div className="rounded-2xl border border-amber-300 bg-amber-50 p-4 text-xs text-amber-950">
+              <div className="flex items-start gap-2.5">
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
+                <div className="min-w-0 flex-1 space-y-2.5">
+                  <div>
+                    <p className="font-bold">{t.active.swissEarlyTitle}</p>
+                    <p className="mt-0.5 leading-relaxed text-amber-900">{t.active.swissEarlyBody}</p>
+                  </div>
+
+                  {!confirmEarlyOpen ? (
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => setConfirmEarlyOpen(true)}
+                      className="rounded-xl border border-amber-400 bg-white px-3.5 py-2 text-xs font-semibold text-amber-950 shadow-xs hover:bg-amber-100"
+                    >
+                      {t.active.swissEarlyAction}
+                    </button>
+                  ) : (
+                    <div className="space-y-2 rounded-xl border border-amber-300 bg-white p-3">
+                      <p className="font-semibold text-stone-900">{t.active.swissEarlyConfirmTitle}</p>
+                      <div className="flex flex-wrap gap-2">
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() => void onFinalizeSwissEarly()}
+                          className="rounded-xl bg-amber-700 px-3.5 py-2 text-xs font-bold text-white hover:bg-amber-800"
+                        >
+                          {t.active.swissEarlyConfirmAction}
+                        </button>
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() => setConfirmEarlyOpen(false)}
+                          className="rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-medium text-stone-700 hover:bg-stone-50"
+                        >
+                          {t.active.swissEarlyCancel}
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
+
           {/* Single Advance Action below tables (sticky bottom bar on mobile once ready) */}
           <div
             className={
@@ -494,7 +608,11 @@ export function ActiveTournamentScreen({
             <span className="text-xs text-stone-500">{t.active.standingsHint}</span>
           </div>
           {isFixedPairs ? (
-            <TeamStandingsTable rows={fixedPairStandings} highlightTopCount={1} />
+            <TeamStandingsTable
+              rows={fixedPairStandings}
+              highlightTopCount={1}
+              showBuchholz={isSwiss}
+            />
           ) : (
             <StandingsTable
               rows={standings}
@@ -525,7 +643,7 @@ export function ActiveTournamentScreen({
       {activeTab === 'participants' && isFixedPairs && (
         <div className="space-y-4">
           <div className="rounded-2xl border border-stone-200 bg-white p-4 text-xs text-stone-600">
-            {t.active.fixedPairsHelp}
+            {isSwiss ? t.active.fixedPairsHelpSwiss : t.active.fixedPairsHelp}
           </div>
           <div className="divide-y divide-stone-100 rounded-2xl border border-stone-200 bg-white">
             {(tournament.fixedPairs ?? []).map((pair) => (

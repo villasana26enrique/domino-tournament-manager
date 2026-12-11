@@ -5,6 +5,7 @@ import type {
   FixedPair,
   FixedPairChampionSummary,
   FixedPairStandingRow,
+  FixedPairsFormat,
   Participant
 } from '../domain/types.js';
 
@@ -18,6 +19,8 @@ interface MutablePairStats {
   pointsFor: number;
   pointsAgainst: number;
   byes: number;
+  /** Opponent pairIds faced across completed matches (in match order) */
+  opponents: string[];
   /** Match points earned directly against a specific opponent pairId */
   headToHeadPoints: Map<string, number>;
 }
@@ -39,28 +42,50 @@ function comparePrimaryPairMetrics(a: FixedPairStandingRow, b: FixedPairStanding
   return compareDesc(a.pointsFor, b.pointsFor);
 }
 
+function compareSwissMetrics(a: FixedPairStandingRow, b: FixedPairStandingRow): number {
+  const byMatchPts = compareDesc(a.matchPoints, b.matchPoints);
+  if (byMatchPts !== 0) return byMatchPts;
+
+  const byBuchholz = compareDesc(a.buchholz ?? 0, b.buchholz ?? 0);
+  if (byBuchholz !== 0) return byBuchholz;
+
+  const byDiff = compareDesc(a.pointDiff, b.pointDiff);
+  if (byDiff !== 0) return byDiff;
+
+  return compareDesc(a.pointsFor, b.pointsFor);
+}
+
 function playerPairLookupKey(ids: readonly [string, string]): string {
   return ids[0] < ids[1] ? `${ids[0]}|${ids[1]}` : `${ids[1]}|${ids[0]}`;
 }
 
 /**
  * Computes official Fixed Pairs standings from confirmed match records:
- * 1. Match points (Win = 1, Time draw = 0.5, Loss = 0)
- * 2. Point differential (Points For minus Points Against)
- * 3. Total Points For
- * 4. Direct head-to-head match points among tied pairs
+ * - Round Robin (`scoringMode = 'round_robin'`):
+ *   1. Match points (Win = 1, Time draw = 0.5, Loss = 0)
+ *   2. Point differential
+ *   3. Total Points For
+ *   4. Direct head-to-head match points among tied pairs
+ * - Swiss (`scoringMode = 'swiss'`):
+ *   1. Match points (Win = 1, Time draw = 0.5, Loss = 0, Assigned bye = 1)
+ *   2. Adjusted Buchholz (sum of real opponents' match points + bye * avg real opponent points)
+ *   3. Point differential
+ *   4. Total Points For
  * Never breaks ties silently by registration order or pair ID: unresolved ties share the same rank with `isTied = true`.
  */
 export function calculateFixedPairStandings(input: {
   pairs: readonly FixedPair[];
   participants: readonly Participant[];
   completedRounds: readonly CompletedRound[];
+  scoringMode?: FixedPairsFormat;
 }): FixedPairStandingRow[] {
   const { pairs, participants, completedRounds } = input;
+  const isSwiss = input.scoringMode === 'swiss';
   const participantMap = new Map(participants.map((p) => [p.id, p.displayName]));
 
   const statsMap = new Map<string, MutablePairStats>();
   const pairIdByPlayers = new Map<string, string>();
+  const byeCyclesSeenByPair = new Map<string, Set<number>>();
 
   for (const pair of pairs) {
     const m1 = participantMap.get(pair.playerIds[0]) ?? pair.displayName.split('/')[0]?.trim() ?? pair.playerIds[0];
@@ -76,24 +101,35 @@ export function calculateFixedPairStandings(input: {
       pointsFor: 0,
       pointsAgainst: 0,
       byes: 0,
+      opponents: [],
       headToHeadPoints: new Map<string, number>()
     });
+    byeCyclesSeenByPair.set(pair.id, new Set<number>());
 
     pairIdByPlayers.set(playerPairLookupKey(pair.playerIds), pair.id);
   }
 
   for (const round of completedRounds) {
+    const cycleKey = round.cycleNumber ?? round.roundNumber;
     if (Array.isArray(round.byePairIds) && round.byePairIds.length > 0) {
       for (const byePairId of round.byePairIds) {
         const s = statsMap.get(byePairId);
-        if (s) s.byes += 1;
+        const seenCycles = byeCyclesSeenByPair.get(byePairId);
+        if (s && seenCycles && !seenCycles.has(cycleKey)) {
+          seenCycles.add(cycleKey);
+          s.byes += 1;
+        }
       }
     } else if (round.byes.length >= 2) {
       const byeSet = new Set(round.byes);
       for (const pair of pairs) {
         if (byeSet.has(pair.playerIds[0]) && byeSet.has(pair.playerIds[1])) {
           const s = statsMap.get(pair.id);
-          if (s) s.byes += 1;
+          const seenCycles = byeCyclesSeenByPair.get(pair.id);
+          if (s && seenCycles && !seenCycles.has(cycleKey)) {
+            seenCycles.add(cycleKey);
+            s.byes += 1;
+          }
         }
       }
     }
@@ -114,6 +150,8 @@ export function calculateFixedPairStandings(input: {
 
       statsA.gamesPlayed += 1;
       statsB.gamesPlayed += 1;
+      statsA.opponents.push(pairBId);
+      statsB.opponents.push(pairAId);
       statsA.pointsFor += match.pairAScore;
       statsA.pointsAgainst += match.pairBScore;
       statsB.pointsFor += match.pairBScore;
@@ -136,10 +174,28 @@ export function calculateFixedPairStandings(input: {
     }
   }
 
+  const rawPointsByPair = new Map<string, number>();
+  for (const s of statsMap.values()) {
+    const rawPts = s.wins + 0.5 * s.draws + (isSwiss ? s.byes : 0);
+    rawPointsByPair.set(s.pair.id, rawPts);
+  }
+
   const rows: FixedPairStandingRow[] = [...statsMap.values()].map((s) => {
-    const matchPoints = s.wins + 0.5 * s.draws;
+    const matchPoints = rawPointsByPair.get(s.pair.id) ?? 0;
     const pointDiff = s.pointsFor - s.pointsAgainst;
-    const winRate = s.gamesPlayed > 0 ? matchPoints / s.gamesPlayed : 0;
+    const playedPoints = s.wins + 0.5 * s.draws;
+    const winRate = s.gamesPlayed > 0 ? playedPoints / s.gamesPlayed : 0;
+
+    let buchholzValue: number | undefined;
+    if (isSwiss) {
+      let realSum = 0;
+      for (const oppId of s.opponents) {
+        realSum += rawPointsByPair.get(oppId) ?? 0;
+      }
+      const realCount = s.opponents.length;
+      const adjusted = realCount > 0 ? realSum + s.byes * (realSum / realCount) : 0;
+      buchholzValue = Number(adjusted.toFixed(2));
+    }
 
     return {
       rank: 1,
@@ -153,6 +209,7 @@ export function calculateFixedPairStandings(input: {
       draws: s.draws,
       losses: s.losses,
       matchPoints: Number(matchPoints.toFixed(2)),
+      ...(buchholzValue !== undefined ? { buchholz: buchholzValue } : {}),
       winRate: Number(winRate.toFixed(6)),
       pointsFor: s.pointsFor,
       pointsAgainst: s.pointsAgainst,
@@ -160,6 +217,35 @@ export function calculateFixedPairStandings(input: {
       byes: s.byes
     };
   });
+
+  if (isSwiss) {
+    rows.sort((a, b) => {
+      const cmp = compareSwissMetrics(a, b);
+      if (cmp !== 0) return cmp;
+      return a.pairNumber - b.pairNumber;
+    });
+
+    const resolvedSwiss: FixedPairStandingRow[] = [];
+    let cursor = 0;
+    while (cursor < rows.length) {
+      let end = cursor + 1;
+      while (end < rows.length && compareSwissMetrics(rows[cursor]!, rows[end]!) === 0) {
+        end += 1;
+      }
+      const rankNumber = resolvedSwiss.length + 1;
+      const isTrulyTied = end - cursor > 1;
+      for (let k = cursor; k < end; k += 1) {
+        resolvedSwiss.push({
+          ...rows[k]!,
+          rank: rankNumber,
+          isTied: isTrulyTied
+        });
+      }
+      cursor = end;
+    }
+
+    return resolvedSwiss;
+  }
 
   rows.sort((a, b) => {
     const primary = comparePrimaryPairMetrics(a, b);
@@ -245,7 +331,9 @@ export function resolveFixedPairChampion(
   finalTieBreaker: FinalTieBreakerRule,
   locale: CoreLocale = 'es'
 ): FixedPairChampionSummary | null {
-  const firstPlacePairs = standings.filter((row) => row.rank === 1 && row.gamesPlayed > 0);
+  const firstPlacePairs = standings.filter(
+    (row) => row.rank === 1 && (row.gamesPlayed > 0 || row.matchPoints > 0)
+  );
   if (firstPlacePairs.length === 0) {
     return null;
   }

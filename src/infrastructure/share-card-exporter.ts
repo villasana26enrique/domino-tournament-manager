@@ -64,10 +64,20 @@ export function buildChampionCardSvg(input: ChampionCardInput): string {
 
   if (isFixedPairs) {
     const pairCount = tournament.fixedPairs?.length ?? teamStandings.length;
+    const isSwiss = tournament.fixedPairsFormat === 'swiss';
+    const swissRounds =
+      tournament.earlyTermination?.completedLogicalRounds ??
+      tournament.ruleSnapshot?.parameters?.logicalRoundsCount ??
+      tournament.overrideRounds ??
+      tournament.plannedRounds;
     const subtitle = escapeXml(
-      isEn
-        ? `${pairCount} fixed pairs · ${tournament.plannedRounds} turns · ${stats.totalMatches} matches`
-        : `${pairCount} parejas fijas · ${tournament.plannedRounds} turnos · ${stats.totalMatches} partidas`
+      isSwiss
+        ? isEn
+          ? `${pairCount} fixed pairs · ${swissRounds} Swiss rounds · ${stats.totalMatches} matches`
+          : `${pairCount} parejas fijas · ${swissRounds} jornadas suizas · ${stats.totalMatches} partidas`
+        : isEn
+          ? `${pairCount} fixed pairs · ${tournament.plannedRounds} turns · ${stats.totalMatches} matches`
+          : `${pairCount} parejas fijas · ${tournament.plannedRounds} turnos · ${stats.totalMatches} partidas`
     );
 
     const pairChampion =
@@ -148,7 +158,15 @@ export function buildChampionCardSvg(input: ChampionCardInput): string {
   ${standingsRowsSvg}
 
   <rect x="72" y="1090" width="936" height="128" rx="22" fill="#ffffff" fill-opacity="0.06" />
-  <text x="112" y="1142" fill="#a7f3d0" font-family="system-ui, -apple-system, sans-serif" font-size="22" font-weight="700">${escapeXml(isEn ? 'ROUND ROBIN SUMMARY' : 'RESUMEN TODOS CONTRA TODOS')}</text>
+  <text x="112" y="1142" fill="#a7f3d0" font-family="system-ui, -apple-system, sans-serif" font-size="22" font-weight="700">${escapeXml(
+      isSwiss
+        ? isEn
+          ? 'SWISS SYSTEM SUMMARY'
+          : 'RESUMEN SISTEMA SUIZO'
+        : isEn
+          ? 'ROUND ROBIN SUMMARY'
+          : 'RESUMEN TODOS CONTRA TODOS'
+    )}</text>
   <text x="112" y="1188" fill="#ffffff" font-family="system-ui, -apple-system, sans-serif" font-size="26" font-weight="600">${escapeXml(
       isEn
         ? `Total points: ${stats.totalPointsScored} · Time draws: ${stats.drawsCount} · Matches: ${stats.totalMatches}`
