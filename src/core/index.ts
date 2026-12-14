@@ -10,6 +10,7 @@ export * from './algorithms/fixed-pairs-ranking.js';
 export * from './algorithms/fixed-pairs-scheduler.js';
 export * from './algorithms/fixed-pairs-swiss-scheduler.js';
 export * from './algorithms/individual-swiss-scheduler.js';
+export * from './algorithms/table-assignments.js';
 export * from './algorithms/elimination-planner.js';
 export * from './algorithms/fairness-evaluator.js';
 export * from './algorithms/constraint-validator.js';

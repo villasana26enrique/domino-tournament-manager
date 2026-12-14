@@ -63,11 +63,18 @@ describe('Table Assignments UI & Optional Printing (PR-D TDD — ES & EN)', () =
     await user.click(within(dialog).getByRole('button', { name: /Jornada completa/i }));
     expect(within(dialog).getByText(/Descargar PDF de mesas \(2 hojas\)/i)).toBeInTheDocument();
 
-    // Filter by specific table
+    // Filter by Turno 2 and by player name
     const searchInput = within(dialog).getByPlaceholderText(/Buscar por nombre/i);
-    await user.type(searchInput, 'Mesa 2');
-    expect(within(dialog).getByText(/Mesa 2/i)).toBeInTheDocument();
-    expect(within(dialog).queryByText(/^Mesa 1$/i)).not.toBeInTheDocument();
+    await user.type(searchInput, 'Turno 2');
+    expect(within(dialog).getByText(/^Turno 2$/i)).toBeInTheDocument();
+    expect(within(dialog).queryByText(/^Turno 1$/i)).not.toBeInTheDocument();
+
+    await user.clear(searchInput);
+    const firstSeatCode = within(within(dialog).getAllByRole('article')[0]!).getAllByText(/^\d+[AB]$/)[0]!
+      .textContent!;
+    await user.type(searchInput, firstSeatCode);
+    expect(within(dialog).getByText(firstSeatCode)).toBeInTheDocument();
+    expect(within(dialog).getAllByRole('article')).toHaveLength(1);
 
     // Close assignments modal without printing -> complete tournament digitally
     await user.click(within(dialog).getByRole('button', { name: /Cerrar/i }));

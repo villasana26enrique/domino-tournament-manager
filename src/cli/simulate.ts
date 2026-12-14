@@ -17,6 +17,7 @@ import {
   type SimulationReport,
   type TournamentFormat
 } from '../core/index.js';
+import { generateTableSheetsPdf } from '../infrastructure/pdf-exporter.js';
 
 const STANDARD_MATRIX_SIZES = [4, 5, 6, 7, 8, 10, 12, 15, 16, 20, 24, 25, 30, 40];
 
@@ -506,6 +507,99 @@ function runScaleAudit(): void {
 
   console.log('=== Auditoría de Escala Parejas Fijas Suizo (10–100 parejas / hasta 200 jugadores) ===');
   console.table(swissRows);
+
+  const sheetBenchRows: Array<{ players: number; pages: number; pdfKb: number; pdfMs: number }> = [];
+  for (const sheetPlayers of [160, 200]) {
+    const participants: Participant[] = Array.from({ length: sheetPlayers }, (_, i) => ({
+      id: `pdf-p-${i + 1}`,
+      playerId: `pdf-pl-${i + 1}`,
+      number: i + 1,
+      displayName: `Jugador ${i + 1}`,
+      status: 'active',
+      withdrawnAfterRound: null
+    }));
+    const cycle1 = generateIndividualSwissCycle({
+      participants,
+      completedRounds: [],
+      cycleNumber: 1,
+      totalLogicalRounds: 6,
+      maxPhysicalTables: null,
+      seed: `scale-pdf-${sheetPlayers}`
+    });
+    const pt0 = performance.now();
+    const pdfRes = generateTableSheetsPdf(
+      {
+        id: `trn-scale-pdf-${sheetPlayers}`,
+        name: `Escala PDF ${sheetPlayers}`,
+        modality: 'individual_rotating_pairs',
+        status: 'in_progress',
+        seed: `scale-pdf-${sheetPlayers}`,
+        config: { ...DEFAULT_TOURNAMENT_CONFIG, format: 'individual_swiss' },
+        overrideRounds: 6,
+        plannedRounds: 6,
+        currentRoundNumber: 1,
+        participants,
+        plannedByesByRound: {},
+        eliminationStages: null,
+        ruleSnapshot: null,
+        scheduledRounds: cycle1.rounds,
+        rounds: [
+          {
+            id: 'scale-r1',
+            roundNumber: 1,
+            phase: cycle1.rounds[0]!.phase ?? 'regular',
+            stageName: cycle1.rounds[0]!.stageName ?? 'Jornada 1',
+            cycleNumber: 1,
+            turnNumber: 1,
+            status: 'in_progress',
+            durationSeconds: 1500,
+            elapsedBeforeRunMs: 0,
+            timerStartedAtUtcMs: null,
+            warningFiredAtUtcMs: null,
+            expiredFiredAtUtcMs: null,
+            matches: cycle1.rounds[0]!.matches.map((m, idx) => ({
+              id: `scale-m-${idx + 1}`,
+              tableNumber: m.tableNumber,
+              pairA: m.pairA,
+              pairB: m.pairB,
+              status: 'pending',
+              pairAScore: null,
+              pairBScore: null,
+              winnerPair: null,
+              outcome: null,
+              endedBy: null,
+              recordedAt: null
+            })),
+            byes: cycle1.rounds[0]!.byes,
+            eliminatedParticipantIds: [],
+            metrics: cycle1.rounds[0]!.metrics,
+            explanations: cycle1.rounds[0]!.explanations,
+            startedAt: null,
+            completedAt: null
+          }
+        ],
+        resultAuditLogs: [],
+        finalChampion: null,
+        createdAt: '2026-12-14T10:00:00.000Z',
+        startedAt: '2026-12-14T10:00:00.000Z',
+        completedAt: null,
+        updatedAt: '2026-12-14T10:00:00.000Z'
+      },
+      { locale: 'es', scope: 'jornada' }
+    );
+    const pdfMs = Number((performance.now() - pt0).toFixed(1));
+    const expectedPages = Math.floor(sheetPlayers / 4);
+    if (pdfRes.pageCount !== expectedPages) anyFailure = true;
+    sheetBenchRows.push({
+      players: sheetPlayers,
+      pages: pdfRes.pageCount,
+      pdfKb: Number((pdfRes.bytes.byteLength / 1024).toFixed(1)),
+      pdfMs
+    });
+  }
+
+  console.log('=== Auditoría PDF Hojas de Mesa (160–200 jugadores) ===');
+  console.table(sheetBenchRows);
 
   if (anyFailure) {
     console.error('FALLO EN AUDITORÍA DE ESCALA');

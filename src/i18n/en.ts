@@ -248,6 +248,23 @@ export const en = {
         ? `Round ${cur} of ${total} · Target ${target} pts`
         : `${stage} · Round ${cur} of ${total} · Target ${target} pts`,
     projectionButton: 'Projection mode',
+    viewAssignmentsButton: 'View assignments',
+    downloadTableSheetsPdf: 'Download Table Sheets PDF',
+    downloadTableSheetsWithCount: (n: number) =>
+      `Download Table Sheets PDF (${n} ${n === 1 ? 'sheet' : 'sheets'})`,
+    downloadAssignmentsListPdf: 'Master List PDF',
+    assignmentsModalTitle: 'Table assignments',
+    scopeCurrentTurn: (turn: number, total: number) => `Current turn (${turn} of ${total})`,
+    scopeFullJornada: (cycle: number, totalTables: number) =>
+      `Full round (${cycle} · ${totalTables} ${totalTables === 1 ? 'table' : 'tables'})`,
+    searchAssignmentsPlaceholder: 'Search by name, #number, code (12A) or table...',
+    quickTableFilterPlaceholder: 'Filter player, code (12A) or table...',
+    noMatchingAssignments: 'No tables match that search.',
+    byesSectionTitle: 'Assigned byes (+1 pt)',
+    optionalPrintHint:
+      'Printing is optional: you can run the entire tournament digitally without paper.',
+    turnBadge: (n: number) => `Turn ${n}`,
+    closeAssignments: 'Close',
     rulesFrozenBadge: 'Official rules locked',
     tabs: {
       tables: 'Tables & results',

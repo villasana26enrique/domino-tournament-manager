@@ -23,8 +23,10 @@ test.describe('Table Assignments & Printable Sheets PDFs E2E (ES)', () => {
 
     await page.getByText(/Ajustes del torneo/i).click();
     await page.getByLabel(/Cantidad de jornadas/i).selectOption('2');
+    await expect(page.getByText(/4 partidas/i)).toBeVisible();
     await page.getByLabel(/Mesas físicas disponibles/i).selectOption('custom');
     await page.getByLabel(/Número de mesas físicas/i).fill('1');
+    await expect(page.getByText(/1 mesa · 2 turnos por jornada/i)).toBeVisible();
 
     await page.getByRole('button', { name: 'Comenzar torneo', exact: true }).click();
     await expect(page.getByText(/Jornada 1 de 2 — Turno 1 de 2/i)).toBeVisible();
@@ -45,9 +47,10 @@ test.describe('Table Assignments & Printable Sheets PDFs E2E (ES)', () => {
     await dialog.getByRole('button', { name: /Jornada completa/i }).click();
     await expect(dialog.getByRole('button', { name: /Descargar PDF de mesas \(2 hojas\)/i })).toBeVisible();
 
-    // Search by Vecino 1
-    await dialog.getByPlaceholder(/Buscar por nombre/i).fill('Vecino 1');
-    await expect(dialog.getByText(/Vecino 1\b/)).toBeVisible();
+    // Search by Turno 2
+    await dialog.getByPlaceholder(/Buscar por nombre/i).fill('Turno 2');
+    await expect(dialog.getByText(/^Turno 2$/i)).toBeVisible();
+    await expect(dialog.getByText(/^Turno 1$/i)).toHaveCount(0);
     await dialog.getByPlaceholder(/Buscar por nombre/i).fill('');
 
     // Trigger real Table Sheets PDF download

@@ -6,25 +6,24 @@ import {
   Award,
   CheckCircle2,
   ChevronDown,
+  ClipboardList,
   Coffee,
   Download,
   Edit3,
+  FileText,
   FlaskConical,
   GitBranch,
   History,
   Maximize2,
   ScrollText,
+  Search,
   ShieldCheck,
   Table2,
   UserMinus,
   UserPlus,
   Users
 } from 'lucide-react';
-import type {
-  FixedPairStandingRow,
-  MatchEndReason,
-  StandingRow
-} from '../../core/index.js';
+import { formatPlayerSeatCode, type FixedPairStandingRow, type MatchEndReason, type StandingRow } from '../../core/index.js';
 import {
   getTournamentModality,
   type PersistedMatch,
@@ -32,7 +31,7 @@ import {
 } from '../../application/ports/tournament-repository.js';
 import type { RecordMatchResultInput, SyncTimerOutcome } from '../../application/tournament-service.js';
 import type { ClubBranding } from '../../infrastructure/club-branding-store.js';
-import { downloadRulesPdf } from '../../infrastructure/pdf-exporter.js';
+import { downloadRulesPdf, downloadTableSheetsPdf } from '../../infrastructure/pdf-exporter.js';
 import { setKeepAwake } from '../../infrastructure/power-manager.js';
 import { useI18n } from '../../i18n/context.js';
 import {
@@ -40,6 +39,7 @@ import {
   localizeRulesDocument,
   localizeStageName
 } from '../../i18n/domain-labels.js';
+import { AssignmentsModal } from '../components/AssignmentsModal.js';
 import { EliminationBracketView } from '../components/EliminationBracketView.js';
 import { MatchResultModal } from '../components/MatchResultModal.js';
 import { ProjectionView } from '../components/ProjectionView.js';
@@ -95,6 +95,8 @@ export function ActiveTournamentScreen({
   const [activeTab, setActiveTab] = useState<TabId>('tables');
   const [editingMatch, setEditingMatch] = useState<PersistedMatch | null>(null);
   const [confirmEarlyOpen, setConfirmEarlyOpen] = useState(false);
+  const [assignmentsOpen, setAssignmentsOpen] = useState(false);
+  const [tableFilter, setTableFilter] = useState('');
   const [projectionOpen, setProjectionOpen] = useState(false);
   const [subTargetId, setSubTargetId] = useState<string | null>(null);
   const [subName, setSubName] = useState('');
@@ -117,6 +119,12 @@ export function ActiveTournamentScreen({
   const nameOf = (id: string) => {
     const p = participantById.get(id);
     return p ? `#${p.number} ${p.displayName}` : id;
+  };
+  const seatDisplayName = (participantId: string, side: 'A' | 'B') => {
+    const p = participantById.get(participantId);
+    if (!p) return participantId;
+    if (isFixedPairs) return `#${p.number} ${p.displayName}`;
+    return `${formatPlayerSeatCode(p.number, side)} · ${p.displayName}`;
   };
   const pairSideLabel = (pairId: string | undefined, fallback: string) => {
     if (!isFixedPairs || !pairId) return fallback;
@@ -246,16 +254,26 @@ export function ActiveTournamentScreen({
           </p>
         </div>
 
-        <div className="flex shrink-0 flex-wrap items-center gap-2">
+        <div className="flex shrink-0 flex-wrap items-center gap-1.5 sm:gap-2">
           {currentRound && (
-            <button
-              type="button"
-              onClick={() => setProjectionOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-stone-300 bg-white px-3 py-1.5 text-xs font-semibold text-stone-800 shadow-xs transition hover:bg-stone-100 sm:px-3.5 sm:py-2"
-            >
-              <Maximize2 className="h-3.5 w-3.5 text-emerald-700" />
-              {t.active.projectionButton}
-            </button>
+            <>
+              <button
+                type="button"
+                onClick={() => setAssignmentsOpen(true)}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-stone-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-stone-800 shadow-xs transition hover:bg-stone-100 sm:px-3.5 sm:py-2"
+              >
+                <ClipboardList className="h-3.5 w-3.5 text-emerald-700" />
+                {t.active.viewAssignmentsButton}
+              </button>
+              <button
+                type="button"
+                onClick={() => setProjectionOpen(true)}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-stone-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-stone-800 shadow-xs transition hover:bg-stone-100 sm:px-3.5 sm:py-2"
+              >
+                <Maximize2 className="h-3.5 w-3.5 text-emerald-700" />
+                {t.active.projectionButton}
+              </button>
+            </>
           )}
         </div>
       </div>
@@ -319,7 +337,23 @@ export function ActiveTournamentScreen({
       {activeTab === 'tables' && currentRound && (
         <div className={`space-y-4 ${allMatchesRecorded ? 'pb-24 sm:pb-0' : ''}`}>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {currentRound.matches.map((m) => {
+            {currentRound.matches
+              .filter((m) => {
+                const q = tableFilter.trim().toLowerCase();
+                if (!q) return true;
+                const haystack = [
+                  `mesa ${m.tableNumber}`,
+                  `table ${m.tableNumber}`,
+                  seatDisplayName(m.pairA[0], 'A'),
+                  seatDisplayName(m.pairA[1], 'A'),
+                  seatDisplayName(m.pairB[0], 'B'),
+                  seatDisplayName(m.pairB[1], 'B')
+                ]
+                  .join(' ')
+                  .toLowerCase();
+                return haystack.includes(q);
+              })
+              .map((m) => {
               const completed = m.status === 'completed';
               const isDraw = m.outcome === 'draw';
               return (
@@ -360,8 +394,8 @@ export function ActiveTournamentScreen({
                             {pairSideLabel(m.pairAId, t.active.pairA)}{' '}
                             {m.winnerPair === 'A' ? t.active.winnerTag : ''}
                           </p>
-                          <p className="font-medium text-stone-900">{nameOf(m.pairA[0])}</p>
-                          <p className="font-medium text-stone-900">{nameOf(m.pairA[1])}</p>
+                          <p className="font-medium text-stone-900">{seatDisplayName(m.pairA[0], 'A')}</p>
+                          <p className="font-medium text-stone-900">{seatDisplayName(m.pairA[1], 'A')}</p>
                         </div>
                         {completed && (
                           <span className="text-xl font-extrabold text-stone-900 tabular-nums">
@@ -382,8 +416,8 @@ export function ActiveTournamentScreen({
                             {pairSideLabel(m.pairBId, t.active.pairB)}{' '}
                             {m.winnerPair === 'B' ? t.active.winnerTag : ''}
                           </p>
-                          <p className="font-medium text-stone-900">{nameOf(m.pairB[0])}</p>
-                          <p className="font-medium text-stone-900">{nameOf(m.pairB[1])}</p>
+                          <p className="font-medium text-stone-900">{seatDisplayName(m.pairB[0], 'B')}</p>
+                          <p className="font-medium text-stone-900">{seatDisplayName(m.pairB[1], 'B')}</p>
                         </div>
                         {completed && (
                           <span className="text-xl font-extrabold text-stone-900 tabular-nums">
@@ -558,6 +592,41 @@ export function ActiveTournamentScreen({
               </div>
             </div>
           )}
+
+          {/* Optional secondary sheets shortcut (below tables to keep mobile play focused) */}
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-stone-200 bg-white px-3.5 py-2.5 text-xs">
+            {currentRound.matches.length >= 10 ? (
+              <div className="relative min-w-[200px] flex-1">
+                <Search className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-stone-400" />
+                <input
+                  type="search"
+                  value={tableFilter}
+                  onChange={(e) => setTableFilter(e.target.value)}
+                  placeholder={t.active.quickTableFilterPlaceholder}
+                  className="w-full rounded-xl border border-stone-300 bg-stone-50 py-1.5 pr-3 pl-8 text-base text-stone-900 sm:text-xs"
+                />
+              </div>
+            ) : (
+              <span className="text-[11px] text-stone-500">{t.active.optionalPrintHint}</span>
+            )}
+            <button
+              type="button"
+              disabled={currentRound.matches.length === 0}
+              onClick={() =>
+                void downloadTableSheetsPdf(tournament, {
+                  locale,
+                  roundNumber: currentRound.roundNumber,
+                  scope: isProgressiveSwiss ? 'jornada' : 'turn',
+                  isPro,
+                  ...(clubBranding ? { clubBranding } : {})
+                })
+              }
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-stone-300 bg-stone-50 px-3 py-1.5 text-xs font-semibold text-stone-700 transition hover:bg-stone-100 disabled:opacity-40"
+            >
+              <FileText className="h-3.5 w-3.5 text-emerald-700" />
+              {t.active.downloadTableSheetsPdf}
+            </button>
+          </div>
 
           {/* Single Advance Action below tables (sticky bottom bar on mobile once ready) */}
           <div
@@ -929,6 +998,14 @@ export function ActiveTournamentScreen({
           onExit={() => setProjectionOpen(false)}
         />
       )}
+
+      <AssignmentsModal
+        tournament={tournament}
+        open={assignmentsOpen}
+        isPro={isPro}
+        {...(clubBranding ? { clubBranding } : {})}
+        onClose={() => setAssignmentsOpen(false)}
+      />
     </div>
   );
 }

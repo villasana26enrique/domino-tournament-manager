@@ -1,10 +1,14 @@
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import {
+  buildRoundAssignmentsSummary,
+  DomainValidationError,
   resolveFixedPairChampion,
+  type AssignmentsScope,
   type CoreLocale,
   type EarlyTerminationInfo,
   type FixedPairStandingRow,
+  type RoundAssignmentsSummary,
   type StandingRow,
   type StructuredRulesDocument,
   type TournamentStatistics
@@ -22,6 +26,18 @@ export interface PdfExportOptions {
   clubBranding?: ClubBranding;
   fixedPairStandings?: readonly FixedPairStandingRow[];
   earlyTermination?: EarlyTerminationInfo | null;
+}
+
+export interface TableSheetsPdfOptions extends PdfExportOptions {
+  locale?: CoreLocale;
+  roundNumber?: number;
+  scope?: AssignmentsScope;
+}
+
+export interface TableSheetsPdfResult {
+  bytes: Uint8Array;
+  pageCount: number;
+  summary: RoundAssignmentsSummary;
 }
 
 function resolveLogoFormat(dataUrl: string): 'PNG' | 'JPEG' | 'WEBP' | null {
@@ -691,4 +707,347 @@ export function downloadFinalReportPdf(
   const prefix = locale === 'en' ? 'domino-report' : 'reporte';
   triggerBrowserDownload(bytes, `${prefix}-${slugifyFilename(tournament.name)}.pdf`);
   getAnalyticsController().trackKeyEvent({ name: 'pdf_exported', pdfType: 'final_report' });
+}
+
+function formatSignedDiff(diff: number): string {
+  return diff > 0 ? `+${diff}` : String(diff);
+}
+
+function formatSummaryStageHeading(summary: RoundAssignmentsSummary, locale: CoreLocale): string {
+  const isEn = locale === 'en';
+  if (summary.hasMultipleTurns && summary.scope === 'turn') {
+    return isEn
+      ? `ROUND ${summary.cycleNumber} OF ${summary.totalCycles} - TURN ${summary.turnNumber} OF ${summary.turnsInCycle}`
+      : `JORNADA ${summary.cycleNumber} DE ${summary.totalCycles} - TURNO ${summary.turnNumber} DE ${summary.turnsInCycle}`;
+  }
+  return isEn
+    ? `ROUND ${summary.cycleNumber} OF ${summary.totalCycles}`
+    : `JORNADA ${summary.cycleNumber} DE ${summary.totalCycles}`;
+}
+
+export function generateTableSheetsPdf(
+  tournament: TournamentRecord,
+  options?: TableSheetsPdfOptions
+): TableSheetsPdfResult {
+  const locale: CoreLocale = options?.locale ?? 'es';
+  const isEn = locale === 'en';
+  const summary = buildRoundAssignmentsSummary(tournament, {
+    ...(options?.roundNumber !== undefined ? { roundNumber: options.roundNumber } : {}),
+    scope: options?.scope ?? 'jornada',
+    locale
+  });
+
+  if (summary.tables.length === 0) {
+    throw new DomainValidationError(
+      isEn
+        ? 'There are no assigned tables to export in this round.'
+        : 'No hay mesas asignadas para exportar en esta jornada.'
+    );
+  }
+
+  const doc = new jsPDF({ unit: 'pt', format: 'a4' });
+  const pageWidth = doc.internal.pageSize.getWidth();
+  const margin = 44;
+  const maxWidth = pageWidth - margin * 2;
+  const stageHeading = formatSummaryStageHeading(summary, locale);
+  const isFixedPairs = summary.modality === 'fixed_pairs';
+
+  summary.tables.forEach((table, idx) => {
+    if (idx > 0) {
+      doc.addPage();
+    }
+
+    // Header band (kept compact so sheets fit A4 and US Letter cleanly)
+    doc.setFillColor(6, 78, 59);
+    doc.rect(0, 0, pageWidth, 88, 'F');
+    applyBrandingHeaderExtras(doc, pageWidth, margin, options);
+
+    doc.setTextColor(217, 249, 229);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(9.5);
+    doc.text(sanitizePdfText(tournament.name.toUpperCase()), margin, 28);
+
+    doc.setTextColor(255, 255, 255);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(16);
+    doc.text(sanitizePdfText(stageHeading), margin, 52);
+
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(9.5);
+    const metaSub = summary.hasMultipleTurns
+      ? isEn
+        ? `Turn ${table.turnNumber} of ${summary.turnsInCycle} | Target ${summary.targetScore} pts`
+        : `Turno ${table.turnNumber} de ${summary.turnsInCycle} | Meta ${summary.targetScore} pts`
+      : isEn
+        ? `Target ${summary.targetScore} pts`
+        : `Meta ${summary.targetScore} pts`;
+    doc.text(sanitizePdfText(metaSub), margin, 72);
+
+    // Prominent Table Badge inside header
+    const badgeW = 108;
+    const badgeH = 38;
+    const badgeX = pageWidth - margin - badgeW;
+    const badgeY = 34;
+    doc.setFillColor(255, 255, 255);
+    doc.roundedRect(badgeX, badgeY, badgeW, badgeH, 6, 6, 'F');
+    doc.setTextColor(6, 78, 59);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(14);
+    doc.text(
+      isEn ? `TABLE ${table.tableNumber}` : `MESA ${table.tableNumber}`,
+      badgeX + badgeW / 2,
+      badgeY + 24,
+      { align: 'center' }
+    );
+
+    let y = 114;
+    doc.setTextColor(87, 83, 78);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(9.5);
+    doc.text(
+      sanitizePdfText(
+        isEn
+          ? 'Confirmed standings prior to this round.'
+          : 'Estadisticas confirmadas antes de iniciar esta jornada.'
+      ),
+      margin,
+      y
+    );
+    y += 14;
+
+    const entityHeader = isFixedPairs
+      ? isEn
+        ? 'Pair'
+        : 'Pareja'
+      : isEn
+        ? 'Player'
+        : 'Jugador';
+    const headers = isEn
+      ? ['Team', entityHeader, 'W', 'D', 'L', 'Diff']
+      : ['Equipo', entityHeader, 'V', 'E', 'D', 'Dif.'];
+
+    const rows = [...table.teamA, ...table.teamB].map((seat) => [
+      seat.side,
+      sanitizePdfText(`${seat.seatCode} · ${seat.displayName}`),
+      String(seat.wins),
+      String(seat.draws),
+      String(seat.losses),
+      formatSignedDiff(seat.pointDiff)
+    ]);
+
+    autoTable(doc, {
+      startY: y,
+      margin: { left: margin, right: margin },
+      headStyles: { fillColor: [6, 78, 59], textColor: 255, fontSize: 9.5, fontStyle: 'bold' },
+      bodyStyles: { fontSize: 10.5, cellPadding: 8, textColor: [28, 25, 23] },
+      columnStyles: {
+        0: { cellWidth: 46, halign: 'center', fontStyle: 'bold' },
+        2: { cellWidth: 38, halign: 'center' },
+        3: { cellWidth: 38, halign: 'center' },
+        4: { cellWidth: 38, halign: 'center' },
+        5: { cellWidth: 52, halign: 'center', fontStyle: 'bold' }
+      },
+      head: [headers],
+      body: rows
+    });
+
+    const afterTableY =
+      (doc as unknown as { lastAutoTable?: { finalY: number } }).lastAutoTable?.finalY ?? y + 140;
+    const boxTop = afterTableY + 28;
+    const boxHeight = 178;
+
+    doc.setDrawColor(168, 162, 158);
+    doc.setFillColor(250, 250, 249);
+    doc.roundedRect(margin, boxTop, maxWidth, boxHeight, 8, 8, 'FD');
+
+    doc.setTextColor(28, 25, 23);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(11);
+    doc.text(
+      isEn ? 'Table score record' : 'Acta de resultado de mesa',
+      margin + 18,
+      boxTop + 26
+    );
+
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(11.5);
+    const labelA = isEn ? 'Team A Score:' : 'Resultado Equipo A:';
+    const labelB = isEn ? 'Team B Score:' : 'Resultado Equipo B:';
+    const labelObs = isEn ? 'Notes:' : 'Observaciones:';
+
+    doc.text(labelA, margin + 18, boxTop + 62);
+    doc.setDrawColor(120, 113, 108);
+    doc.line(margin + 150, boxTop + 64, margin + maxWidth - 22, boxTop + 64);
+
+    doc.text(labelB, margin + 18, boxTop + 98);
+    doc.line(margin + 150, boxTop + 100, margin + maxWidth - 22, boxTop + 100);
+
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(10.5);
+    doc.text(labelObs, margin + 18, boxTop + 134);
+    doc.line(margin + 115, boxTop + 136, margin + maxWidth - 22, boxTop + 136);
+    doc.line(margin + 18, boxTop + 160, margin + maxWidth - 22, boxTop + 160);
+
+    // Sheet index cleanly inside printable Letter/A4 margin (y = 708 < 756)
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(8.5);
+    doc.setTextColor(120, 113, 108);
+    doc.text(
+      isEn
+        ? `Sheet ${idx + 1} of ${summary.tables.length}`
+        : `Hoja ${idx + 1} de ${summary.tables.length}`,
+      margin,
+      708
+    );
+  });
+
+  applyFreeEditionFooter(doc, locale, options);
+  const bytes = new Uint8Array(doc.output('arraybuffer'));
+  return {
+    bytes,
+    pageCount: summary.tables.length,
+    summary
+  };
+}
+
+export function generateTableSheetsPdfBytes(
+  tournament: TournamentRecord,
+  options?: TableSheetsPdfOptions
+): Uint8Array {
+  return generateTableSheetsPdf(tournament, options).bytes;
+}
+
+export function downloadTableSheetsPdf(
+  tournament: TournamentRecord,
+  options?: TableSheetsPdfOptions
+): TableSheetsPdfResult {
+  const locale: CoreLocale = options?.locale ?? 'es';
+  const result = generateTableSheetsPdf(tournament, options);
+  const prefix = locale === 'en' ? 'table-sheets' : 'hojas-mesas';
+  const cycleTag = locale === 'en' ? `r${result.summary.cycleNumber}` : `j${result.summary.cycleNumber}`;
+  triggerBrowserDownload(
+    result.bytes,
+    `${prefix}-${slugifyFilename(tournament.name)}-${cycleTag}.pdf`
+  );
+  getAnalyticsController().trackKeyEvent({ name: 'pdf_exported', pdfType: 'table_sheets' });
+  return result;
+}
+
+export function generateAssignmentsListPdf(
+  tournament: TournamentRecord,
+  options?: TableSheetsPdfOptions
+): TableSheetsPdfResult {
+  const locale: CoreLocale = options?.locale ?? 'es';
+  const isEn = locale === 'en';
+  const summary = buildRoundAssignmentsSummary(tournament, {
+    ...(options?.roundNumber !== undefined ? { roundNumber: options.roundNumber } : {}),
+    scope: options?.scope ?? 'jornada',
+    locale
+  });
+
+  if (summary.tables.length === 0) {
+    throw new DomainValidationError(
+      isEn
+        ? 'There are no assigned tables to export in this round.'
+        : 'No hay mesas asignadas para exportar en esta jornada.'
+    );
+  }
+
+  const doc = new jsPDF({ unit: 'pt', format: 'a4' });
+  const pageWidth = doc.internal.pageSize.getWidth();
+  const margin = 44;
+  const stageHeading = formatSummaryStageHeading(summary, locale);
+
+  doc.setFillColor(6, 78, 59);
+  doc.rect(0, 0, pageWidth, 84, 'F');
+  applyBrandingHeaderExtras(doc, pageWidth, margin, options);
+  doc.setTextColor(255, 255, 255);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(16);
+  doc.text(
+    sanitizePdfText(
+      isEn ? `Table Assignments - ${tournament.name}` : `Listado de Mesas - ${tournament.name}`
+    ),
+    margin,
+    38
+  );
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(10);
+  doc.text(sanitizePdfText(stageHeading), margin, 60);
+
+  const head = summary.hasMultipleTurns
+    ? isEn
+      ? [['Turn', 'Table', 'Team A', 'Team B']]
+      : [['Turno', 'Mesa', 'Equipo A', 'Equipo B']]
+    : isEn
+      ? [['Table', 'Team A', 'Team B']]
+      : [['Mesa', 'Equipo A', 'Equipo B']];
+
+  const body = summary.tables.map((t) => {
+    const teamAText = sanitizePdfText(t.teamA.map((s) => `${s.seatCode} ${s.displayName}`).join(' / '));
+    const teamBText = sanitizePdfText(t.teamB.map((s) => `${s.seatCode} ${s.displayName}`).join(' / '));
+    return summary.hasMultipleTurns
+      ? [`T${t.turnNumber}`, `${t.tableNumber}`, teamAText, teamBText]
+      : [isEn ? `Table ${t.tableNumber}` : `Mesa ${t.tableNumber}`, teamAText, teamBText];
+  });
+
+  autoTable(doc, {
+    startY: 104,
+    margin: { left: margin, right: margin },
+    headStyles: { fillColor: [6, 78, 59], textColor: 255, fontSize: 9 },
+    bodyStyles: { fontSize: 9 },
+    head,
+    body
+  });
+
+  if (summary.byes.length > 0) {
+    const afterY =
+      (doc as unknown as { lastAutoTable?: { finalY: number } }).lastAutoTable?.finalY ?? 140;
+    let byeY = afterY + 22;
+    if (byeY > doc.internal.pageSize.getHeight() - 70) {
+      doc.addPage();
+      byeY = 50;
+    }
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(10.5);
+    doc.setTextColor(28, 25, 23);
+    doc.text(isEn ? 'Resting / Byes (+1 pt)' : 'Descansos asignados (+1 pt)', margin, byeY);
+    byeY += 15;
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(9.5);
+    const byeLine = summary.byes.map((b) => b.label).join(', ');
+    const lines = doc.splitTextToSize(sanitizePdfText(byeLine), pageWidth - margin * 2) as string[];
+    doc.text(lines, margin, byeY);
+  }
+
+  applyFreeEditionFooter(doc, locale, options);
+  const bytes = new Uint8Array(doc.output('arraybuffer'));
+  return {
+    bytes,
+    pageCount: doc.getNumberOfPages(),
+    summary
+  };
+}
+
+export function generateAssignmentsListPdfBytes(
+  tournament: TournamentRecord,
+  options?: TableSheetsPdfOptions
+): Uint8Array {
+  return generateAssignmentsListPdf(tournament, options).bytes;
+}
+
+export function downloadAssignmentsListPdf(
+  tournament: TournamentRecord,
+  options?: TableSheetsPdfOptions
+): TableSheetsPdfResult {
+  const locale: CoreLocale = options?.locale ?? 'es';
+  const result = generateAssignmentsListPdf(tournament, options);
+  const prefix = locale === 'en' ? 'assignments-list' : 'listado-mesas';
+  const cycleTag = locale === 'en' ? `r${result.summary.cycleNumber}` : `j${result.summary.cycleNumber}`;
+  triggerBrowserDownload(
+    result.bytes,
+    `${prefix}-${slugifyFilename(tournament.name)}-${cycleTag}.pdf`
+  );
+  getAnalyticsController().trackKeyEvent({ name: 'pdf_exported', pdfType: 'assignments_list' });
+  return result;
 }

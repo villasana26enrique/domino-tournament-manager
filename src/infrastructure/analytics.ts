@@ -9,7 +9,7 @@ export type AnalyticsConsentStatus = 'granted' | 'denied' | 'unset';
 export type AnalyticsLanguage = 'es' | 'en';
 export type CreateTournamentCtaLocation = 'hero' | 'bottom_cta' | 'guide_cta';
 export type PlayerCountBucket = '0-8' | '9-16' | '17-32' | '33+';
-export type PdfExportType = 'rules' | 'final_report';
+export type PdfExportType = 'rules' | 'final_report' | 'table_sheets' | 'assignments_list';
 
 /**
  * Product-funnel milestones sent to GA4 so they can be marked as key events.
@@ -30,7 +30,12 @@ const ALLOWED_PAIR_FORMATION_MODES: ReadonlySet<string> = new Set<PairFormationM
   'manual',
   'random_draw'
 ]);
-const ALLOWED_PDF_TYPES: ReadonlySet<string> = new Set<PdfExportType>(['rules', 'final_report']);
+const ALLOWED_PDF_TYPES: ReadonlySet<string> = new Set<PdfExportType>([
+  'rules',
+  'final_report',
+  'table_sheets',
+  'assignments_list'
+]);
 
 export function bucketPlayerCount(count: number): PlayerCountBucket {
   if (!Number.isFinite(count) || count <= 8) return '0-8';

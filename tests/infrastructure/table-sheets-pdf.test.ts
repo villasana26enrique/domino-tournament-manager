@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
 import {
   createSampleParticipants,
@@ -10,7 +11,7 @@ import {
   generateAssignmentsListPdf,
   generateTableSheetsPdf
 } from '../../src/infrastructure/pdf-exporter.js';
-import { createAnalyticsController, type AnalyticsTransport } from '../../src/infrastructure/analytics.js';
+import { createAnalyticsController } from '../../src/infrastructure/analytics.js';
 
 function decodePdfHeader(bytes: Uint8Array): string {
   return new TextDecoder('ascii').decode(bytes.slice(0, 5));
@@ -66,10 +67,14 @@ function buildActiveIndividualSwissRecord(
       {
         id: 'r-1',
         roundNumber: j1.rounds[0]!.roundNumber,
-        phase: j1.rounds[0]!.phase,
-        stageName: j1.rounds[0]!.stageName,
-        cycleNumber: j1.rounds[0]!.cycleNumber,
-        turnNumber: j1.rounds[0]!.turnNumber,
+        phase: j1.rounds[0]!.phase ?? 'regular',
+        stageName: j1.rounds[0]!.stageName ?? 'Jornada 1',
+        ...(j1.rounds[0]!.cycleNumber !== undefined
+          ? { cycleNumber: j1.rounds[0]!.cycleNumber }
+          : {}),
+        ...(j1.rounds[0]!.turnNumber !== undefined
+          ? { turnNumber: j1.rounds[0]!.turnNumber }
+          : {}),
         status: 'in_progress',
         durationSeconds: 1500,
         elapsedBeforeRunMs: 0,
@@ -164,7 +169,7 @@ describe('Printable Table Sheets & Master List PDFs (PR-D TDD)', () => {
           id: 'fp-r1',
           roundNumber: 1,
           phase: 'regular',
-          stageName: cycle1.rounds[0]!.stageName,
+          stageName: cycle1.rounds[0]!.stageName ?? 'Jornada 1',
           cycleNumber: 1,
           turnNumber: 1,
           status: 'in_progress',
@@ -178,8 +183,8 @@ describe('Printable Table Sheets & Master List PDFs (PR-D TDD)', () => {
             tableNumber: m.tableNumber,
             pairA: m.pairA,
             pairB: m.pairB,
-            pairAId: m.pairAId,
-            pairBId: m.pairBId,
+            ...(m.pairAId !== undefined ? { pairAId: m.pairAId } : {}),
+            ...(m.pairBId !== undefined ? { pairBId: m.pairBId } : {}),
             status: 'pending',
             pairAScore: null,
             pairBScore: null,
@@ -189,7 +194,9 @@ describe('Printable Table Sheets & Master List PDFs (PR-D TDD)', () => {
             recordedAt: null
           })),
           byes: cycle1.rounds[0]!.byes,
-          byePairIds: cycle1.rounds[0]!.byePairIds,
+          ...(cycle1.rounds[0]!.byePairIds !== undefined
+            ? { byePairIds: cycle1.rounds[0]!.byePairIds }
+            : {}),
           eliminatedParticipantIds: [],
           metrics: cycle1.rounds[0]!.metrics,
           explanations: cycle1.rounds[0]!.explanations,
@@ -213,24 +220,21 @@ describe('Printable Table Sheets & Master List PDFs (PR-D TDD)', () => {
   });
 
   it('tracks table_sheets and assignments_list PDF exports in analytics without PII', () => {
-    const events: Array<{ name: string; params: Record<string, unknown> }> = [];
-    const transport: AnalyticsTransport = {
-      loadGtag: () => true,
-      sendEvent: (name, params) => {
-        events.push({ name, params });
-      }
-    };
+    window.localStorage.clear();
+    delete (window as { dataLayer?: unknown[] }).dataLayer;
     const controller = createAnalyticsController({
-      measurementId: 'G-TESTPRD123',
-      initialConsent: 'granted',
-      transport
+      measurementId: 'G-TESTPRD123'
     });
+    controller.setConsent('granted');
     controller.trackKeyEvent({ name: 'pdf_exported', pdfType: 'table_sheets' });
     controller.trackKeyEvent({ name: 'pdf_exported', pdfType: 'assignments_list' });
 
-    expect(events).toEqual([
-      { name: 'pdf_exported', params: { pdf_type: 'table_sheets' } },
-      { name: 'pdf_exported', params: { pdf_type: 'assignments_list' } }
-    ]);
+    const raw = (window as { dataLayer?: ArrayLike<unknown>[] }).dataLayer ?? [];
+    const pdfTypes = raw
+      .map((entry) => Array.from(entry))
+      .filter((args) => args[0] === 'event' && args[1] === 'pdf_exported')
+      .map((args) => (args[2] as Record<string, unknown>).pdf_type);
+
+    expect(pdfTypes).toEqual(['table_sheets', 'assignments_list']);
   });
 });

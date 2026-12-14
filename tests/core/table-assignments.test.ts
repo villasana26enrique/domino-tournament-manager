@@ -33,11 +33,11 @@ function makeIndividualSwissRecord(
   const rounds = j1.rounds.map((r, rIdx) => ({
     id: `r-${r.roundNumber}`,
     roundNumber: r.roundNumber,
-    phase: r.phase,
-    stageName: r.stageName,
-    cycleNumber: r.cycleNumber,
-    turnNumber: r.turnNumber,
-    status: (rIdx === 0 ? 'in_progress' : 'pending') as const,
+    phase: r.phase ?? ('regular' as const),
+    stageName: r.stageName ?? `Jornada 1`,
+    ...(r.cycleNumber !== undefined ? { cycleNumber: r.cycleNumber } : {}),
+    ...(r.turnNumber !== undefined ? { turnNumber: r.turnNumber } : {}),
+    status: rIdx === 0 ? ('in_progress' as const) : ('pending' as const),
     durationSeconds: 1500,
     elapsedBeforeRunMs: 0,
     timerStartedAtUtcMs: null,
@@ -121,7 +121,8 @@ describe('Table Assignments & Pre-Jornada Stats (PR-D TDD)', () => {
     const jornadaSummary = buildRoundAssignmentsSummary(trn30, { scope: 'jornada', locale: 'es' });
     expect(jornadaSummary.tables).toHaveLength(7);
     expect(jornadaSummary.byes).toHaveLength(2);
-    expect(jornadaSummary.tables.map((t) => t.tableNumber)).toEqual([1, 2, 3, 4, 5, 6, 7]);
+    expect(jornadaSummary.tables.map((t) => t.tableNumber)).toEqual([1, 2, 3, 4, 1, 2, 3]);
+    expect(jornadaSummary.tables.map((t) => t.turnNumber)).toEqual([1, 1, 1, 1, 2, 2, 2]);
   });
 
   it('uses ONLY confirmed pre-jornada results (never leaking partial or same-jornada turn results)', () => {
@@ -132,10 +133,10 @@ describe('Table Assignments & Pre-Jornada Stats (PR-D TDD)', () => {
     const j1CompletedPersisted = j1Scheduled.map((r) => ({
       id: `r-${r.roundNumber}`,
       roundNumber: r.roundNumber,
-      phase: r.phase,
-      stageName: r.stageName,
-      cycleNumber: r.cycleNumber,
-      turnNumber: r.turnNumber,
+      phase: r.phase ?? ('regular' as const),
+      stageName: r.stageName ?? `Jornada 1`,
+      ...(r.cycleNumber !== undefined ? { cycleNumber: r.cycleNumber } : {}),
+      ...(r.turnNumber !== undefined ? { turnNumber: r.turnNumber } : {}),
       status: 'completed' as const,
       durationSeconds: 1500,
       elapsedBeforeRunMs: 0,
@@ -199,8 +200,8 @@ describe('Table Assignments & Pre-Jornada Stats (PR-D TDD)', () => {
     const j2Turn1Completed = {
       id: 'r-3',
       roundNumber: j2.rounds[0]!.roundNumber,
-      phase: j2.rounds[0]!.phase,
-      stageName: j2.rounds[0]!.stageName,
+      phase: j2.rounds[0]!.phase ?? ('regular' as const),
+      stageName: j2.rounds[0]!.stageName ?? 'Jornada 2 · Turno 1',
       cycleNumber: 2,
       turnNumber: 1,
       status: 'completed' as const,
@@ -233,8 +234,8 @@ describe('Table Assignments & Pre-Jornada Stats (PR-D TDD)', () => {
     const j2Turn2Pending = {
       id: 'r-4',
       roundNumber: j2.rounds[1]!.roundNumber,
-      phase: j2.rounds[1]!.phase,
-      stageName: j2.rounds[1]!.stageName,
+      phase: j2.rounds[1]!.phase ?? ('regular' as const),
+      stageName: j2.rounds[1]!.stageName ?? 'Jornada 2 · Turno 2',
       cycleNumber: 2,
       turnNumber: 2,
       status: 'in_progress' as const,
@@ -345,7 +346,7 @@ describe('Table Assignments & Pre-Jornada Stats (PR-D TDD)', () => {
           id: 'fp-r1',
           roundNumber: 1,
           phase: 'regular',
-          stageName: fpCycle1.rounds[0]!.stageName,
+          stageName: fpCycle1.rounds[0]!.stageName ?? 'Jornada 1',
           cycleNumber: 1,
           turnNumber: 1,
           status: 'in_progress',
@@ -359,8 +360,8 @@ describe('Table Assignments & Pre-Jornada Stats (PR-D TDD)', () => {
             tableNumber: m.tableNumber,
             pairA: m.pairA,
             pairB: m.pairB,
-            pairAId: m.pairAId,
-            pairBId: m.pairBId,
+            ...(m.pairAId !== undefined ? { pairAId: m.pairAId } : {}),
+            ...(m.pairBId !== undefined ? { pairBId: m.pairBId } : {}),
             status: 'pending',
             pairAScore: null,
             pairBScore: null,
@@ -370,7 +371,9 @@ describe('Table Assignments & Pre-Jornada Stats (PR-D TDD)', () => {
             recordedAt: null
           })),
           byes: fpCycle1.rounds[0]!.byes,
-          byePairIds: fpCycle1.rounds[0]!.byePairIds,
+          ...(fpCycle1.rounds[0]!.byePairIds !== undefined
+            ? { byePairIds: fpCycle1.rounds[0]!.byePairIds }
+            : {}),
           eliminatedParticipantIds: [],
           metrics: fpCycle1.rounds[0]!.metrics,
           explanations: fpCycle1.rounds[0]!.explanations,
