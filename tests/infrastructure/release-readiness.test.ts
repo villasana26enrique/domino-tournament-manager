@@ -104,22 +104,33 @@ describe('Release Readiness, Multi-page SEO, Landing Assets & Tauri Config (TDD)
     expect(landingEs).toContain('google-site-verification');
     expect(landingEs).toContain('display-mode: standalone');
     expect(landingEs).toContain('view=landing');
-    expect(landingEs).toContain('Organiza torneos de dominó en minutos');
+    expect(landingEs).toContain('Organiza torneos de dominó con método suizo y parejas rotativas');
+    expect(landingEs).toContain('Sistema suizo por parejas');
     expect(landingEs).toContain('Instalable y funciona sin internet');
     expect(landingEs).toContain('./screenshots/es/timer.png');
     expect(landingEs).toContain('data-analytics-cta="create_tournament"');
     expect(landingEs).toContain('data-analytics-privacy-trigger');
-    expect(landingEn).toContain('Organize Domino Tournaments in Minutes');
+    expect(landingEn).toContain('Organize Domino Tournaments with Swiss System &amp; Rotating Pairs');
+    expect(landingEn).toContain('Swiss System for Fixed Pairs');
     expect(landingEn).toContain('Installable &amp; Works Offline');
     expect(landingEn).toContain('data-analytics-cta="create_tournament"');
     expect(landingEn).toContain('data-analytics-privacy-trigger');
 
     expect(guideEs).toContain('href="#parejas-rotativas"');
     expect(guideEs).toContain('id="parejas-rotativas"');
+    expect(guideEs).toContain('href="#metodo-suizo-parejas"');
+    expect(guideEs).toContain('id="metodo-suizo-parejas"');
     expect(guideEs).toContain('data-analytics-privacy-trigger');
     expect(guideEn).toContain('href="#rotating-pairs"');
     expect(guideEn).toContain('id="rotating-pairs"');
+    expect(guideEn).toContain('href="#swiss-system-pairs"');
+    expect(guideEn).toContain('id="swiss-system-pairs"');
     expect(guideEn).toContain('data-analytics-privacy-trigger');
+
+    // Never promote unimplemented Individual Swiss or printable table sheets before shipped
+    for (const html of [landingEs, guideEs, landingEn, guideEn]) {
+      expect(html).not.toMatch(/hojas de mesa|suizo individual|printable table sheets|individual swiss/i);
+    }
 
     const pageSpecs = [
       { html: landingEs, canonical: baseUrl, lang: 'es', hasHreflang: true },

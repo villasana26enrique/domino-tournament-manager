@@ -166,6 +166,93 @@ describe('Fixed Pairs Swiss UI & Exceptional Early Termination (TDD)', () => {
     expect(within(cardEn).queryByText(/Round Robin/i)).not.toBeInTheDocument();
   });
 
+  it('renders Format selector above Round 1 preview tables in PreviewScreen (Fixed Pairs and Individual)', async () => {
+    const user = userEvent.setup();
+    const { service } = createTestService('format-top');
+
+    // Fixed Pairs preview
+    const fpDraft = await service.createDraft('Parejas Arriba', {
+      modality: 'fixed_pairs',
+      pairFormationMode: 'manual'
+    });
+    await service.addFixedPairsBulk(fpDraft.id, 'A1/A2\nB1/B2\nC1/C2\nD1/D2');
+
+    const fpView = render(
+      <App service={service} runtimeLabel="Entorno de pruebas" initialLocale="es" />
+    );
+    await user.click((await fpView.findAllByRole('button', { name: /^Abrir$/i }))[0]!);
+    await user.click(await fpView.findByRole('button', { name: /^Continuar$/i }));
+
+    const fpFormat = await fpView.findByTestId('preview-format-section');
+    const fpTables = await fpView.findByTestId('preview-initial-tables-section');
+    expect(fpFormat.compareDocumentPosition(fpTables) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+
+    cleanup();
+
+    // Individual preview
+    const indDraft = await service.createDraft('Individual Arriba', {
+      modality: 'individual_rotating_pairs'
+    });
+    await service.addParticipantsBulk(indDraft.id, 'P1\nP2\nP3\nP4\nP5\nP6\nP7\nP8');
+
+    const indView = render(
+      <App service={service} runtimeLabel="Entorno de pruebas" initialLocale="es" />
+    );
+    const indHeading = await indView.findByRole('heading', { name: 'Individual Arriba' });
+    await user.click(within(indHeading.closest('article')!).getByRole('button', { name: /^Abrir$/i }));
+    await user.click(await indView.findByRole('button', { name: /^Continuar$/i }));
+
+    const indFormat = await indView.findByTestId('preview-format-section');
+    const indTables = await indView.findByTestId('preview-initial-tables-section');
+    expect(
+      indFormat.compareDocumentPosition(indTables) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+  });
+
+  it('blocks duplicate active/draft tournament names inline in HomeScreen (ES & EN) while allowing reuse of completed tournament names', async () => {
+    const user = userEvent.setup();
+    const { service, repo } = createTestService('dup-home');
+
+    await service.createDraft('Copa Sábado');
+    const completedDraft = await service.createDraft('Copa Pasada');
+    await service.addParticipantsBulk(completedDraft.id, 'J1\nJ2\nJ3\nJ4');
+    const startedCompleted = await service.confirmAndStartTournament(completedDraft.id);
+    await repo.save({
+      ...startedCompleted,
+      status: 'completed',
+      completedAt: '2026-12-01T12:00:00.000Z'
+    });
+
+    const viewEs = render(
+      <App service={service} runtimeLabel="Entorno de pruebas" initialLocale="es" />
+    );
+    const nameInputEs = await viewEs.findByLabelText(/Nombre del torneo/i);
+    await user.type(nameInputEs, '  copa sábado ');
+    await user.click(viewEs.getByRole('button', { name: /Crear torneo/i }));
+
+    const alertEs = await viewEs.findByRole('alert');
+    expect(alertEs.textContent).toMatch(/Ya existe un torneo activo o en borrador/i);
+    expect((nameInputEs as HTMLInputElement).value).toBe('  copa sábado ');
+    expect(viewEs.queryByRole('heading', { name: /Participantes/i })).not.toBeInTheDocument();
+
+    // Reuse completed name -> succeeds cleanly
+    await user.clear(nameInputEs);
+    await user.type(nameInputEs, 'Copa Pasada');
+    await user.click(viewEs.getByRole('button', { name: /Crear torneo/i }));
+    expect(await viewEs.findByRole('heading', { name: /Participantes/i })).toBeInTheDocument();
+
+    cleanup();
+
+    const viewEn = render(<App service={service} runtimeLabel="Test" initialLocale="en" />);
+    const nameInputEn = await viewEn.findByLabelText(/Tournament name/i);
+    await user.type(nameInputEn, 'COPA SÁBADO');
+    await user.click(viewEn.getByRole('button', { name: /Create tournament/i }));
+
+    const alertEn = await viewEn.findByRole('alert');
+    expect(alertEn.textContent).toMatch(/already exists/i);
+    expect((nameInputEn as HTMLInputElement).value).toBe('COPA SÁBADO');
+  });
+
   it('offers explicit 2-step early termination ONLY on proven_impossible, never on search_limit_exceeded', async () => {
     const user = userEvent.setup();
     const { service, repo } = createTestService('early-ui');
