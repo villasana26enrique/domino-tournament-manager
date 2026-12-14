@@ -10,6 +10,7 @@ import {
   Dices,
   Info,
   Pencil,
+  Search,
   Sparkles,
   Trash2,
   UserPlus,
@@ -81,6 +82,20 @@ const SAMPLE_PAIR_LINES = [
   'Héctor / Isabel'
 ];
 
+function matchesRosterQuery(query: string, itemNumber: number, label: string): boolean {
+  const q = query.trim().toLowerCase();
+  if (!q) return true;
+  if (q.startsWith('#')) {
+    const numQuery = q.slice(1).trim();
+    if (!numQuery) return true;
+    return String(itemNumber) === numQuery;
+  }
+  if (/^\d+$/.test(q)) {
+    return String(itemNumber) === q || label.toLowerCase().includes(q);
+  }
+  return label.toLowerCase().includes(q);
+}
+
 export function RegistrationScreen({
   tournament,
   busy,
@@ -116,6 +131,7 @@ export function RegistrationScreen({
   const [editingPairId, setEditingPairId] = useState<string | null>(null);
   const [editingPairP1, setEditingPairP1] = useState('');
   const [editingPairP2, setEditingPairP2] = useState('');
+  const [rosterQuery, setRosterQuery] = useState('');
   const singleInputRef = useRef<HTMLInputElement | null>(null);
   const pairP1InputRef = useRef<HTMLInputElement | null>(null);
 
@@ -434,20 +450,44 @@ export function RegistrationScreen({
 
             {/* Registered Pairs Roster */}
             <section className="rounded-2xl border border-stone-200 bg-white p-5 shadow-xs lg:col-span-3">
-              <div className="mb-4 flex items-center justify-between">
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
                 <h2 className="flex items-center gap-2 text-base font-semibold text-stone-900">
                   <Users className="h-4 w-4 text-emerald-700" />
                   {t.registration.fixedPairs.pairsRosterTitle(pairsCount)}
                 </h2>
+                {pairsCount >= 8 && (
+                  <div className="relative w-full sm:w-56">
+                    <Search className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-stone-400" />
+                    <input
+                      type="search"
+                      value={rosterQuery}
+                      onChange={(e) => setRosterQuery(e.target.value)}
+                      placeholder={t.registration.rosterSearchPlaceholder}
+                      aria-label={t.registration.rosterSearchAria}
+                      className="w-full rounded-xl border border-stone-300 bg-white py-1.5 pr-3 pl-8 text-xs text-stone-900 placeholder:text-stone-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
+                    />
+                  </div>
+                )}
               </div>
 
               {pairsCount === 0 ? (
                 <div className="rounded-xl border border-dashed border-stone-200 py-14 text-center text-sm text-stone-400">
                   {t.registration.fixedPairs.emptyPairsRoster}
                 </div>
-              ) : (
+              ) : (() => {
+                const filteredPairs = fixedPairs.filter((pair) =>
+                  matchesRosterQuery(rosterQuery, pair.number, pair.displayName)
+                );
+                if (filteredPairs.length === 0) {
+                  return (
+                    <div className="rounded-xl border border-dashed border-stone-200 py-8 text-center text-xs text-stone-500">
+                      {t.registration.rosterSearchNoMatches}
+                    </div>
+                  );
+                }
+                return (
                 <ul className="divide-y divide-stone-100">
-                  {fixedPairs.map((pair) => {
+                  {filteredPairs.map((pair) => {
                     const isEditing = editingPairId === pair.id;
                     const p1Name = participantById.get(pair.playerIds[0])?.displayName ?? '';
                     const p2Name = participantById.get(pair.playerIds[1])?.displayName ?? '';
@@ -525,7 +565,8 @@ export function RegistrationScreen({
                     );
                   })}
                 </ul>
-              )}
+                );
+              })()}
             </section>
           </div>
         ) : (
@@ -696,20 +737,44 @@ export function RegistrationScreen({
 
               {/* Individual Players Roster */}
               <section className="rounded-2xl border border-stone-200 bg-white p-5 shadow-xs">
-                <div className="mb-4 flex items-center justify-between">
+                <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
                   <h2 className="flex items-center gap-2 text-base font-semibold text-stone-900">
                     <Users className="h-4 w-4 text-emerald-700" />
                     {t.registration.rosterTitle(count)}
                   </h2>
+                  {count >= 10 && (
+                    <div className="relative w-full sm:w-56">
+                      <Search className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-stone-400" />
+                      <input
+                        type="search"
+                        value={rosterQuery}
+                        onChange={(e) => setRosterQuery(e.target.value)}
+                        placeholder={t.registration.rosterSearchPlaceholder}
+                        aria-label={t.registration.rosterSearchAria}
+                        className="w-full rounded-xl border border-stone-300 bg-white py-1.5 pr-3 pl-8 text-xs text-stone-900 placeholder:text-stone-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
+                      />
+                    </div>
+                  )}
                 </div>
 
                 {count === 0 ? (
                   <div className="rounded-xl border border-dashed border-stone-200 py-10 text-center text-sm text-stone-400">
                     {t.registration.emptyRoster}
                   </div>
-                ) : (
+                ) : (() => {
+                  const filteredParticipants = tournament.participants.filter((p) =>
+                    matchesRosterQuery(rosterQuery, p.number, p.displayName)
+                  );
+                  if (filteredParticipants.length === 0) {
+                    return (
+                      <div className="rounded-xl border border-dashed border-stone-200 py-8 text-center text-xs text-stone-500">
+                        {t.registration.rosterSearchNoMatches}
+                      </div>
+                    );
+                  }
+                  return (
                   <ul className="divide-y divide-stone-100">
-                    {tournament.participants.map((p) => {
+                    {filteredParticipants.map((p) => {
                       const isEditing = editingId === p.id;
                       return (
                         <li
@@ -775,7 +840,8 @@ export function RegistrationScreen({
                       );
                     })}
                   </ul>
-                )}
+                  );
+                })()}
               </section>
             </div>
           </div>
@@ -993,20 +1059,44 @@ export function RegistrationScreen({
 
         {/* Registered Roster */}
         <section className="rounded-2xl border border-stone-200 bg-white p-5 shadow-xs lg:col-span-3">
-          <div className="mb-4 flex items-center justify-between">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
             <h2 className="flex items-center gap-2 text-base font-semibold text-stone-900">
               <Users className="h-4 w-4 text-emerald-700" />
               {t.registration.rosterTitle(count)}
             </h2>
+            {count >= 10 && (
+              <div className="relative w-full sm:w-56">
+                <Search className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-stone-400" />
+                <input
+                  type="search"
+                  value={rosterQuery}
+                  onChange={(e) => setRosterQuery(e.target.value)}
+                  placeholder={t.registration.rosterSearchPlaceholder}
+                  aria-label={t.registration.rosterSearchAria}
+                  className="w-full rounded-xl border border-stone-300 bg-white py-1.5 pr-3 pl-8 text-xs text-stone-900 placeholder:text-stone-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
+                />
+              </div>
+            )}
           </div>
 
           {count === 0 ? (
             <div className="rounded-xl border border-dashed border-stone-200 py-14 text-center text-sm text-stone-400">
               {t.registration.emptyRoster}
             </div>
-          ) : (
+          ) : (() => {
+            const filteredParticipants = tournament.participants.filter((p) =>
+              matchesRosterQuery(rosterQuery, p.number, p.displayName)
+            );
+            if (filteredParticipants.length === 0) {
+              return (
+                <div className="rounded-xl border border-dashed border-stone-200 py-8 text-center text-xs text-stone-500">
+                  {t.registration.rosterSearchNoMatches}
+                </div>
+              );
+            }
+            return (
             <ul className="divide-y divide-stone-100">
-              {tournament.participants.map((p) => {
+              {filteredParticipants.map((p) => {
                 const isEditing = editingId === p.id;
                 return (
                   <li
@@ -1072,7 +1162,8 @@ export function RegistrationScreen({
                 );
               })}
             </ul>
-          )}
+            );
+          })()}
         </section>
       </div>
     </div>

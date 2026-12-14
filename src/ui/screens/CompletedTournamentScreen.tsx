@@ -67,6 +67,7 @@ export function CompletedTournamentScreen({
   const [showMoreActions, setShowMoreActions] = useState(false);
 
   const isFixedPairs = getTournamentModality(tournament) === 'fixed_pairs';
+  const roundByNumber = new Map(tournament.rounds.map((r) => [r.roundNumber, r]));
   const participantById = new Map(tournament.participants.map((p) => [p.id, p]));
   const pairById = new Map((tournament.fixedPairs ?? []).map((p) => [p.id, p]));
   const nameOf = (id: string) => {
@@ -86,6 +87,8 @@ export function CompletedTournamentScreen({
       roundNumber: r.roundNumber,
       phase: r.phase,
       stageName: r.stageName,
+      ...(r.cycleNumber !== undefined ? { cycleNumber: r.cycleNumber } : {}),
+      ...(r.turnNumber !== undefined ? { turnNumber: r.turnNumber } : {}),
       byes: r.byes,
       eliminatedParticipantIds: r.eliminatedParticipantIds,
       metrics: r.metrics,
@@ -458,7 +461,10 @@ export function CompletedTournamentScreen({
                     stats.highestMatchScore.score,
                     stats.highestMatchScore.roundNumber,
                     stats.highestMatchScore.tableNumber,
-                    stats.highestMatchScore.loserScore
+                    stats.highestMatchScore.loserScore,
+                    isFixedPairs && stats.highestMatchScore.stageName
+                      ? localizeStageName(stats.highestMatchScore.stageName, locale)
+                      : undefined
                   )
                 : t.completed.noData}
             </p>
@@ -476,7 +482,10 @@ export function CompletedTournamentScreen({
                     stats.largestVictoryMargin.roundNumber,
                     stats.largestVictoryMargin.tableNumber,
                     stats.largestVictoryMargin.winnerScore,
-                    stats.largestVictoryMargin.loserScore
+                    stats.largestVictoryMargin.loserScore,
+                    isFixedPairs && stats.largestVictoryMargin.stageName
+                      ? localizeStageName(stats.largestVictoryMargin.stageName, locale)
+                      : undefined
                   )
                 : t.completed.noData}
             </p>
@@ -570,19 +579,27 @@ export function CompletedTournamentScreen({
           <ul className="mt-2 space-y-1.5 text-xs text-stone-700">
             {tournament.resultAuditLogs
               .filter((l) => l.action === 'corrected')
-              .map((log) => (
-                <li key={log.id}>
-                  {t.completed.correctionItem(
-                    log.roundNumber,
-                    log.tableNumber,
-                    log.prevPairAScore ?? 0,
-                    log.prevPairBScore ?? 0,
-                    log.newPairAScore,
-                    log.newPairBScore,
-                    log.reason ?? ''
-                  )}
-                </li>
-              ))}
+              .map((log) => {
+                const roundForLog = roundByNumber.get(log.roundNumber);
+                const stageLabel =
+                  roundForLog?.cycleNumber !== undefined
+                    ? localizeStageName(roundForLog.stageName, locale)
+                    : undefined;
+                return (
+                  <li key={log.id}>
+                    {t.completed.correctionItem(
+                      log.roundNumber,
+                      log.tableNumber,
+                      log.prevPairAScore ?? 0,
+                      log.prevPairBScore ?? 0,
+                      log.newPairAScore,
+                      log.newPairBScore,
+                      log.reason ?? '',
+                      stageLabel
+                    )}
+                  </li>
+                );
+              })}
           </ul>
         </section>
       )}

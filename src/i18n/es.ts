@@ -107,6 +107,9 @@ export const es: Translations = {
     quickSampleTitle: 'Jugadores de prueba',
     quickSamplePlayers: (n: number) => `${n} jugadores`,
     rosterTitle: (n: number) => `Lista inscrita (${n})`,
+    rosterSearchPlaceholder: 'Buscar por nombre o #número...',
+    rosterSearchAria: 'Buscar en la lista',
+    rosterSearchNoMatches: 'Sin coincidencias para esa búsqueda.',
     autoNumbering: 'Numeración automática',
     emptyRoster: 'Aún no hay jugadores registrados en este torneo.',
     saveNameAria: 'Guardar nombre',
@@ -206,6 +209,10 @@ export const es: Translations = {
     minutesOption: (mins: number) => `${mins} minutos`,
     maxTablesLabel: 'Mesas físicas disponibles',
     maxTablesUnlimited: 'Sin límite (todas simultáneas)',
+    maxTablesCustomOption: 'Límite personalizado',
+    maxTablesCountLabel: 'Número de mesas físicas',
+    maxTablesTurnsHint: (tables: number, turns: number) =>
+      `${tables} ${tables === 1 ? 'mesa' : 'mesas'} · ${turns} ${turns === 1 ? 'turno' : 'turnos'} por jornada`,
     maxTablesOption: (n: number) => `${n} ${n === 1 ? 'mesa' : 'mesas'}`,
     finalTieBreakerLabel: 'Desempate final en 1.º puesto',
     tieBreakerSharedTitle: 'Declarar empate en 1.º puesto (título compartido)',
@@ -303,8 +310,14 @@ export const es: Translations = {
     downloadRulesPdf: 'Descargar reglamento PDF',
     auditTitle: 'Historial de resultados y correcciones',
     noAuditLogs: 'Todavía no se han registrado resultados en este torneo.',
-    auditCorrectionLabel: (r: number, t: number) => `Ronda ${r} · Mesa ${t} — Corrección administrativa`,
-    auditRecordLabel: (r: number, t: number) => `Ronda ${r} · Mesa ${t} — Registro`,
+    auditCorrectionLabel: (r: number, t: number, stageLabel?: string) =>
+      stageLabel
+        ? `${stageLabel} · Mesa ${t} — Corrección administrativa`
+        : `Ronda ${r} · Mesa ${t} — Corrección administrativa`,
+    auditRecordLabel: (r: number, t: number, stageLabel?: string) =>
+      stageLabel
+        ? `${stageLabel} · Mesa ${t} — Registro`
+        : `Ronda ${r} · Mesa ${t} — Registro`,
     auditPrevDetail: (pa: number, pb: number, reason: string) =>
       `Marcador anterior: ${pa} - ${pb}. Motivo: ${reason}`
   },
@@ -346,18 +359,33 @@ export const es: Translations = {
     noRepeatPartners: '0 compañeros repetidos',
     repeatPartners: (n: number) => `${n} repeticiones de compañero`,
     highestScore: 'Mayor puntaje en mesa',
-    highestScoreDetail: (score: number, r: number, t: number, loser: number) =>
-      `R${r} Mesa ${t} (${score}-${loser})`,
+    highestScoreDetail: (score: number, r: number, t: number, loser: number, stageLabel?: string) =>
+      stageLabel
+        ? `${stageLabel} · Mesa ${t} (${score}-${loser})`
+        : `R${r} Mesa ${t} (${score}-${loser})`,
     noData: 'N/D',
     largestMargin: 'Mayor margen de victoria',
-    largestMarginDetail: (r: number, t: number, w: number, l: number) =>
-      `R${r} Mesa ${t} (${w}-${l})`,
+    largestMarginDetail: (r: number, t: number, w: number, l: number, stageLabel?: string) =>
+      stageLabel
+        ? `${stageLabel} · Mesa ${t} (${w}-${l})`
+        : `R${r} Mesa ${t} (${w}-${l})`,
     finalStandings: 'Clasificación definitiva',
     roundsSummary: 'Resumen de rondas y mesas',
     tableShort: (n: number) => `M${n}:`,
     correctionsTitle: 'Correcciones administrativas registradas',
-    correctionItem: (r: number, t: number, pa: number, pb: number, na: number, nb: number, reason: string) =>
-      `Ronda ${r}, Mesa ${t}: ${pa}-${pb} → ${na}-${nb} (${reason})`
+    correctionItem: (
+      r: number,
+      t: number,
+      pa: number,
+      pb: number,
+      na: number,
+      nb: number,
+      reason: string,
+      stageLabel?: string
+    ) =>
+      stageLabel
+        ? `${stageLabel} · Mesa ${t}: ${pa}-${pb} → ${na}-${nb} (${reason})`
+        : `Ronda ${r}, Mesa ${t}: ${pa}-${pb} → ${na}-${nb} (${reason})`
   },
   modalities: {
     backHome: 'Volver al inicio',

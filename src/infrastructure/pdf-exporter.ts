@@ -416,23 +416,48 @@ export function generateFinalReportPdfBytes(
 
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(9.5);
+  const highestLabelEn =
+    isFixedPairs && stats.highestMatchScore?.stageName
+      ? localizeStageName(stats.highestMatchScore.stageName, 'en')
+      : stats.highestMatchScore
+        ? `Round ${stats.highestMatchScore.roundNumber}`
+        : '';
+  const marginLabelEn =
+    isFixedPairs && stats.largestVictoryMargin?.stageName
+      ? localizeStageName(stats.largestVictoryMargin.stageName, 'en')
+      : stats.largestVictoryMargin
+        ? `R${stats.largestVictoryMargin.roundNumber}`
+        : '';
+  const highestLabelEs =
+    isFixedPairs && stats.highestMatchScore?.stageName
+      ? localizeStageName(stats.highestMatchScore.stageName, 'es')
+      : stats.highestMatchScore
+        ? `Ronda ${stats.highestMatchScore.roundNumber}`
+        : '';
+  const marginLabelEs =
+    isFixedPairs && stats.largestVictoryMargin?.stageName
+      ? localizeStageName(stats.largestVictoryMargin.stageName, 'es')
+      : stats.largestVictoryMargin
+        ? `R${stats.largestVictoryMargin.roundNumber}`
+        : '';
+
   const statLines: string[] = isEn
     ? [
         `Matches played: ${stats.totalMatches} | Time draws: ${stats.drawsCount} | Total points scored: ${stats.totalPointsScored}`,
         stats.highestMatchScore
-          ? `Highest table score: ${stats.highestMatchScore.score}-${stats.highestMatchScore.loserScore} (Round ${stats.highestMatchScore.roundNumber}, Table ${stats.highestMatchScore.tableNumber})`
+          ? `Highest table score: ${stats.highestMatchScore.score}-${stats.highestMatchScore.loserScore} (${highestLabelEn}, Table ${stats.highestMatchScore.tableNumber})`
           : 'Highest table score: N/A',
         stats.largestVictoryMargin
-          ? `Largest victory margin: +${stats.largestVictoryMargin.margin} pts (${stats.largestVictoryMargin.winnerScore}-${stats.largestVictoryMargin.loserScore}, R${stats.largestVictoryMargin.roundNumber} T${stats.largestVictoryMargin.tableNumber})`
+          ? `Largest victory margin: +${stats.largestVictoryMargin.margin} pts (${stats.largestVictoryMargin.winnerScore}-${stats.largestVictoryMargin.loserScore}, ${marginLabelEn} T${stats.largestVictoryMargin.tableNumber})`
           : 'Largest victory margin: N/A'
       ]
     : [
         `Partidas disputadas: ${stats.totalMatches} | Empates por tiempo: ${stats.drawsCount} | Puntos totales anotados: ${stats.totalPointsScored}`,
         stats.highestMatchScore
-          ? `Mayor puntaje en mesa: ${stats.highestMatchScore.score}-${stats.highestMatchScore.loserScore} (Ronda ${stats.highestMatchScore.roundNumber}, Mesa ${stats.highestMatchScore.tableNumber})`
+          ? `Mayor puntaje en mesa: ${stats.highestMatchScore.score}-${stats.highestMatchScore.loserScore} (${highestLabelEs}, Mesa ${stats.highestMatchScore.tableNumber})`
           : 'Mayor puntaje en mesa: N/A',
         stats.largestVictoryMargin
-          ? `Mayor diferencia en una partida: +${stats.largestVictoryMargin.margin} pts (${stats.largestVictoryMargin.winnerScore}-${stats.largestVictoryMargin.loserScore}, R${stats.largestVictoryMargin.roundNumber} M${stats.largestVictoryMargin.tableNumber})`
+          ? `Mayor diferencia en una partida: +${stats.largestVictoryMargin.margin} pts (${stats.largestVictoryMargin.winnerScore}-${stats.largestVictoryMargin.loserScore}, ${marginLabelEs} M${stats.largestVictoryMargin.tableNumber})`
           : 'Mayor diferencia en una partida: N/A'
       ];
   for (const line of statLines) {

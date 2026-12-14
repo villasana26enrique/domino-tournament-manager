@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import {
   AlertTriangle,
   ArrowLeft,
@@ -58,6 +59,21 @@ export function PreviewScreen({
   onConfirmAndStart
 }: PreviewScreenProps) {
   const { locale, t } = useI18n();
+  const [customTablesMode, setCustomTablesMode] = useState(
+    () => plan.config.maxPhysicalTables !== null
+  );
+  const [customTablesDraft, setCustomTablesDraft] = useState(() =>
+    plan.config.maxPhysicalTables !== null ? String(plan.config.maxPhysicalTables) : '1'
+  );
+
+  useEffect(() => {
+    if (plan.config.maxPhysicalTables !== null) {
+      setCustomTablesMode(true);
+      setCustomTablesDraft(String(plan.config.maxPhysicalTables));
+    } else {
+      setCustomTablesMode(false);
+    }
+  }, [plan.config.maxPhysicalTables]);
   const participantById = new Map(tournament.participants.map((p) => [p.id, p]));
   const nameOf = (id: string) => {
     const p = participantById.get(id);
@@ -372,25 +388,86 @@ export function PreviewScreen({
                   </select>
                 </label>
 
-                <label className="space-y-1 text-xs font-medium text-stone-600">
-                  <span>{t.preview.maxTablesLabel}</span>
-                  <select
-                    value={plan.config.maxPhysicalTables ?? ''}
-                    onChange={(e) =>
-                      void onUpdateConfig({
-                        maxPhysicalTables: e.target.value === '' ? null : Number(e.target.value)
-                      })
-                    }
-                    className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900"
-                  >
-                    <option value="">{t.preview.maxTablesUnlimited}</option>
-                    {[1, 2, 3, 4, 6, 8].map((tables) => (
-                      <option key={tables} value={tables}>
-                        {t.preview.maxTablesOption(tables)}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+                {(() => {
+                  const matchesPerCycle = Math.max(1, Math.floor(fixedPairs.length / 2));
+                  const isCustomTables = customTablesMode || plan.config.maxPhysicalTables !== null;
+                  const effectiveTables =
+                    plan.config.maxPhysicalTables !== null
+                      ? Math.max(1, Math.min(matchesPerCycle, plan.config.maxPhysicalTables))
+                      : matchesPerCycle;
+                  const turnsInCycle = Math.ceil(matchesPerCycle / effectiveTables);
+
+                  return (
+                    <div className="space-y-1.5 text-xs font-medium text-stone-600">
+                      <label className="block space-y-1">
+                        <span>{t.preview.maxTablesLabel}</span>
+                        <select
+                          aria-label={t.preview.maxTablesLabel}
+                          value={isCustomTables ? 'custom' : 'unlimited'}
+                          onChange={(e) => {
+                            if (e.target.value === 'unlimited') {
+                              setCustomTablesMode(false);
+                              void onUpdateConfig({ maxPhysicalTables: null });
+                            } else {
+                              const initialVal = Math.max(
+                                1,
+                                Math.min(matchesPerCycle, Math.ceil(matchesPerCycle / 2))
+                              );
+                              setCustomTablesMode(true);
+                              setCustomTablesDraft(String(initialVal));
+                              void onUpdateConfig({ maxPhysicalTables: initialVal });
+                            }
+                          }}
+                          className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900"
+                        >
+                          <option value="unlimited">{t.preview.maxTablesUnlimited}</option>
+                          <option value="custom">{t.preview.maxTablesCustomOption}</option>
+                        </select>
+                      </label>
+
+                      {isCustomTables && (
+                        <div className="space-y-1">
+                          <input
+                            type="number"
+                            inputMode="numeric"
+                            min={1}
+                            max={500}
+                            aria-label={t.preview.maxTablesCountLabel}
+                            value={customTablesDraft}
+                            onChange={(e) => {
+                              const raw = e.target.value;
+                              setCustomTablesDraft(raw);
+                              const trimmed = raw.trim();
+                              if (/^\d+$/.test(trimmed)) {
+                                const parsed = Number(trimmed);
+                                if (parsed >= 1 && parsed <= 500) {
+                                  void onUpdateConfig({ maxPhysicalTables: parsed });
+                                }
+                              }
+                            }}
+                            onBlur={() => {
+                              const parsed = Number(customTablesDraft.trim());
+                              if (
+                                !customTablesDraft.trim() ||
+                                !Number.isInteger(parsed) ||
+                                parsed < 1 ||
+                                parsed > 500
+                              ) {
+                                setCustomTablesDraft(String(plan.config.maxPhysicalTables ?? 1));
+                              }
+                            }}
+                            className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900"
+                          />
+                          {plan.config.maxPhysicalTables !== null && (
+                            <p className="text-[11px] font-normal text-stone-500">
+                              {t.preview.maxTablesTurnsHint(effectiveTables, turnsInCycle)}
+                            </p>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })()}
 
                 <label className="space-y-1 text-xs font-medium text-stone-600">
                   <span>{t.preview.finalTieBreakerLabel}</span>

@@ -15,7 +15,7 @@ export const tournamentConfigSchema = z
     targetScore: z.number().int().min(50).max(300),
     roundDurationSeconds: z.number().int().min(300).max(7200),
     warningBeforeEndSeconds: z.number().int().min(0).max(3600),
-    maxPhysicalTables: z.number().int().min(1).max(100).nullable(),
+    maxPhysicalTables: z.number().int().min(1).max(500).nullable(),
     tieResolutionRule: z.literal('allow_draw_on_time'),
     finalTieBreaker: z.enum(['playoff_match', 'shared_title']),
     schedulingMode: z.enum(['hybrid_competitive', 'fixed_schedule']),
