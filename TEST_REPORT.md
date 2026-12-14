@@ -4,6 +4,27 @@ Este archivo conserva evidencia real y reproducible de cada comando de verificac
 
 ---
 
+## PR-D (Fase 3) — Hojas de mesa imprimibles opcionales y listado general de asignaciones (TDD estricto)
+
+- **Fecha de ejecución:** 2026-12-14
+- **Rama / PR:** `feat/pr-d-table-sheets-and-assignments` → `main`
+- **Ciclo TDD (Rojo → Verde):**
+  - **Rojo (`fd3b684`):** `tests/core/table-assignments.test.ts`, `tests/infrastructure/table-sheets-pdf.test.ts`, `tests/ui/table-assignments-ui.test.tsx` y `tests/e2e/table-sheets-and-assignments.spec.ts` (`13/13` pruebas Vitest fallando antes de implementar).
+  - **Verde:** módulo puro `table-assignments.ts` (`formatPlayerSeatCode` `12A`/`24B` temporal por mesa, estadísticas estrictamente previas a la jornada sin filtrar resultados parciales o de turnos de la misma jornada, alcance `Turno actual` vs `Jornada completa` sin duplicar descansos, y búsqueda normalizada por nombre, `#número`, código corto, mesa y turno), exportadores A4 offline (`generateTableSheetsPdf`, `downloadTableSheetsPdf`, `generateAssignmentsListPdf`, `downloadAssignmentsListPdf`) en `pdf-exporter.ts`, eventos `table_sheets`/`assignments_list` en `analytics.ts`, `AssignmentsModal.tsx` y botón secundario `Ver asignaciones` + códigos de asiento en `ActiveTournamentScreen.tsx` y `ProjectionView.tsx`.
+- **Verificación completa final:**
+  - `npm run typecheck`: **APROBADO** (`0` errores).
+  - `npm test`: **42/42 archivos, 217/217 pruebas aprobadas** (incluyendo hojas exactas A4 sin páginas vacías para `20`→`5`, `24`→`6`, `30`→`7`, `160`→`40` y `200`→`50` jugadores).
+  - `npm run simulate:matrix -- --seeds 1,2,3`: **63 torneos simulados, 0 violaciones de restricciones**.
+  - `npm run audit:scale`:
+    - PDF Hojas de Mesa (`160` jugadores = **`40` hojas**, `380.8 KB` en **`37.9 ms`**; `200` jugadores = **`50` hojas**, `475.5 KB` en **`36.1 ms`**).
+    - Individual Suizo (`8–200`): **0 compañeros repetidos**, `maxCycleMs <= 2.9 ms` (`totalMs <= 13.3 ms`).
+    - Parejas fijas suizo (`10–100` parejas): **0 rivales repetidos**, `maxCycleMs <= 22.7 ms`, `totalMs <= 97.8 ms`.
+  - `npm run build`: **APROBADO** (`tsc --noEmit && vite build`, PWA `generateSW`, `28` entradas precacheadas).
+  - `npm run test:e2e`: **50 aprobadas, 4 omitidas, 0 fallidas** en Chromium desktop y mobile (incluye `tests/e2e/table-sheets-and-assignments.spec.ts`; las 4 omitidas corresponden a `tests/e2e/pro-licensing.spec.ts` por `PRO_MONETIZATION_ENABLED = false`).
+  - `cargo test` (`src-tauri`): sin cambios en Rust; se verifica en el job `rust-sqlite-tests` (`windows-latest`) de GitHub Actions.
+
+---
+
 ## PR-C (Fase 2) — Método suizo Individual (Compañeros rotativos) (TDD estricto)
 
 - **Fecha de ejecución:** 2026-12-14

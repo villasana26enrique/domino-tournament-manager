@@ -250,6 +250,23 @@ export const es: Translations = {
         ? `Ronda ${cur} de ${total} · Meta ${target} pts`
         : `${stage} · Ronda ${cur} de ${total} · Meta ${target} pts`,
     projectionButton: 'Modo proyección',
+    viewAssignmentsButton: 'Ver asignaciones',
+    downloadTableSheetsPdf: 'Descargar PDF de mesas',
+    downloadTableSheetsWithCount: (n: number) =>
+      `Descargar PDF de mesas (${n} ${n === 1 ? 'hoja' : 'hojas'})`,
+    downloadAssignmentsListPdf: 'Listado general PDF',
+    assignmentsModalTitle: 'Asignaciones de mesas',
+    scopeCurrentTurn: (turn: number, total: number) => `Turno actual (${turn} de ${total})`,
+    scopeFullJornada: (cycle: number, totalTables: number) =>
+      `Jornada completa (${cycle} · ${totalTables} ${totalTables === 1 ? 'mesa' : 'mesas'})`,
+    searchAssignmentsPlaceholder: 'Buscar por nombre, #número, código (12A) o mesa...',
+    quickTableFilterPlaceholder: 'Buscar jugador, código (12A) o mesa...',
+    noMatchingAssignments: 'Ninguna mesa coincide con esa búsqueda.',
+    byesSectionTitle: 'Descansos asignados (+1 pt)',
+    optionalPrintHint:
+      'La impresión es opcional: puedes llevar todo el campeonato directamente desde aquí sin papel.',
+    turnBadge: (n: number) => `Turno ${n}`,
+    closeAssignments: 'Cerrar',
     rulesFrozenBadge: 'Reglamento oficial congelado',
     tabs: {
       tables: 'Mesas y resultados',

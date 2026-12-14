@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Coffee, GitBranch, LayoutGrid, Minimize2 } from 'lucide-react';
-import { computeTimerSnapshot, type RoundTimerState, type StandingRow } from '../../core/index.js';
+import { computeTimerSnapshot, formatPlayerSeatCode, type RoundTimerState, type StandingRow } from '../../core/index.js';
 import {
   getTournamentModality,
   type PersistedRound,
@@ -40,6 +40,12 @@ export function ProjectionView({
   const [nowUtcMs, setNowUtcMs] = useState(() => Date.now());
   const [viewMode, setViewMode] = useState<'tables' | 'bracket'>('tables');
   const isFixedPairs = tournament !== undefined && getTournamentModality(tournament) === 'fixed_pairs';
+  const participantById = new Map((tournament?.participants ?? []).map((p) => [p.id, p]));
+  const seatDisplayName = (participantId: string, side: 'A' | 'B') => {
+    if (isFixedPairs) return nameOf(participantId);
+    const p = participantById.get(participantId);
+    return p ? `${formatPlayerSeatCode(p.number, side)} · ${p.displayName}` : nameOf(participantId);
+  };
   const pairById = new Map((tournament?.fixedPairs ?? []).map((p) => [p.id, p]));
   const pairHeaderLabel = (pairId: string | undefined, fallback: string) => {
     if (!isFixedPairs || !pairId) return fallback;
@@ -233,15 +239,15 @@ export function ProjectionView({
                       <p className="text-[10px] font-bold text-emerald-400 uppercase">
                         {pairHeaderLabel(m.pairAId, t.projection.pairA)}
                       </p>
-                      <p className="mt-1 truncate font-medium">{nameOf(m.pairA[0])}</p>
-                      <p className="truncate font-medium">{nameOf(m.pairA[1])}</p>
+                      <p className="mt-1 truncate font-medium">{seatDisplayName(m.pairA[0], 'A')}</p>
+                      <p className="truncate font-medium">{seatDisplayName(m.pairA[1], 'A')}</p>
                     </div>
                     <div className="rounded-xl bg-stone-800/90 p-2.5">
                       <p className="text-[10px] font-bold text-stone-400 uppercase">
                         {pairHeaderLabel(m.pairBId, t.projection.pairB)}
                       </p>
-                      <p className="mt-1 truncate font-medium">{nameOf(m.pairB[0])}</p>
-                      <p className="truncate font-medium">{nameOf(m.pairB[1])}</p>
+                      <p className="mt-1 truncate font-medium">{seatDisplayName(m.pairB[0], 'B')}</p>
+                      <p className="truncate font-medium">{seatDisplayName(m.pairB[1], 'B')}</p>
                     </div>
                   </div>
                 </div>

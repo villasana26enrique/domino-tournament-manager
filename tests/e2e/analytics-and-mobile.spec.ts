@@ -98,8 +98,9 @@ test.describe('Mobile Responsive Polish, Completed Summary Overflow & Privacy-Fi
     await page.getByRole('button', { name: 'Cancelar' }).click();
 
     // Advance tournament to completion using demo simulation
+    const championRegion = page.getByRole('region', { name: 'Campeón Individual' });
     for (let i = 0; i < 6; i += 1) {
-      if ((await page.getByText('Campeón Individual').count()) > 0) break;
+      if ((await championRegion.count()) > 0) break;
       const simBtn = page.getByRole('button', { name: /Simular resultados/i });
       if ((await simBtn.count()) > 0) {
         await simBtn.click();
@@ -113,10 +114,10 @@ test.describe('Mobile Responsive Polish, Completed Summary Overflow & Privacy-Fi
       const advanceBtn = page.getByRole('button', { name: 'Siguiente ronda' });
       await expect(advanceBtn).toBeEnabled();
       await advanceBtn.click();
-      await expect(simBtn.or(page.getByText('Campeón Individual'))).toBeVisible();
+      await expect(simBtn.or(championRegion)).toBeVisible();
     }
 
-    await expect(page.getByText('Campeón Individual')).toBeVisible();
+    await expect(championRegion).toBeVisible();
 
     for (const width of [320, 375, 393, 430]) {
       await page.setViewportSize({ width, height: 844 });
