@@ -86,13 +86,14 @@ export function MatchResultModal({
       return;
     }
 
-    await onSubmit({
+    const saved = await onSubmit({
       matchId: match.id,
       pairAScore: parsedA,
       pairBScore: parsedB,
       endedBy,
       ...(isCorrection ? { reason: reason.trim() } : {})
     });
+    if (saved === false) setLocalError(t.matchModal.saveFailed);
   }
 
   return (

@@ -66,6 +66,8 @@ export interface TournamentServiceDependencies {
 }
 
 export interface RecordMatchResultInput {
+  /** Version visible when the editor opened. A pending match has no recorded time. */
+  expectedRecordedAt?: string | null;
   matchId: string;
   pairAScore: number;
   pairBScore: number;
@@ -1211,6 +1213,14 @@ export class TournamentService {
     input: RecordMatchResultInput
   ): Promise<TournamentRecord> {
     const record = await this.requireActiveTournament(tournamentId);
+    return this.saveMatchResult(record, input, true);
+  }
+
+  private async saveMatchResult(
+    record: TournamentRecord,
+    input: RecordMatchResultInput,
+    canRetry: boolean
+  ): Promise<TournamentRecord> {
     const currentRound = this.requireCurrentRound(record);
 
     let round: PersistedRound = currentRound;
@@ -1246,6 +1256,12 @@ export class TournamentService {
       }
     }
 
+    if (input.expectedRecordedAt !== undefined && input.expectedRecordedAt !== targetMatch.recordedAt) {
+      throw new InvalidTournamentStateError(
+        'El marcador de esta mesa cambió. Vuelve a abrir la mesa para revisar el resultado guardado.'
+      );
+    }
+
     const wasCompleted = targetMatch.status === 'completed';
     const trimmedReason = input.reason?.trim() ?? '';
     if (wasCompleted && trimmedReason.length === 0) {
@@ -1265,7 +1281,7 @@ export class TournamentService {
       throw new DomainValidationError(validation.errors.join(' '));
     }
 
-    const nowIso = this.nowIso();
+    const nowIso = this.nextRevision(record);
     const updatedMatches: PersistedMatch[] = round.matches.map((m) =>
       m.id === targetMatch.id
         ? {
@@ -1321,8 +1337,18 @@ export class TournamentService {
       updatedAt: nowIso
     };
 
-    await this.repository.save(updatedRecord);
-    return updatedRecord;
+    try {
+      await this.repository.save(updatedRecord, { expectedUpdatedAt: record.updatedAt });
+      return updatedRecord;
+    } catch (error) {
+      if (!canRetry || !(error instanceof Error) || error.name !== 'StorageConflictError') {
+        throw error;
+      }
+      // Reapply the command once, never the stale snapshot. Revalidate the
+      // editable round and the exact match version before rebuilding its audit.
+      const latest = await this.requireActiveTournament(record.id);
+      return this.saveMatchResult(latest, { ...input, expectedRecordedAt: targetMatch.recordedAt }, false);
+    }
   }
 
   public async simulateCurrentRoundResults(tournamentId: string): Promise<TournamentRecord> {
@@ -1417,7 +1443,7 @@ export class TournamentService {
       );
     }
 
-    const nowIso = this.nowIso();
+    const nowIso = this.nextRevision(record);
     let timer = toTimerState(currentRound, record.config.warningBeforeEndSeconds);
     if (timer.timerStartedAtUtcMs !== null) {
       timer = pauseTimerState(timer, this.nowUtcMs());
@@ -1691,8 +1717,11 @@ export class TournamentService {
       updatedAt: nowIso
     };
 
-    await this.repository.save(advancedTournament);
-    return advancedTournament;
+    return this.saveRoundProgressionWithConflictRetry(
+      advancedTournament,
+      record.updatedAt,
+      currentRound.roundNumber
+    );
   }
 
   public async substituteActivePlayer(
@@ -1716,10 +1745,10 @@ export class TournamentService {
     const updated: TournamentRecord = {
       ...record,
       participants: updatedParticipants,
-      updatedAt: this.nowIso()
+      updatedAt: this.nextRevision(record)
     };
 
-    await this.repository.save(updated);
+    await this.repository.save(updated, { expectedUpdatedAt: record.updatedAt });
     return updated;
   }
 
@@ -1833,10 +1862,10 @@ export class TournamentService {
       participants: nextParticipants,
       plannedByesByRound: nextPlannedByes,
       rounds: nextRounds,
-      updatedAt: this.nowIso()
+      updatedAt: this.nextRevision(record)
     };
 
-    await this.repository.save(updated);
+    await this.repository.save(updated, { expectedUpdatedAt: record.updatedAt });
     return updated;
   }
 
@@ -1874,7 +1903,7 @@ export class TournamentService {
       );
     }
 
-    const nowIso = this.nowIso();
+    const nowIso = this.nextRevision(record);
     let timer = toTimerState(currentRound, record.config.warningBeforeEndSeconds);
     if (timer.timerStartedAtUtcMs !== null) {
       timer = pauseTimerState(timer, this.nowUtcMs());
@@ -2098,6 +2127,14 @@ export class TournamentService {
     }
   }
 
+  // updatedAt is also the repository's compare-and-swap token. A second
+  // write in the same millisecond (or a clock rollback) must invalidate it.
+  private nextRevision(record: TournamentRecord): string {
+    const now = this.nowIso();
+    const previous = Date.parse(record.updatedAt);
+    return Date.parse(now) <= previous ? new Date(previous + 1).toISOString() : now;
+  }
+
   private async saveUpdatedRound(
     record: TournamentRecord,
     updatedRound: PersistedRound
@@ -2105,9 +2142,9 @@ export class TournamentService {
     const updated: TournamentRecord = {
       ...record,
       rounds: record.rounds.map((r) => (r.id === updatedRound.id ? updatedRound : r)),
-      updatedAt: this.nowIso()
+      updatedAt: this.nextRevision(record)
     };
-    await this.repository.save(updated);
+    await this.repository.save(updated, { expectedUpdatedAt: record.updatedAt });
     return updated;
   }
 

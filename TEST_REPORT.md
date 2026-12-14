@@ -4,6 +4,15 @@ Este archivo conserva evidencia real y reproducible de cada comando de verificac
 
 ---
 
+## Integridad de marcadores y auditoría · 2026-12-14
+
+- Base `19195df`. En rojo, `956e0d6` reprodujo sobrescrituras entre mesas, correcciones incompatibles, guardados atrasados del reloj y avance, y la falta de aviso en el editor. `638c15e` reprodujo dos escrituras aceptadas sobre una misma revisión en instancias sin Web Locks.
+- Node 24, Linux y datos sintéticos. Pasaron `npm run typecheck`, `npm run build` y `npm run simulate:matrix -- --seeds 1,2,3` (63 torneos, cero infracciones). Vitest pasó 179/179 en 33 archivos con `npm test -- --testTimeout=15000`. Dos pruebas de UI habían excedido 5 s durante ejecuciones concurrentes.
+- Playwright con Chromium 156 del entorno, perfiles de escritorio y móvil. Suite completa con 46 aprobadas y 4 omitidas de licencias. Tras compartir la cola local y proteger la recuperación, se repitieron los 8 casos de PWA offline, sincronización, suizo por parejas y edición en dos pestañas. Pasaron los 8, incluidos recarga, auditoría y conservación de los campos rechazados.
+- Cargo no estaba disponible en el entorno local. Las pruebas nativas de SQLite corresponden al trabajo de Windows de la CI.
+
+---
+
 ## Sistema Suizo por Parejas Fijas (ADR-019 — TDD estricto)
 
 - **Fecha de ejecución:** 2026-12-07
