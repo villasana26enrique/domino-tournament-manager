@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { TournamentService } from '../../src/application/tournament-service.js';
 import { InMemoryTournamentRepository } from '../../src/infrastructure/in-memory-tournament-repository.js';
 
@@ -30,6 +30,87 @@ describe('TournamentService Execution (TDD — Timer, Results, Audit, Advancemen
     await service.updateConfig(draft.id, { format }, overrideRounds ?? null);
     return service.confirmAndStartTournament(draft.id);
   }
+
+  it('keeps both tables and their audit entries when saves share a revision and millisecond', async () => {
+    const { id, rounds } = await startTournamentWithPlayers(8, 'rounds_all_play', 3);
+    const other = new TournamentService({ repository: repo, nowIso: () => new Date(nowMs).toISOString() });
+    const results = rounds[0]!.matches.map((m, index) => ({
+      matchId: m.id, pairAScore: 101 + index, pairBScore: 80, endedBy: 'target_score' as const
+    }));
+    await Promise.all([
+      service.recordMatchResult(id, results[0]!),
+      other.recordMatchResult(id, results[1]!)
+    ]);
+
+    const restored = await new TournamentService({ repository: repo }).getTournament(id);
+    expect(restored!.rounds[0]!.matches.map(m => m.pairAScore)).toEqual([101, 102]);
+    expect(restored!.resultAuditLogs).toHaveLength(2);
+    for (const result of results) {
+      expect(restored!.resultAuditLogs).toContainEqual(expect.objectContaining({
+        matchId: result.matchId, newPairAScore: result.pairAScore, action: 'recorded'
+      }));
+    }
+  });
+
+  it('accepts just one concurrent correction and rejects a stale open editor even after reload', async () => {
+    const { id, rounds } = await startTournamentWithPlayers(8, 'rounds_all_play', 3);
+    const score = {
+      matchId: rounds[0]!.matches[0]!.id, pairAScore: 100, pairBScore: 70, endedBy: 'target_score' as const
+    };
+    const original = await service.recordMatchResult(id, score);
+    const correction = { ...score, reason: 'Hoja revisada', pairAScore: 110 };
+    const attempts = await Promise.allSettled([
+      service.recordMatchResult(id, correction),
+      service.recordMatchResult(id, { ...correction, pairAScore: 120 })
+    ]);
+    expect(attempts.filter(a => a.status === 'fulfilled')).toHaveLength(1);
+    const stale = { ...correction, expectedRecordedAt: original.rounds[0]!.matches[0]!.recordedAt };
+    await expect(service.recordMatchResult(id, stale)).rejects.toThrow(/cambi[oó]/i);
+    const saved = await repo.getById(id);
+    expect(saved!.resultAuditLogs).toHaveLength(2);
+    expect(saved!.resultAuditLogs[1]).toMatchObject({
+      action: 'corrected', prevPairAScore: 100, newPairAScore: saved!.rounds[0]!.matches[0]!.pairAScore
+    });
+  });
+
+  it('rejects a stale clock write and keeps the complete result after a failed correction', async () => {
+    const { id, rounds } = await startTournamentWithPlayers(8, 'rounds_all_play', 3);
+    const score = {
+      matchId: rounds[0]!.matches[0]!.id, pairAScore: 105, pairBScore: 60, endedBy: 'target_score' as const
+    };
+    const save = repo.save.bind(repo);
+    vi.spyOn(repo, 'save').mockImplementationOnce(async (next, options) => {
+      await service.recordMatchResult(id, score);
+      await save(next, options);
+    });
+    await expect(service.startRoundTimer(id)).rejects.toMatchObject({ name: 'StorageConflictError' });
+    vi.spyOn(repo, 'save').mockRejectedValueOnce(new Error('storage unavailable'));
+    await expect(service.recordMatchResult(id, {
+      ...score, pairAScore: 115, reason: 'Corrección'
+    })).rejects.toThrow('storage unavailable');
+    const saved = await repo.getById(id);
+    expect(saved!.rounds[0]!.matches[0]!.pairAScore).toBe(105);
+    expect(saved!.resultAuditLogs).toHaveLength(1);
+    expect(saved!.resultAuditLogs[0]!.newPairAScore).toBe(105);
+  });
+
+  it('does not advance from a stale snapshot over an intervening score correction', async () => {
+    const { id, rounds } = await startTournamentWithPlayers(8, 'rounds_all_play', 3);
+    await service.simulateCurrentRoundResults(id);
+    const save = repo.save.bind(repo);
+    vi.spyOn(repo, 'save').mockImplementationOnce(async (next, options) => {
+      await service.recordMatchResult(id, {
+        matchId: rounds[0]!.matches[0]!.id, pairAScore: 123, pairBScore: 40,
+        endedBy: 'target_score', reason: 'Verificación'
+      });
+      await save(next, options);
+    });
+    await expect(service.completeRoundAndAdvance(id)).rejects.toMatchObject({ name: 'StorageConflictError' });
+    const saved = await repo.getById(id);
+    expect(saved!.currentRoundNumber).toBe(1);
+    expect(saved!.rounds[0]!.matches[0]!.pairAScore).toBe(123);
+    expect(saved!.resultAuditLogs).toHaveLength(3);
+  });
 
   it('controls persistent round timer transitions without duplicating alarms', async () => {
     const started = await startTournamentWithPlayers(8, 'rounds_all_play', 3);
