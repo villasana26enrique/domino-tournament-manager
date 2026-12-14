@@ -36,6 +36,8 @@ export const en = {
     completedMetaFixedPairs: (pairs: number, turns: number) =>
       `${pairs} pairs · ${turns} ${turns === 1 ? 'round' : 'rounds'}`,
     championPairInline: (name: string) => `Champion pair: ${name}`,
+    duplicateActiveNameError:
+      'An active or draft tournament with this name already exists. Please choose a different name.',
     createButton: 'Create tournament',
     activeSectionTitle: 'Active & draft tournaments',
     recordSingular: 'record',

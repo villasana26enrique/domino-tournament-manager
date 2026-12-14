@@ -16,14 +16,14 @@
         } catch (e) {}
       })();
     </script>
-    <title>Cómo organizar un torneo de dominó con parejas rotativas — Guía</title>
+    <title>Cómo organizar un torneo de dominó con método suizo y parejas rotativas — Guía</title>
     <meta
       name="description"
-      content="Guía práctica para organizadores de torneos de dominó con parejas rotativas: diferencias entre Por rondas y Clasificatoria + Eliminaciones, cálculo de rondas, descansos y desempates."
+      content="Guía práctica para organizadores de torneos de dominó con sistema suizo por parejas, todos contra todos y parejas rotativas: cálculo de rondas, descansos y desempates."
     />
     <meta
       name="keywords"
-      content="como organizar torneo de domino, parejas rotativas domino, calculo rondas domino, descansos byes domino, desempates domino"
+      content="metodo suizo de domino, torneo de domino con metodo suizo, sistema suizo de domino, parejas rotativas domino, calculo rondas domino, descansos byes domino, desempates domino"
     />
     <link
       rel="canonical"
@@ -48,11 +48,11 @@
     <meta property="og:site_name" content="Domino Tournament Manager" />
     <meta
       property="og:title"
-      content="Cómo organizar un torneo de dominó con parejas rotativas — Guía"
+      content="Cómo organizar un torneo de dominó con método suizo y parejas rotativas — Guía"
     />
     <meta
       property="og:description"
-      content="Guía completa de parejas rotativas, elección de modalidad, cálculo de rondas, rotación justa de descansos y criterios de clasificación."
+      content="Guía completa de sistema suizo por parejas, parejas rotativas, elección de modalidad, cálculo de rondas, rotación justa de descansos y criterios de clasificación."
     />
     <meta
       property="og:url"
@@ -69,11 +69,11 @@
     <meta name="twitter:card" content="summary_large_image" />
     <meta
       name="twitter:title"
-      content="Cómo organizar un torneo de dominó con parejas rotativas — Guía"
+      content="Cómo organizar un torneo de dominó con método suizo y parejas rotativas — Guía"
     />
     <meta
       name="twitter:description"
-      content="Guía práctica de parejas rotativas, formatos de torneo de dominó, cálculo de rondas, descansos y clasificación."
+      content="Guía práctica de sistema suizo por parejas, parejas rotativas, formatos de torneo de dominó, cálculo de rondas, descansos y clasificación."
     />
     <meta
       name="twitter:image"
@@ -86,8 +86,8 @@
       {
         "@context": "https://schema.org",
         "@type": "Article",
-        "headline": "Cómo organizar un torneo de dominó con parejas rotativas",
-        "description": "Guía práctica para organizadores sobre parejas rotativas, elección entre Por rondas y Clasificatoria + Eliminaciones, cálculo de rondas, descansos y tabla de posiciones.",
+        "headline": "Cómo organizar un torneo de dominó con método suizo y parejas rotativas",
+        "description": "Guía práctica para organizadores sobre sistema suizo por parejas, parejas rotativas, cálculo de rondas, descansos y tabla de posiciones.",
         "inLanguage": "es",
         "author": {
           "@type": "Person",
@@ -218,13 +218,13 @@
         </nav>
 
         <h1 class="text-3xl font-extrabold tracking-tight text-stone-900 sm:text-4xl">
-          Cómo organizar un torneo de dominó con parejas rotativas
+          Cómo organizar un torneo de dominó con método suizo y parejas rotativas
         </h1>
         <p class="mt-3 text-sm leading-relaxed text-stone-600 sm:text-base">
           Un torneo social o de club fluye bien cuando nadie espera sin sentido, los cruces se
           arman rápido y las reglas de tiempo y desempate están claras desde el minuto cero. Aquí
-          te explicamos de forma práctica cómo funcionan los criterios implementados en Domino
-          Tournament Manager.
+          te explicamos de forma práctica cómo funcionan tanto el sistema suizo por parejas como los
+          torneos individuales con parejas rotativas en Domino Tournament Manager.
         </p>
 
         <nav
@@ -258,6 +258,11 @@
             <li>
               <a href="#puntuacion-y-desempates" class="hover:underline">
                 5. Puntuación, empates por tiempo y desempates
+              </a>
+            </li>
+            <li>
+              <a href="#metodo-suizo-parejas" class="hover:underline">
+                6. Sistema suizo de dominó por parejas fijas
               </a>
             </li>
           </ol>
@@ -382,6 +387,38 @@
               <strong>Orden oficial de clasificación:</strong> Puntos de partida (Victoria = 1,
               Empate = 0.5, Derrota = 0) → Diferencial de puntos (PF − PC) → Puntos a favor (PF) →
               Victorias.
+            </li>
+          </ul>
+        </section>
+
+        <section
+          id="metodo-suizo-parejas"
+          class="mt-6 scroll-mt-24 space-y-3 rounded-2xl border border-emerald-200 bg-emerald-50/40 p-6"
+        >
+          <h2 class="text-xl font-bold text-emerald-950">
+            6. Sistema suizo de dominó por parejas fijas
+          </h2>
+          <p class="text-sm leading-relaxed text-stone-700">
+            Cuando los equipos juegan unidos todo el campeonato (ya sea trayendo parejas formadas o
+            armándolas por sorteo inicial), el <strong>Sistema suizo por parejas</strong> permite
+            disputar jornadas progresivas desde 4 parejas sin eliminar participantes ni repetir
+            rivales.
+          </p>
+          <ul class="list-disc space-y-2 pl-5 text-sm leading-relaxed text-stone-700">
+            <li>
+              <strong>Calendario progresivo:</strong> La Jornada 1 se sortea de forma reproducible y
+              cada jornada posterior se genera tras confirmar todos los resultados de la anterior,
+              emparejando equipos con puntuación similar.
+            </li>
+            <li>
+              <strong>Descansos justos (cantidad impar):</strong> Descansa 1 pareja por jornada
+              (eligiendo entre las de menor puntaje con 0 descansos previos) y recibe +1 punto de
+              clasificación sin inventar tantos a favor.
+            </li>
+            <li>
+              <strong>Desempates en suizo por parejas:</strong> Puntos de clasificación → Buchholz
+              ajustado (fuerza de los rivales enfrentados) → Diferencia de tantos → Tantos a favor
+              (reglas deportivas adaptadas al dominó).
             </li>
           </ul>
         </section>

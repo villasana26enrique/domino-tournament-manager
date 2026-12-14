@@ -16,14 +16,14 @@
         } catch (e) {}
       })();
     </script>
-    <title>Organize Domino Tournaments in Minutes — Domino Tournament Manager</title>
+    <title>Swiss System &amp; Rotating-Pairs Domino Tournament Organizer | Domino Tournament Manager</title>
     <meta
       name="description"
-      content="Free offline-ready domino tournament organizer for rotating pairs: automatic balanced tables, fair byes, 25-minute round timer, live standings, and PDF reports."
+      content="Free offline-ready domino tournament organizer with Swiss system pairing for fixed pairs, round robin, and rotating-pairs individual play: automatic tables, 25-minute timer, live standings, and PDF reports."
     />
     <meta
       name="keywords"
-      content="domino tournament manager, rotating pairs domino generator, domino bracket maker, domino table scheduler, offline domino PWA"
+      content="swiss system domino tournament, domino tournament organizer, swiss pairing for dominoes, domino tournament software, domino tournament with rotating partners, domino tournament with fixed pairs"
     />
     <link
       rel="canonical"
@@ -48,11 +48,11 @@
     <meta property="og:site_name" content="Domino Tournament Manager" />
     <meta
       property="og:title"
-      content="Organize Domino Tournaments in Minutes — Domino Tournament Manager"
+      content="Swiss System &amp; Rotating-Pairs Domino Tournament Organizer — Domino Tournament Manager"
     />
     <meta
       property="og:description"
-      content="Automatic balanced tables, rotating pairs, round timer, live standings, and printable PDF rules &amp; reports — free and offline-ready."
+      content="Run fixed-pair Swiss System or Round Robin championships and rotating-pairs individual domino tournaments with automatic tables, 25-min timer, live standings, and PDF reports."
     />
     <meta
       property="og:url"
@@ -69,11 +69,11 @@
     <meta name="twitter:card" content="summary_large_image" />
     <meta
       name="twitter:title"
-      content="Organize Domino Tournaments in Minutes — Domino Tournament Manager"
+      content="Swiss System &amp; Rotating-Pairs Domino Tournament Organizer"
     />
     <meta
       name="twitter:description"
-      content="Rotating-pair domino tournament generator with balanced tables, 25-minute timer, live standings, and PDF reports."
+      content="Domino tournament software with Swiss pairing for fixed pairs, rotating partners, balanced tables, 25-minute timer, and PDF reports."
     />
     <meta
       name="twitter:image"
@@ -95,7 +95,7 @@
           "price": "0",
           "priceCurrency": "USD"
         },
-        "description": "Free rotating-pairs domino tournament manager with automatic balanced tables, fair bye scheduling, 25-minute round timer, live standings, and printable PDF reports.",
+        "description": "Free offline-ready domino tournament organizer with Swiss pairing for fixed pairs, round robin, and rotating partners: balanced tables, 25-minute timer, live standings, and PDF reports.",
         "url": "https://villasana26enrique.github.io/domino-tournament-manager/app/?lang=en"
       }
     </script>
@@ -104,6 +104,14 @@
         "@context": "https://schema.org",
         "@type": "FAQPage",
         "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "How does Swiss System pairing work for fixed-pairs domino?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Available for fixed pairs (4+ teams, pre-formed or drawn). Round 1 uses a seeded draw, and each subsequent round pairs teams with similar standings without repeating opponents or eliminating players, breaking ties via adjusted Buchholz and point differential."
+            }
+          },
           {
             "@type": "Question",
             "name": "How many participants can join a tournament?",
@@ -259,15 +267,16 @@
           <div class="grid items-center gap-8 lg:grid-cols-12">
             <div class="space-y-5 lg:col-span-6">
               <span class="inline-flex items-center rounded-full border border-amber-400/30 bg-amber-400/15 px-3 py-1 text-xs font-semibold text-amber-300">
-                Free · Rotating Pairs · Installable &amp; Works Offline
+                Free · Fixed-Pair Swiss &amp; Rotating Pairs · Installable &amp; Works Offline
               </span>
               <h1 class="text-3xl font-extrabold tracking-tight sm:text-5xl">
-                Organize Domino Tournaments in Minutes
+                Organize Domino Tournaments with Swiss System &amp; Rotating Pairs
               </h1>
               <p class="max-w-xl text-sm leading-relaxed text-emerald-100/90 sm:text-base">
-                Register individual players, generate balanced 4-player tables with rotating
-                partners each round, run a synchronized 25-minute clock, and follow live standings
-                all the way to the champion.
+                Run fixed-pair championships with progressive <strong>Swiss System</strong> pairing
+                (zero rematches) or <em>Round Robin</em>, plus individual <strong>rotating
+                partners</strong> tournaments with balanced tables, a 25-minute clock, and live
+                standings.
               </p>
               <div class="flex flex-wrap items-center gap-3 pt-1">
                 <a
@@ -527,16 +536,27 @@
             </a>
           </div>
 
-          <div class="mt-7 grid gap-6 md:grid-cols-2">
+          <div class="mt-7 grid gap-6 md:grid-cols-3">
+            <article class="rounded-2xl border border-emerald-300 bg-emerald-50/70 p-6">
+              <span class="inline-flex rounded-full bg-emerald-800 px-2.5 py-0.5 text-[11px] font-bold text-white">
+                Fixed Pairs · 4+ teams
+              </span>
+              <h3 class="mt-3 text-lg font-bold text-stone-900">Swiss System for Fixed Pairs</h3>
+              <p class="mt-2 text-xs leading-relaxed text-stone-700">
+                Pairs fixed teams with similar standings progressively after each round with zero
+                repeat opponents and zero eliminations. Balances rotating byes (+1 pt) for odd counts
+                and breaks ties using adjusted Buchholz and point differential.
+              </p>
+            </article>
+
             <article class="rounded-2xl border border-emerald-200 bg-emerald-50/40 p-6">
               <span class="inline-flex rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-emerald-900">
                 Multiples of 4 · Zero byes
               </span>
-              <h3 class="mt-3 text-lg font-bold text-stone-900">Fixed Rounds</h3>
+              <h3 class="mt-3 text-lg font-bold text-stone-900">Fixed Rounds (Rotating Pairs)</h3>
               <p class="mt-2 text-xs leading-relaxed text-stone-700">
-                Best when you have 8, 12, 16, 20, or 24+ players. Every participant plays the exact
-                same number of rounds simultaneously with zero byes and no early eliminations.
-                Standings at the end of the final round determine the champion.
+                Best for 8, 12, 16, 20, or 24+ solo players. Every participant rotates partners across
+                identical round counts (plus <em>Round Robin</em> is included in Fixed Pairs mode).
               </p>
             </article>
 
@@ -561,6 +581,18 @@
           Frequently asked questions
         </h2>
         <div class="mt-6 space-y-3">
+          <details class="group rounded-2xl border border-stone-200 bg-white p-5">
+            <summary class="cursor-pointer list-none font-semibold text-stone-900">
+              What is the Swiss system for fixed-pairs domino?
+            </summary>
+            <p class="mt-2 text-xs leading-relaxed text-stone-600">
+              Available in <em>Pairs</em> mode (from 4 pairs upward, pre-formed or drawn at start),
+              the Swiss system pairs teams with similar scores each round without repeating
+              opponents or eliminating anyone early, using adjusted Buchholz and point differential
+              as tie-breakers (adapted domino rules).
+            </p>
+          </details>
+
           <details class="group rounded-2xl border border-stone-200 bg-white p-5">
             <summary class="cursor-pointer list-none font-semibold text-stone-900">
               How many players do I need to run a tournament?

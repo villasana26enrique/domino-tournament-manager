@@ -30,14 +30,14 @@
         } catch (e) {}
       })();
     </script>
-    <title>Organiza torneos de dominó en minutos — Domino Tournament Manager</title>
+    <title>Organizador de torneos de dominó con método suizo y parejas rotativas | Domino Tournament Manager</title>
     <meta
       name="description"
-      content="Organizador gratuito de torneos de dominó con parejas rotativas: mesas automáticas balanceadas, descansos justos, cronómetro de 25 minutos, clasificación en vivo y reportes PDF sin internet."
+      content="Organizador gratuito de torneos de dominó con sistema suizo por parejas, todos contra todos y parejas rotativas individuales: generador de mesas, cronómetro, clasificación en vivo y reportes PDF sin internet."
     />
     <meta
       name="keywords"
-      content="organizar torneo de domino, parejas rotativas domino, generador de mesas domino, torneo domino gratis, aplicacion domino sin internet"
+      content="metodo suizo de domino, torneo de domino con metodo suizo, sistema suizo de domino, organizador de torneos de domino, parejas rotativas domino, torneo de domino por parejas, generador de mesas de domino"
     />
     <link
       rel="canonical"
@@ -62,11 +62,11 @@
     <meta property="og:site_name" content="Domino Tournament Manager" />
     <meta
       property="og:title"
-      content="Organiza torneos de dominó en minutos — Domino Tournament Manager"
+      content="Organizador de torneos de dominó con método suizo y parejas rotativas — Domino Tournament Manager"
     />
     <meta
       property="og:description"
-      content="Arma mesas balanceadas con parejas rotativas, controla el reloj de 25 min, sigue la clasificación en vivo y descarga reglamentos y reportes PDF gratis."
+      content="Dirige campeonatos por parejas con sistema suizo o todos contra todos, o torneos individuales con parejas rotativas, cronómetro de 25 min, clasificación en vivo y reportes PDF gratis."
     />
     <meta
       property="og:url"
@@ -83,11 +83,11 @@
     <meta name="twitter:card" content="summary_large_image" />
     <meta
       name="twitter:title"
-      content="Organiza torneos de dominó en minutos — Domino Tournament Manager"
+      content="Organizador de torneos de dominó con método suizo y parejas rotativas"
     />
     <meta
       name="twitter:description"
-      content="Generador gratuito de torneos de dominó con parejas rotativas, mesas automáticas, cronómetro y reportes PDF."
+      content="Organizador gratuito de torneos de dominó con sistema suizo por parejas, parejas rotativas, generador de mesas, cronómetro y reportes PDF."
     />
     <meta
       name="twitter:image"
@@ -109,7 +109,7 @@
           "price": "0",
           "priceCurrency": "USD"
         },
-        "description": "Organizador gratuito de torneos de dominó con parejas rotativas, mesas balanceadas, descansos justos, cronómetro de 25 minutos, clasificación en vivo y reportes PDF sin internet.",
+        "description": "Aplicación para torneos de dominó con sistema suizo por parejas, todos contra todos y parejas rotativas individuales: generador de mesas, cronómetro de 25 minutos, clasificación y reportes PDF sin internet.",
         "url": "https://villasana26enrique.github.io/domino-tournament-manager/app/?lang=es"
       }
     </script>
@@ -118,6 +118,14 @@
         "@context": "https://schema.org",
         "@type": "FAQPage",
         "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "¿Cómo funciona el método suizo de dominó por parejas?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "En torneos por parejas desde 4 equipos, la primera jornada se sortea y cada jornada siguiente empareja parejas de puntuación similar sin repetir rivales ni eliminar participantes. Usa desempate por fuerza de rivales (Buchholz ajustado), diferencia de tantos y tantos a favor."
+            }
+          },
           {
             "@type": "Question",
             "name": "¿Cuántos jugadores pueden participar en un torneo?",
@@ -272,15 +280,16 @@
           <div class="grid items-center gap-8 lg:grid-cols-12">
             <div class="space-y-5 lg:col-span-6">
               <span class="inline-flex items-center rounded-full border border-amber-400/30 bg-amber-400/15 px-3 py-1 text-xs font-semibold text-amber-300">
-                Gratis · Parejas rotativas · Instalable y funciona sin internet
+                Gratis · Sistema suizo por parejas y parejas rotativas · Instalable y funciona sin internet
               </span>
               <h1 class="text-3xl font-extrabold tracking-tight sm:text-5xl">
-                Organiza torneos de dominó en minutos
+                Organiza torneos de dominó con método suizo y parejas rotativas
               </h1>
               <p class="max-w-xl text-sm leading-relaxed text-emerald-100/90 sm:text-base">
-                Inscribe a cada jugador, arma mesas automáticas de 4 personas con parejas rotativas
-                en cada ronda, controla el reloj de 25 minutos y sigue la clasificación en vivo
-                hasta conocer al campeón.
+                Dirige torneos por parejas con <strong>sistema suizo</strong> (jornadas progresivas
+                sin repetir rivales) o <em>todos contra todos</em>, y campeonatos individuales con
+                <strong>parejas rotativas</strong>, generador automático de mesas, cronómetro y
+                clasificación en vivo.
               </p>
               <div class="flex flex-wrap items-center gap-3 pt-1">
                 <a
@@ -541,22 +550,34 @@
             </a>
           </div>
 
-          <div class="mt-7 grid gap-6 md:grid-cols-2">
+          <div class="mt-7 grid gap-6 md:grid-cols-3">
+            <article class="rounded-2xl border border-emerald-300 bg-emerald-50/70 p-6">
+              <span class="inline-flex rounded-full bg-emerald-800 px-2.5 py-0.5 text-[11px] font-bold text-white">
+                Por parejas · Desde 4 parejas
+              </span>
+              <h3 class="mt-3 text-lg font-bold text-stone-900">Sistema suizo por parejas</h3>
+              <p class="mt-2 text-xs leading-relaxed text-stone-700">
+                Empareja equipos de puntuación similar sin repetir rivales ni eliminar a nadie.
+                Calcula cada jornada tras confirmar marcadores, reparte descansos justos (+1 pt) si
+                son impares y desempata con Buchholz ajustado y diferencia de tantos (reglas
+                adaptadas de dominó).
+              </p>
+            </article>
+
             <article class="rounded-2xl border border-emerald-200 bg-emerald-50/40 p-6">
               <span class="inline-flex rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-emerald-900">
-                Múltiplos de 4 · Cero descansos
+                Individual · Múltiplos de 4
               </span>
-              <h3 class="mt-3 text-lg font-bold text-stone-900">Por rondas</h3>
+              <h3 class="mt-3 text-lg font-bold text-stone-900">Por rondas (Parejas rotativas)</h3>
               <p class="mt-2 text-xs leading-relaxed text-stone-700">
-                Ideal cuando son 8, 12, 16, 20 o 24+ jugadores. Todos juegan exactamente la misma
-                cantidad de rondas al mismo tiempo sin descansos ni eliminados. Al cerrar la última
-                ronda, la tabla general define al campeón.
+                Ideal cuando son 8, 12, 16, 20 o 24+ jugadores individuales. Todos juegan la misma
+                cantidad de rondas rotando de compañero y también puedes usar <em>Todos contra todos</em> en parejas fijas.
               </p>
             </article>
 
             <article class="rounded-2xl border border-amber-200 bg-amber-50/40 p-6">
               <span class="inline-flex rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-bold text-amber-900">
-                Desde 4 jugadores · Cualquier número
+                Individual · Desde 4 jugadores
               </span>
               <h3 class="mt-3 text-lg font-bold text-stone-900">
                 Clasificatoria + Eliminaciones
@@ -577,6 +598,18 @@
           Preguntas frecuentes
         </h2>
         <div class="mt-6 space-y-3">
+          <details class="group rounded-2xl border border-stone-200 bg-white p-5">
+            <summary class="cursor-pointer list-none font-semibold text-stone-900">
+              ¿Qué es el método suizo en dominó por parejas?
+            </summary>
+            <p class="mt-2 text-xs leading-relaxed text-stone-600">
+              Es un formato progresivo (disponible en <em>Por parejas</em> desde 4 parejas, formadas o
+              sorteadas) donde nadie queda eliminado. La Jornada 1 se sortea y cada jornada
+              posterior enfrenta parejas con puntos similares sin repetir rivales, usando Buchholz
+              ajustado y diferencia de tantos como desempates.
+            </p>
+          </details>
+
           <details class="group rounded-2xl border border-stone-200 bg-white p-5">
             <summary class="cursor-pointer list-none font-semibold text-stone-900">
               ¿Cuántos participantes se necesitan para crear un torneo?

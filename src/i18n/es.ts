@@ -38,6 +38,8 @@ export const es: Translations = {
     completedMetaFixedPairs: (pairs: number, turns: number) =>
       `${pairs} parejas · ${turns} ${turns === 1 ? 'turno' : 'turnos'}`,
     championPairInline: (name: string) => `Pareja campeona: ${name}`,
+    duplicateActiveNameError:
+      'Ya existe un torneo activo o en borrador con ese nombre. Elige uno diferente.',
     createButton: 'Crear torneo',
     activeSectionTitle: 'Torneos activos y borradores',
     recordSingular: 'registro',
