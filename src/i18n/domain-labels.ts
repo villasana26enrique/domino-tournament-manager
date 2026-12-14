@@ -8,7 +8,121 @@ import {
   type StructuredRulesDocument,
   type TournamentConfig
 } from '../core/index.js';
+import type {
+  PersistedRound,
+  TournamentRecord
+} from '../application/ports/tournament-repository.js';
 import type { Locale } from './locale.js';
+
+export interface RoundCycleMeta {
+  cycleNumber: number;
+  totalCycles: number;
+  turnNumber: number;
+  turnsInCycle: number;
+}
+
+export function resolveRoundCycleMeta(
+  tournament: Pick<
+    TournamentRecord,
+    | 'fixedPairsFormat'
+    | 'fixedPairs'
+    | 'overrideRounds'
+    | 'ruleSnapshot'
+    | 'rounds'
+    | 'scheduledRounds'
+    | 'config'
+  >,
+  round: Pick<PersistedRound, 'cycleNumber' | 'turnNumber'>
+): RoundCycleMeta | null {
+  if (round.cycleNumber === undefined) return null;
+
+  const snapshotCycles = tournament.ruleSnapshot?.parameters.logicalRoundsCount;
+  let totalCycles: number;
+  if (snapshotCycles !== undefined && Number.isInteger(snapshotCycles) && snapshotCycles > 0) {
+    totalCycles = snapshotCycles;
+  } else if (tournament.fixedPairsFormat === 'swiss') {
+    const maxSeenCycle = Math.max(
+      round.cycleNumber,
+      ...tournament.rounds.map((r) => r.cycleNumber ?? 1)
+    );
+    totalCycles = tournament.overrideRounds ?? maxSeenCycle;
+  } else {
+    const pairsCount = tournament.fixedPairs?.length ?? 0;
+    totalCycles = pairsCount % 2 === 0 ? Math.max(1, pairsCount - 1) : Math.max(1, pairsCount);
+  }
+
+  const scheduledTurnsInCycle = (tournament.scheduledRounds ?? []).filter(
+    (r) => r.cycleNumber === round.cycleNumber
+  ).length;
+  const startedTurnsInCycle = tournament.rounds.filter(
+    (r) => r.cycleNumber === round.cycleNumber
+  ).length;
+  const activePairsCount = (tournament.fixedPairs ?? []).filter((p) => p.status === 'active').length;
+  const matchesPerCycle = Math.floor(activePairsCount / 2);
+  const maxTables = tournament.config?.maxPhysicalTables ?? null;
+  const computedTurnsFromConfig =
+    matchesPerCycle > 0 && maxTables !== null
+      ? Math.ceil(matchesPerCycle / Math.max(1, Math.min(maxTables, matchesPerCycle)))
+      : 1;
+  const turnsInCycle = Math.max(
+    1,
+    scheduledTurnsInCycle,
+    startedTurnsInCycle,
+    computedTurnsFromConfig,
+    round.turnNumber ?? 1
+  );
+
+  return {
+    cycleNumber: round.cycleNumber,
+    totalCycles: Math.max(totalCycles, round.cycleNumber),
+    turnNumber: round.turnNumber ?? 1,
+    turnsInCycle
+  };
+}
+
+export function formatCycleTurnProgress(meta: RoundCycleMeta, locale: Locale): string {
+  if (locale === 'en') {
+    return meta.turnsInCycle > 1
+      ? `Round ${meta.cycleNumber} of ${meta.totalCycles} — Turn ${meta.turnNumber} of ${meta.turnsInCycle}`
+      : `Round ${meta.cycleNumber} of ${meta.totalCycles}`;
+  }
+  return meta.turnsInCycle > 1
+    ? `Jornada ${meta.cycleNumber} de ${meta.totalCycles} — Turno ${meta.turnNumber} de ${meta.turnsInCycle}`
+    : `Jornada ${meta.cycleNumber} de ${meta.totalCycles}`;
+}
+
+export function formatActiveRoundProgress(
+  tournament: Pick<
+    TournamentRecord,
+    | 'fixedPairsFormat'
+    | 'fixedPairs'
+    | 'overrideRounds'
+    | 'ruleSnapshot'
+    | 'rounds'
+    | 'scheduledRounds'
+    | 'config'
+    | 'currentRoundNumber'
+    | 'plannedRounds'
+  >,
+  round: Pick<PersistedRound, 'cycleNumber' | 'turnNumber' | 'stageName'> | undefined,
+  locale: Locale,
+  targetScore: number,
+  fallback: (stage: string, cur: number, total: number, target: number) => string
+): string {
+  const cycleMeta = round ? resolveRoundCycleMeta(tournament, round) : null;
+  if (cycleMeta) {
+    const prefix = formatCycleTurnProgress(cycleMeta, locale);
+    return locale === 'en'
+      ? `${prefix} · Target ${targetScore} pts`
+      : `${prefix} · Meta ${targetScore} pts`;
+  }
+  return fallback(
+    localizeStageName(round?.stageName ?? `Ronda ${tournament.currentRoundNumber}`, locale),
+    tournament.currentRoundNumber,
+    tournament.plannedRounds,
+    targetScore
+  );
+}
 
 export function localizeStageName(stageName: string, locale: Locale): string {
   if (locale === 'es') return stageName;

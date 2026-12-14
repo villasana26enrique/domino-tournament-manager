@@ -1,8 +1,14 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
+import { performance } from 'node:perf_hooks';
 import {
   DEFAULT_TOURNAMENT_CONFIG,
+  calculateFixedPairStandings,
+  generateFixedPairsSwissCycle,
   simulateTournament,
+  type CompletedRound,
+  type FixedPair,
+  type Participant,
   type RoundPlanningMode,
   type SchedulingMode,
   type SimulationReport,
@@ -215,6 +221,180 @@ function runVerifyDeterminism(args: Record<string, string>): void {
   );
 }
 
+function runScaleAudit(): void {
+  const indRows: Array<{
+    players: number;
+    format: TournamentFormat;
+    rounds: number;
+    tables: number;
+    partnerRepeats: number;
+    violations: number;
+    ms: number;
+  }> = [];
+
+  let anyFailure = false;
+
+  for (const n of [8, 12, 20, 24, 30, 40, 80, 160, 200]) {
+    const format: TournamentFormat = n % 4 === 0 ? 'rounds_all_play' : 'qualifying_elimination';
+    const t0 = performance.now();
+    const report = simulateTournament({
+      participantCount: n,
+      seed: `scale-ind-${n}`,
+      config: { format, schedulingMode: 'hybrid_competitive' },
+      ...(format === 'rounds_all_play' && n >= 40 ? { overrideRounds: 7 } : {})
+    });
+    const ms = Number((performance.now() - t0).toFixed(1));
+    if (report.constraintViolations.length > 0) anyFailure = true;
+    indRows.push({
+      players: n,
+      format,
+      rounds: report.plannedRounds,
+      tables: report.tablesPerRound,
+      partnerRepeats: report.summary.repeatedPartners.totalExcessRepeats,
+      violations: report.constraintViolations.length,
+      ms
+    });
+  }
+
+  console.log('=== Auditoría de Escala Individual (8–200 participantes) ===');
+  console.table(indRows);
+
+  const swissRows: Array<{
+    pairs: number;
+    maxTables: string;
+    jornadas: number;
+    turns: number;
+    repeatOpps: number;
+    maxByes: number;
+    maxCycleMs: number;
+    totalMs: number;
+    standingsMs: number;
+    jsonKb: number;
+  }> = [];
+
+  const swissMatrix: Array<{ pairs: number; maxTables: number | null; jornadas: number }> = [
+    { pairs: 10, maxTables: null, jornadas: 6 },
+    { pairs: 10, maxTables: null, jornadas: 7 },
+    { pairs: 20, maxTables: null, jornadas: 6 },
+    { pairs: 20, maxTables: null, jornadas: 7 },
+    { pairs: 40, maxTables: null, jornadas: 6 },
+    { pairs: 40, maxTables: null, jornadas: 7 },
+    { pairs: 80, maxTables: null, jornadas: 6 },
+    { pairs: 80, maxTables: 20, jornadas: 7 },
+    { pairs: 99, maxTables: 20, jornadas: 7 },
+    { pairs: 100, maxTables: 20, jornadas: 6 },
+    { pairs: 100, maxTables: null, jornadas: 7 }
+  ];
+
+  for (const sc of swissMatrix) {
+    const participants: Participant[] = Array.from({ length: sc.pairs * 2 }, (_, i) => ({
+      id: `p-${i + 1}`,
+      playerId: `pl-${i + 1}`,
+      number: i + 1,
+      displayName: `Jugador ${i + 1}`,
+      status: 'active',
+      withdrawnAfterRound: null
+    }));
+    const pairs: FixedPair[] = Array.from({ length: sc.pairs }, (_, i) => ({
+      id: `pair-${i + 1}`,
+      number: i + 1,
+      playerIds: [`p-${i * 2 + 1}`, `p-${i * 2 + 2}`],
+      displayName: `Pareja ${i + 1}`,
+      status: 'active'
+    }));
+
+    const completedRounds: CompletedRound[] = [];
+    const seenOpps = new Set<string>();
+    let repeatOpps = 0;
+    let maxCycleMs = 0;
+    const t0 = performance.now();
+
+    for (let c = 1; c <= sc.jornadas; c += 1) {
+      const tc0 = performance.now();
+      const generated = generateFixedPairsSwissCycle({
+        pairs,
+        participants,
+        completedRounds,
+        cycleNumber: c,
+        totalLogicalRounds: sc.jornadas,
+        maxPhysicalTables: sc.maxTables,
+        seed: `scale-swiss-${sc.pairs}-${sc.jornadas}`,
+        startingSequentialRoundNumber: completedRounds.length + 1
+      });
+      maxCycleMs = Math.max(maxCycleMs, performance.now() - tc0);
+
+      for (const r of generated.rounds) {
+        completedRounds.push({
+          roundNumber: r.roundNumber,
+          ...(r.phase ? { phase: r.phase } : {}),
+          ...(r.stageName ? { stageName: r.stageName } : {}),
+          ...(r.cycleNumber !== undefined ? { cycleNumber: r.cycleNumber } : {}),
+          ...(r.turnNumber !== undefined ? { turnNumber: r.turnNumber } : {}),
+          byes: r.byes,
+          ...(r.byePairIds ? { byePairIds: r.byePairIds } : {}),
+          metrics: r.metrics,
+          explanations: r.explanations,
+          matches: r.matches.map((m, idx) => {
+            const key = [m.pairAId ?? '', m.pairBId ?? ''].sort().join('|');
+            if (seenOpps.has(key)) repeatOpps += 1;
+            seenOpps.add(key);
+            const draw = (c + idx) % 7 === 0;
+            const aWins = !draw && (c + idx) % 2 === 0;
+            return {
+              ...m,
+              matchId: `m-${r.roundNumber}-${idx}`,
+              roundNumber: r.roundNumber,
+              status: 'completed' as const,
+              pairAScore: draw ? 85 : aWins ? 105 : 70,
+              pairBScore: draw ? 85 : aWins ? 70 : 105,
+              winnerPair: draw ? null : aWins ? ('A' as const) : ('B' as const),
+              outcome: draw ? ('draw' as const) : aWins ? ('pair_a_win' as const) : ('pair_b_win' as const),
+              endedBy: draw ? ('time_expired' as const) : ('target_score' as const)
+            };
+          })
+        });
+      }
+    }
+
+    const totalMs = Number((performance.now() - t0).toFixed(1));
+    const st0 = performance.now();
+    const standings = calculateFixedPairStandings({
+      pairs,
+      participants,
+      completedRounds,
+      scoringMode: 'swiss'
+    });
+    const standingsMs = Number((performance.now() - st0).toFixed(2));
+    const jsonKb = Number((Buffer.byteLength(JSON.stringify(completedRounds), 'utf8') / 1024).toFixed(1));
+    const maxByes = Math.max(...standings.map((s) => s.byes));
+
+    if (repeatOpps > 0 || (sc.pairs % 2 === 1 && maxByes > 1)) {
+      anyFailure = true;
+    }
+
+    swissRows.push({
+      pairs: sc.pairs,
+      maxTables: sc.maxTables === null ? 'unlimited' : String(sc.maxTables),
+      jornadas: sc.jornadas,
+      turns: completedRounds.length,
+      repeatOpps,
+      maxByes,
+      maxCycleMs: Number(maxCycleMs.toFixed(1)),
+      totalMs,
+      standingsMs,
+      jsonKb
+    });
+  }
+
+  console.log('=== Auditoría de Escala Parejas Fijas Suizo (10–100 parejas / hasta 200 jugadores) ===');
+  console.table(swissRows);
+
+  if (anyFailure) {
+    console.error('FALLO EN AUDITORÍA DE ESCALA');
+    process.exitCode = 1;
+  }
+}
+
 const [, , command = 'single', ...rest] = process.argv;
 const parsed = parseArgs(rest);
 
@@ -228,7 +408,10 @@ switch (command) {
   case 'verify-determinism':
     runVerifyDeterminism(parsed);
     break;
+  case 'scale':
+    runScaleAudit();
+    break;
   default:
-    console.error(`Comando desconocido: ${command}. Usa: single | matrix | verify-determinism`);
+    console.error(`Comando desconocido: ${command}. Usa: single | matrix | verify-determinism | scale`);
     process.exitCode = 1;
 }

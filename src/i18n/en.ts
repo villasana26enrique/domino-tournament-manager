@@ -105,6 +105,9 @@ export const en = {
     quickSampleTitle: 'Sample players',
     quickSamplePlayers: (n: number) => `${n} players`,
     rosterTitle: (n: number) => `Registered roster (${n})`,
+    rosterSearchPlaceholder: 'Search by name or #number...',
+    rosterSearchAria: 'Search roster',
+    rosterSearchNoMatches: 'No matches for this search.',
     autoNumbering: 'Auto-numbered',
     emptyRoster: 'No players registered in this tournament yet.',
     saveNameAria: 'Save name',
@@ -204,6 +207,10 @@ export const en = {
     minutesOption: (mins: number) => `${mins} minutes`,
     maxTablesLabel: 'Available physical tables',
     maxTablesUnlimited: 'Unlimited (all simultaneously)',
+    maxTablesCustomOption: 'Custom limit',
+    maxTablesCountLabel: 'Number of physical tables',
+    maxTablesTurnsHint: (tables: number, turns: number) =>
+      `${tables} ${tables === 1 ? 'table' : 'tables'} · ${turns} ${turns === 1 ? 'turn' : 'turns'} per round`,
     maxTablesOption: (n: number) => `${n} ${n === 1 ? 'table' : 'tables'}`,
     finalTieBreakerLabel: '1st place exact tie policy',
     tieBreakerSharedTitle: 'Declare shared 1st place (co-champions)',
@@ -300,8 +307,14 @@ export const en = {
     downloadRulesPdf: 'Download Rules PDF',
     auditTitle: 'Results & correction log',
     noAuditLogs: 'No match results recorded in this tournament yet.',
-    auditCorrectionLabel: (r: number, t: number) => `Round ${r} · Table ${t} — Admin correction`,
-    auditRecordLabel: (r: number, t: number) => `Round ${r} · Table ${t} — Recorded`,
+    auditCorrectionLabel: (r: number, t: number, stageLabel?: string) =>
+      stageLabel
+        ? `${stageLabel} · Table ${t} — Admin correction`
+        : `Round ${r} · Table ${t} — Admin correction`,
+    auditRecordLabel: (r: number, t: number, stageLabel?: string) =>
+      stageLabel
+        ? `${stageLabel} · Table ${t} — Recorded`
+        : `Round ${r} · Table ${t} — Recorded`,
     auditPrevDetail: (pa: number, pb: number, reason: string) =>
       `Previous score: ${pa} - ${pb}. Reason: ${reason}`
   },
@@ -343,18 +356,33 @@ export const en = {
     noRepeatPartners: '0 repeat partners',
     repeatPartners: (n: number) => `${n} partner repeats`,
     highestScore: 'Highest table score',
-    highestScoreDetail: (score: number, r: number, t: number, loser: number) =>
-      `R${r} Table ${t} (${score}-${loser})`,
+    highestScoreDetail: (score: number, r: number, t: number, loser: number, stageLabel?: string) =>
+      stageLabel
+        ? `${stageLabel} · Table ${t} (${score}-${loser})`
+        : `R${r} Table ${t} (${score}-${loser})`,
     noData: 'N/A',
     largestMargin: 'Largest victory margin',
-    largestMarginDetail: (r: number, t: number, w: number, l: number) =>
-      `R${r} Table ${t} (${w}-${l})`,
+    largestMarginDetail: (r: number, t: number, w: number, l: number, stageLabel?: string) =>
+      stageLabel
+        ? `${stageLabel} · Table ${t} (${w}-${l})`
+        : `R${r} Table ${t} (${w}-${l})`,
     finalStandings: 'Final standings',
     roundsSummary: 'Rounds & tables summary',
     tableShort: (n: number) => `T${n}:`,
     correctionsTitle: 'Recorded admin corrections',
-    correctionItem: (r: number, t: number, pa: number, pb: number, na: number, nb: number, reason: string) =>
-      `Round ${r}, Table ${t}: ${pa}-${pb} -> ${na}-${nb} (${reason})`
+    correctionItem: (
+      r: number,
+      t: number,
+      pa: number,
+      pb: number,
+      na: number,
+      nb: number,
+      reason: string,
+      stageLabel?: string
+    ) =>
+      stageLabel
+        ? `${stageLabel} · Table ${t}: ${pa}-${pb} -> ${na}-${nb} (${reason})`
+        : `Round ${r}, Table ${t}: ${pa}-${pb} -> ${na}-${nb} (${reason})`
   },
   modalities: {
     backHome: 'Back to home',

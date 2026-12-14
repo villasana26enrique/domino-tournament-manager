@@ -16,6 +16,7 @@
     "simulate:matrix": "tsx src/cli/simulate.ts matrix",
     "simulate:verify-determinism": "tsx src/cli/simulate.ts verify-determinism",
     "audit": "npm run typecheck && npm test && npm run simulate:matrix -- --seeds 1,2,3",
+    "audit:scale": "tsx src/cli/simulate.ts scale",
     "tauri:dev": "tauri dev",
     "tauri:build": "tauri build",
     "license:keygen": "node scripts/generate-license-keys.mjs",

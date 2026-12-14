@@ -4,6 +4,26 @@ Este archivo conserva evidencia real y reproducible de cada comando de verificac
 
 ---
 
+## PR-B (Fase 1) — Auditoría de escala hasta 200 participantes / 100 parejas, selector libre de mesas, claridad Jornada/Turno y buscador de lista (TDD estricto)
+
+- **Fecha de ejecución:** 2026-12-14
+- **Rama / PR:** `feat/pr-b-capacity-tables-and-shifts` → `main`
+- **Ciclo TDD (Rojo → Verde):**
+  - **Rojo (`b5a5eb0`):** `tests/core/scale-capacity.test.ts` y `tests/ui/capacity-tables-and-shifts-ui.test.tsx` (6/9 pruebas fallando antes de implementar por límite máximo `100` de mesas, selector fijo `[1,2,3,4,6,8]`, encabezado `Ronda X de Y` en turnos por parejas, ausencia de `stageName` en estadísticas y falta de buscador en listas grandes).
+  - **Verde:** validación hasta `500` mesas físicas en `validation.ts`, `stageName` en `tournament-stats.ts`, helpers `resolveRoundCycleMeta`/`formatCycleTurnProgress`/`formatActiveRoundProgress` en `domain-labels.ts`, selector libre (`Sin límite` / `Límite personalizado`) con conteo de turnos por jornada en `PreviewScreen`, etiquetas claras `Jornada X de Y — Turno A de B` / `Round X of Y — Turn A of B` en cabecera, proyección, auditoría, resumen y PDF, buscador por nombre o `#número` en `RegistrationScreen` (8+ parejas / 10+ jugadores) y subcomando `npm run audit:scale` en `src/cli/simulate.ts`.
+- **Verificación completa final:**
+  - `npm run typecheck`: **APROBADO** (0 errores).
+  - `npm test`: **36/36 archivos, 192/192 pruebas aprobadas**.
+  - `npm run simulate:matrix -- --seeds 1,2,3`: **63 torneos simulados, 0 violaciones de restricciones**.
+  - `npm run audit:scale`:
+    - Individual (`8–200` jugadores): **0 violaciones**, `123.1 ms` para `200` jugadores × `7` rondas (`50` mesas; máx. `143.1 ms` en `40` jugadores × `7` rondas).
+    - Parejas fijas suizo (`10–100` parejas, `6` y `7` jornadas, mesas ilimitadas y límite de `20` mesas): **0 rivales repetidos**, `maxByes <= 1` (`99` parejas), `maxCycleMs <= 20.6 ms`, `totalMs <= 89.2 ms`, `standingsMs <= 0.19 ms`, JSON de rondas `92.2 KB` (`100` parejas × `7` jornadas sin límite) / máx. `97.1 KB` (`99` parejas × `7` jornadas en `21` turnos).
+  - `npm run build`: **APROBADO** (`tsc --noEmit && vite build`, PWA `generateSW`, `28` entradas precacheadas).
+  - `npm run test:e2e`: **46 aprobadas, 4 omitidas, 0 fallidas** en Chromium desktop y mobile (incluye `fixed-pairs.spec.ts` y `fixed-pairs-swiss.spec.ts` actualizados; las 4 omitidas corresponden a `tests/e2e/pro-licensing.spec.ts` por `PRO_MONETIZATION_ENABLED = false`).
+  - `cargo test` (`src-tauri`): sin cambios en Rust; se verifica en el job `rust-sqlite-tests` (`windows-latest`) de GitHub Actions.
+
+---
+
 ## PR-A — Formato arriba, unicidad de nombres activos/borrador y SEO Suizo por parejas (TDD estricto)
 
 - **Fecha de ejecución:** 2026-12-14

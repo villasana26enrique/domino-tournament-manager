@@ -35,7 +35,11 @@ import type { ClubBranding } from '../../infrastructure/club-branding-store.js';
 import { downloadRulesPdf } from '../../infrastructure/pdf-exporter.js';
 import { setKeepAwake } from '../../infrastructure/power-manager.js';
 import { useI18n } from '../../i18n/context.js';
-import { localizeRulesDocument, localizeStageName } from '../../i18n/domain-labels.js';
+import {
+  formatActiveRoundProgress,
+  localizeRulesDocument,
+  localizeStageName
+} from '../../i18n/domain-labels.js';
 import { EliminationBracketView } from '../components/EliminationBracketView.js';
 import { MatchResultModal } from '../components/MatchResultModal.js';
 import { ProjectionView } from '../components/ProjectionView.js';
@@ -121,6 +125,7 @@ export function ActiveTournamentScreen({
   const currentRound =
     tournament.rounds.find((r) => r.roundNumber === tournament.currentRoundNumber) ??
     tournament.rounds[tournament.rounds.length - 1];
+  const roundByNumber = new Map(tournament.rounds.map((r) => [r.roundNumber, r]));
 
   const currentStageName = localizeStageName(
     currentRound?.stageName ?? `Ronda ${tournament.currentRoundNumber}`,
@@ -229,11 +234,12 @@ export function ActiveTournamentScreen({
           </div>
 
           <p className="mt-0.5 text-xs text-stone-500 sm:text-sm">
-            {t.active.roundProgress(
-              currentStageName,
-              tournament.currentRoundNumber,
-              tournament.plannedRounds,
-              tournament.config.targetScore
+            {formatActiveRoundProgress(
+              tournament,
+              currentRound,
+              locale,
+              tournament.config.targetScore,
+              t.active.roundProgress
             )}
           </p>
         </div>
@@ -848,36 +854,43 @@ export function ActiveTournamentScreen({
               <p className="mt-3 text-xs text-stone-500">{t.active.noAuditLogs}</p>
             ) : (
               <ul className="mt-3 space-y-2.5 text-xs">
-                {[...tournament.resultAuditLogs].reverse().map((log) => (
-                  <li
-                    key={log.id}
-                    className={`rounded-xl border p-3 ${
-                      log.action === 'corrected'
-                        ? 'border-amber-200 bg-amber-50/70'
-                        : 'border-stone-100 bg-stone-50'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between font-semibold">
-                      <span>
-                        {log.action === 'corrected'
-                          ? t.active.auditCorrectionLabel(log.roundNumber, log.tableNumber)
-                          : t.active.auditRecordLabel(log.roundNumber, log.tableNumber)}
-                      </span>
-                      <span className="font-mono">
-                        {log.newPairAScore} - {log.newPairBScore}
-                      </span>
-                    </div>
-                    {log.action === 'corrected' && (
-                      <p className="mt-1 text-stone-700">
-                        {t.active.auditPrevDetail(
-                          log.prevPairAScore ?? 0,
-                          log.prevPairBScore ?? 0,
-                          log.reason ?? ''
-                        )}
-                      </p>
-                    )}
-                  </li>
-                ))}
+                {[...tournament.resultAuditLogs].reverse().map((log) => {
+                  const roundForLog = roundByNumber.get(log.roundNumber);
+                  const stageLabel =
+                    roundForLog?.cycleNumber !== undefined
+                      ? localizeStageName(roundForLog.stageName, locale)
+                      : undefined;
+                  return (
+                    <li
+                      key={log.id}
+                      className={`rounded-xl border p-3 ${
+                        log.action === 'corrected'
+                          ? 'border-amber-200 bg-amber-50/70'
+                          : 'border-stone-100 bg-stone-50'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between font-semibold">
+                        <span>
+                          {log.action === 'corrected'
+                            ? t.active.auditCorrectionLabel(log.roundNumber, log.tableNumber, stageLabel)
+                            : t.active.auditRecordLabel(log.roundNumber, log.tableNumber, stageLabel)}
+                        </span>
+                        <span className="font-mono">
+                          {log.newPairAScore} - {log.newPairBScore}
+                        </span>
+                      </div>
+                      {log.action === 'corrected' && (
+                        <p className="mt-1 text-stone-700">
+                          {t.active.auditPrevDetail(
+                            log.prevPairAScore ?? 0,
+                            log.prevPairBScore ?? 0,
+                            log.reason ?? ''
+                          )}
+                        </p>
+                      )}
+                    </li>
+                  );
+                })}
               </ul>
             )}
           </section>

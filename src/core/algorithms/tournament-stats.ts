@@ -16,6 +16,7 @@ export interface TournamentStatistics {
     tableNumber: number;
     score: number;
     loserScore: number;
+    stageName?: string;
   } | null;
   largestVictoryMargin: {
     roundNumber: number;
@@ -23,6 +24,7 @@ export interface TournamentStatistics {
     margin: number;
     winnerScore: number;
     loserScore: number;
+    stageName?: string;
   } | null;
   topScorer: StandingRow | null;
   bestDifferential: StandingRow | null;
@@ -59,7 +61,10 @@ export function computeTournamentStats(
           roundNumber: round.roundNumber,
           tableNumber: match.tableNumber,
           score: maxScore,
-          loserScore: minScore
+          loserScore: minScore,
+          ...(round.cycleNumber !== undefined && round.stageName
+            ? { stageName: round.stageName }
+            : {})
         };
       }
 
@@ -69,7 +74,10 @@ export function computeTournamentStats(
           tableNumber: match.tableNumber,
           margin,
           winnerScore: maxScore,
-          loserScore: minScore
+          loserScore: minScore,
+          ...(round.cycleNumber !== undefined && round.stageName
+            ? { stageName: round.stageName }
+            : {})
         };
       }
     }

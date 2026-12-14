@@ -8,7 +8,11 @@ import {
 } from '../../application/ports/tournament-repository.js';
 import type { ClubBranding } from '../../infrastructure/club-branding-store.js';
 import { useI18n } from '../../i18n/context.js';
-import { localizeStageName } from '../../i18n/domain-labels.js';
+import {
+  formatCycleTurnProgress,
+  localizeStageName,
+  resolveRoundCycleMeta
+} from '../../i18n/domain-labels.js';
 import { EliminationBracketView } from './EliminationBracketView.js';
 
 interface ProjectionViewProps {
@@ -86,6 +90,11 @@ export function ProjectionView({
   const isExpired = snap.isExpired || round.status === 'time_expired';
   const isWarning = !isExpired && snap.isWarningZone;
 
+  const cycleMeta = tournament ? resolveRoundCycleMeta(tournament, round) : null;
+  const headerStageTitle = cycleMeta
+    ? formatCycleTurnProgress(cycleMeta, locale)
+    : localizeStageName(round.stageName, locale);
+
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto bg-stone-950 p-4 text-white sm:p-8">
       <div className="mx-auto max-w-7xl space-y-6">
@@ -109,7 +118,7 @@ export function ProjectionView({
                 {tournamentName}
               </p>
               <h2 className="text-xl font-bold sm:text-2xl">
-                {localizeStageName(round.stageName, locale)}
+                {headerStageTitle}
               </h2>
             </div>
           </div>
