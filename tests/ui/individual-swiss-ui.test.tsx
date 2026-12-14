@@ -130,7 +130,7 @@ describe('Individual Swiss UI (PR-C TDD — ES & EN)', () => {
 
     const formatSection = await view.findByTestId('preview-format-section');
     expect(within(formatSection).getByRole('button', { name: /Swiss System/i })).toBeEnabled();
-    expect(within(formatSection).getByText(/2 byes/i)).toBeInTheDocument();
+    expect(within(formatSection).getByText(/2 rotating byes/i)).toBeInTheDocument();
 
     await user.click(view.getByRole('button', { name: /Start tournament/i }));
     expect(await view.findByText(/Round 1 of 3 — Turn 1 of 2 · Target 100 pts/i)).toBeInTheDocument();

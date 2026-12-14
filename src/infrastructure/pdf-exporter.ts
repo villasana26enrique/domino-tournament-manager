@@ -266,6 +266,7 @@ export function generateFinalReportPdfBytes(
   );
   const isFixedPairs = getTournamentModality(tournament) === 'fixed_pairs';
   const isSwiss = isFixedPairs && tournament.fixedPairsFormat === 'swiss';
+  const isIndividualSwiss = !isFixedPairs && tournament.config.format === 'individual_swiss';
   const teamStandings = options?.fixedPairStandings ?? [];
   const pairCount = tournament.fixedPairs?.length ?? teamStandings.length;
 
@@ -279,13 +280,17 @@ export function generateFinalReportPdfBytes(
       : isEn
         ? 'Fixed Pairs - Round Robin'
         : 'Parejas fijas - Todos contra todos'
-    : isEn
-      ? tournament.config.format === 'rounds_all_play'
-        ? 'Fixed Rounds (Everyone plays)'
-        : 'Qualifying + Knockouts to the Final'
-      : tournament.config.format === 'rounds_all_play'
-        ? 'Por rondas (todos juegan)'
-        : 'Clasificatoria con eliminaciones hasta la Final';
+    : isIndividualSwiss
+      ? isEn
+        ? 'Individual - Swiss System (Rotating Partners)'
+        : 'Individual - Metodo suizo (Companeros rotativos)'
+      : isEn
+        ? tournament.config.format === 'rounds_all_play'
+          ? 'Fixed Rounds (Everyone plays)'
+          : 'Qualifying + Knockouts to the Final'
+        : tournament.config.format === 'rounds_all_play'
+          ? 'Por rondas (todos juegan)'
+          : 'Clasificatoria con eliminaciones hasta la Final';
   const logicalRounds =
     tournament.ruleSnapshot?.parameters?.logicalRoundsCount ??
     tournament.overrideRounds ??
@@ -303,9 +308,13 @@ export function generateFinalReportPdfBytes(
           : isEn
             ? `${formatLabel} | ${pairCount} pairs | ${tournament.plannedRounds} turns`
             : `${formatLabel} | ${pairCount} parejas | ${tournament.plannedRounds} turnos`
-        : isEn
-          ? `${formatLabel} | ${tournament.participants.length} players | ${tournament.plannedRounds} rounds`
-          : `${formatLabel} | ${tournament.participants.length} participantes | ${tournament.plannedRounds} rondas`
+        : isIndividualSwiss
+          ? isEn
+            ? `${formatLabel} | ${tournament.participants.length} players | ${swissRoundsDisplay} rounds (${tournament.rounds.length} turns played)`
+            : `${formatLabel} | ${tournament.participants.length} jugadores | ${swissRoundsDisplay} jornadas (${tournament.rounds.length} turnos jugados)`
+          : isEn
+            ? `${formatLabel} | ${tournament.participants.length} players | ${tournament.plannedRounds} rounds`
+            : `${formatLabel} | ${tournament.participants.length} participantes | ${tournament.plannedRounds} rondas`
     ),
     margin,
     56
@@ -364,8 +373,8 @@ export function generateFinalReportPdfBytes(
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(9.5);
       const earlyMsg = isEn
-        ? `Early termination (${tournament.earlyTermination.completedLogicalRounds} of ${tournament.earlyTermination.plannedLogicalRounds} planned rounds): closed after proven pairing impossibility without repeating opponents.`
-        : `Finalizacion anticipada (${tournament.earlyTermination.completedLogicalRounds} de ${tournament.earlyTermination.plannedLogicalRounds} jornadas previstas): cerrado por imposibilidad matematica demostrada sin repetir rivales.`;
+        ? `Early termination (${tournament.earlyTermination.completedLogicalRounds} of ${tournament.earlyTermination.plannedLogicalRounds} planned rounds): closed after proven pairing impossibility.`
+        : `Finalizacion anticipada (${tournament.earlyTermination.completedLogicalRounds} de ${tournament.earlyTermination.plannedLogicalRounds} jornadas previstas): cerrado por imposibilidad matematica demostrada.`;
       const earlyLines = doc.splitTextToSize(
         sanitizePdfText(earlyMsg),
         pageWidth - margin * 2
@@ -374,8 +383,23 @@ export function generateFinalReportPdfBytes(
       y += earlyLines.length * 12 + 6;
     }
   } else {
+    const topIndividualTies = isIndividualSwiss
+      ? standings.filter((r) => r.rank === 1 && r.gamesPlayed + r.byes > 0)
+      : [];
     const topChamp = tournament.finalChampion?.individualChampion ?? standings[0];
-    if (topChamp) {
+    if (topIndividualTies.length > 1) {
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(12);
+      const names = topIndividualTies.map((c) => `#${c.participantNumber} ${c.displayName}`).join(' & ');
+      doc.text(
+        sanitizePdfText(
+          isEn ? `1st Place Tie: ${names}` : `Empate en 1.o puesto: ${names}`
+        ),
+        margin,
+        y
+      );
+      y += 18;
+    } else if (topChamp) {
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(12);
       const diffStr = topChamp.pointDiff >= 0 ? `+${topChamp.pointDiff}` : String(topChamp.pointDiff);
@@ -389,6 +413,20 @@ export function generateFinalReportPdfBytes(
         y
       );
       y += 18;
+    }
+
+    if (tournament.earlyTermination) {
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(9.5);
+      const earlyMsg = isEn
+        ? `Early termination (${tournament.earlyTermination.completedLogicalRounds} of ${tournament.earlyTermination.plannedLogicalRounds} planned rounds): closed after proven pairing impossibility.`
+        : `Finalizacion anticipada (${tournament.earlyTermination.completedLogicalRounds} de ${tournament.earlyTermination.plannedLogicalRounds} jornadas previstas): cerrado por imposibilidad matematica demostrada.`;
+      const earlyLines = doc.splitTextToSize(
+        sanitizePdfText(earlyMsg),
+        pageWidth - margin * 2
+      ) as string[];
+      doc.text(earlyLines, margin, y);
+      y += earlyLines.length * 12 + 6;
     }
 
     if (tournament.finalChampion) {
@@ -417,25 +455,25 @@ export function generateFinalReportPdfBytes(
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(9.5);
   const highestLabelEn =
-    isFixedPairs && stats.highestMatchScore?.stageName
+    (isFixedPairs || isIndividualSwiss) && stats.highestMatchScore?.stageName
       ? localizeStageName(stats.highestMatchScore.stageName, 'en')
       : stats.highestMatchScore
         ? `Round ${stats.highestMatchScore.roundNumber}`
         : '';
   const marginLabelEn =
-    isFixedPairs && stats.largestVictoryMargin?.stageName
+    (isFixedPairs || isIndividualSwiss) && stats.largestVictoryMargin?.stageName
       ? localizeStageName(stats.largestVictoryMargin.stageName, 'en')
       : stats.largestVictoryMargin
         ? `R${stats.largestVictoryMargin.roundNumber}`
         : '';
   const highestLabelEs =
-    isFixedPairs && stats.highestMatchScore?.stageName
+    (isFixedPairs || isIndividualSwiss) && stats.highestMatchScore?.stageName
       ? localizeStageName(stats.highestMatchScore.stageName, 'es')
       : stats.highestMatchScore
         ? `Ronda ${stats.highestMatchScore.roundNumber}`
         : '';
   const marginLabelEs =
-    isFixedPairs && stats.largestVictoryMargin?.stageName
+    (isFixedPairs || isIndividualSwiss) && stats.largestVictoryMargin?.stageName
       ? localizeStageName(stats.largestVictoryMargin.stageName, 'es')
       : stats.largestVictoryMargin
         ? `R${stats.largestVictoryMargin.roundNumber}`

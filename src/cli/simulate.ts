@@ -4,7 +4,10 @@ import { performance } from 'node:perf_hooks';
 import {
   DEFAULT_TOURNAMENT_CONFIG,
   calculateFixedPairStandings,
+  calculateIndividualSwissStandings,
   generateFixedPairsSwissCycle,
+  generateIndividualSwissCycle,
+  makePairKey,
   simulateTournament,
   type CompletedRound,
   type FixedPair,
@@ -256,8 +259,123 @@ function runScaleAudit(): void {
     });
   }
 
-  console.log('=== Auditoría de Escala Individual (8–200 participantes) ===');
+  console.log('=== Auditoría de Escala Individual Clásico (8–200 participantes) ===');
   console.table(indRows);
+
+  const indSwissRows: Array<{
+    players: number;
+    maxTables: string;
+    jornadas: number;
+    turns: number;
+    repeatPartners: number;
+    maxByes: number;
+    maxCycleMs: number;
+    totalMs: number;
+    standingsMs: number;
+  }> = [];
+
+  const indSwissMatrix: Array<{ players: number; maxTables: number | null; jornadas: number }> = [
+    { players: 8, maxTables: null, jornadas: 3 },
+    { players: 12, maxTables: null, jornadas: 4 },
+    { players: 20, maxTables: null, jornadas: 5 },
+    { players: 24, maxTables: null, jornadas: 5 },
+    { players: 30, maxTables: 4, jornadas: 5 },
+    { players: 40, maxTables: null, jornadas: 7 },
+    { players: 80, maxTables: null, jornadas: 7 },
+    { players: 160, maxTables: 20, jornadas: 7 },
+    { players: 200, maxTables: 25, jornadas: 6 },
+    { players: 200, maxTables: null, jornadas: 7 }
+  ];
+
+  for (const sc of indSwissMatrix) {
+    const participants: Participant[] = Array.from({ length: sc.players }, (_, i) => ({
+      id: `isp-${i + 1}`,
+      playerId: `ispl-${i + 1}`,
+      number: i + 1,
+      displayName: `Jugador ${i + 1}`,
+      status: 'active',
+      withdrawnAfterRound: null
+    }));
+
+    const completedRounds: CompletedRound[] = [];
+    const seenPartners = new Set<string>();
+    let repeatPartners = 0;
+    let maxCycleMs = 0;
+    const t0 = performance.now();
+
+    for (let c = 1; c <= sc.jornadas; c += 1) {
+      const tc0 = performance.now();
+      const generated = generateIndividualSwissCycle({
+        participants,
+        completedRounds,
+        cycleNumber: c,
+        totalLogicalRounds: sc.jornadas,
+        maxPhysicalTables: sc.maxTables,
+        seed: `scale-ind-swiss-${sc.players}-${sc.jornadas}`,
+        startingSequentialRoundNumber: completedRounds.length + 1
+      });
+      maxCycleMs = Math.max(maxCycleMs, performance.now() - tc0);
+
+      for (const r of generated.rounds) {
+        completedRounds.push({
+          roundNumber: r.roundNumber,
+          ...(r.phase ? { phase: r.phase } : {}),
+          ...(r.stageName ? { stageName: r.stageName } : {}),
+          ...(r.cycleNumber !== undefined ? { cycleNumber: r.cycleNumber } : {}),
+          ...(r.turnNumber !== undefined ? { turnNumber: r.turnNumber } : {}),
+          byes: r.byes,
+          metrics: r.metrics,
+          explanations: r.explanations,
+          matches: r.matches.map((m, idx) => {
+            const ka = makePairKey(m.pairA[0], m.pairA[1]);
+            const kb = makePairKey(m.pairB[0], m.pairB[1]);
+            if (seenPartners.has(ka)) repeatPartners += 1;
+            if (seenPartners.has(kb)) repeatPartners += 1;
+            seenPartners.add(ka);
+            seenPartners.add(kb);
+            const draw = (c + idx) % 9 === 0;
+            const aWins = !draw && (c + idx) % 2 === 0;
+            return {
+              ...m,
+              matchId: `m-isw-${r.roundNumber}-${idx}`,
+              roundNumber: r.roundNumber,
+              status: 'completed' as const,
+              pairAScore: draw ? 85 : aWins ? 105 : 70,
+              pairBScore: draw ? 85 : aWins ? 70 : 105,
+              winnerPair: draw ? null : aWins ? ('A' as const) : ('B' as const),
+              outcome: draw ? ('draw' as const) : aWins ? ('pair_a_win' as const) : ('pair_b_win' as const),
+              endedBy: draw ? ('time_expired' as const) : ('target_score' as const)
+            };
+          })
+        });
+      }
+    }
+
+    const totalMs = Number((performance.now() - t0).toFixed(1));
+    const st0 = performance.now();
+    const standings = calculateIndividualSwissStandings({ participants, completedRounds });
+    const standingsMs = Number((performance.now() - st0).toFixed(2));
+    const maxByes = Math.max(...standings.map((s) => s.byes));
+
+    if (repeatPartners > 0 || (sc.players % 4 !== 0 && maxByes > 1)) {
+      anyFailure = true;
+    }
+
+    indSwissRows.push({
+      players: sc.players,
+      maxTables: sc.maxTables === null ? 'unlimited' : String(sc.maxTables),
+      jornadas: sc.jornadas,
+      turns: completedRounds.length,
+      repeatPartners,
+      maxByes,
+      maxCycleMs: Number(maxCycleMs.toFixed(1)),
+      totalMs,
+      standingsMs
+    });
+  }
+
+  console.log('=== Auditoría de Escala Individual Suizo (8–200 participantes) ===');
+  console.table(indSwissRows);
 
   const swissRows: Array<{
     pairs: number;

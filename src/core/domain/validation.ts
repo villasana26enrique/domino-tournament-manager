@@ -11,7 +11,7 @@ import type {
 
 export const tournamentConfigSchema = z
   .object({
-    format: z.enum(['rounds_all_play', 'qualifying_elimination']),
+    format: z.enum(['individual_swiss', 'rounds_all_play', 'qualifying_elimination']),
     targetScore: z.number().int().min(50).max(300),
     roundDurationSeconds: z.number().int().min(300).max(7200),
     warningBeforeEndSeconds: z.number().int().min(0).max(3600),

@@ -138,6 +138,11 @@ export function CompletedTournamentScreen({
     : null;
   const pairsCount = tournament.fixedPairs?.length ?? fixedPairStandings.length;
   const isSwiss = isFixedPairs && tournament.fixedPairsFormat === 'swiss';
+  const isIndividualSwiss = !isFixedPairs && tournament.config.format === 'individual_swiss';
+  const topIndividualTies = isIndividualSwiss
+    ? standings.filter((r) => r.rank === 1 && r.gamesPlayed + r.byes > 0)
+    : [];
+  const isIndividualCoChampions = topIndividualTies.length > 1;
   const cyclesCount = pairsCount % 2 === 0 ? Math.max(1, pairsCount - 1) : Math.max(1, pairsCount);
   const swissCyclesCount =
     tournament.earlyTermination?.completedLogicalRounds ??
@@ -281,26 +286,41 @@ export function CompletedTournamentScreen({
           )
         ) : (
           <div className="mt-5 grid gap-4 lg:grid-cols-2 lg:gap-5">
-            {topChampion && (
-              <div className="min-w-0 rounded-2xl bg-white/10 p-4 backdrop-blur-sm sm:p-6">
+            {isIndividualCoChampions ? (
+              <div className="min-w-0 space-y-2 rounded-2xl bg-white/10 p-4 backdrop-blur-sm sm:p-6">
                 <p className="text-xs font-bold tracking-wide text-amber-300 uppercase">
-                  {t.completed.individualChampion}
+                  {t.completed.coChampionsIndividualHeading}
                 </p>
-                <p className="mt-2 break-words text-2xl font-extrabold sm:text-3xl">
-                  {topChampion.displayName}
-                </p>
-                <p className="mt-1 text-sm text-emerald-100">
-                  {t.completed.championRecord(
-                    topChampion.participantNumber,
-                    topChampion.wins,
-                    topChampion.draws,
-                    topChampion.losses,
-                    topChampion.pointDiff >= 0
-                      ? `+${topChampion.pointDiff}`
-                      : String(topChampion.pointDiff)
-                  )}
-                </p>
+                <div className="space-y-1">
+                  {topIndividualTies.map((champ) => (
+                    <p key={champ.participantId} className="break-words text-xl font-extrabold sm:text-2xl">
+                      #{champ.participantNumber} {champ.displayName} ({champ.matchPoints} pts)
+                    </p>
+                  ))}
+                </div>
               </div>
+            ) : (
+              topChampion && (
+                <div className="min-w-0 rounded-2xl bg-white/10 p-4 backdrop-blur-sm sm:p-6">
+                  <p className="text-xs font-bold tracking-wide text-amber-300 uppercase">
+                    {t.completed.individualChampion}
+                  </p>
+                  <p className="mt-2 break-words text-2xl font-extrabold sm:text-3xl">
+                    {topChampion.displayName}
+                  </p>
+                  <p className="mt-1 text-sm text-emerald-100">
+                    {t.completed.championRecord(
+                      topChampion.participantNumber,
+                      topChampion.wins,
+                      topChampion.draws,
+                      topChampion.losses,
+                      topChampion.pointDiff >= 0
+                        ? `+${topChampion.pointDiff}`
+                        : String(topChampion.pointDiff)
+                    )}
+                  </p>
+                </div>
+              )
             )}
 
             {finalChampion && (
@@ -445,9 +465,11 @@ export function CompletedTournamentScreen({
                 ? isSwiss
                   ? t.completed.fixedPairsSwissSummary(pairsCount, swissCyclesCount)
                   : t.completed.fixedPairsRoundRobinSummary(pairsCount, cyclesCount)
-                : stats.repeatedPartnersCount === 0
-                  ? t.completed.noRepeatPartners
-                  : t.completed.repeatPartners(stats.repeatedPartnersCount)}
+                : isIndividualSwiss
+                  ? t.completed.individualSwissSummary(tournament.participants.length, swissCyclesCount)
+                  : stats.repeatedPartnersCount === 0
+                    ? t.completed.noRepeatPartners
+                    : t.completed.repeatPartners(stats.repeatedPartnersCount)}
             </p>
           </div>
           <div className="rounded-2xl border border-stone-200 bg-white p-4">
@@ -462,7 +484,7 @@ export function CompletedTournamentScreen({
                     stats.highestMatchScore.roundNumber,
                     stats.highestMatchScore.tableNumber,
                     stats.highestMatchScore.loserScore,
-                    isFixedPairs && stats.highestMatchScore.stageName
+                    (isFixedPairs || isIndividualSwiss) && stats.highestMatchScore.stageName
                       ? localizeStageName(stats.highestMatchScore.stageName, locale)
                       : undefined
                   )
@@ -483,7 +505,7 @@ export function CompletedTournamentScreen({
                     stats.largestVictoryMargin.tableNumber,
                     stats.largestVictoryMargin.winnerScore,
                     stats.largestVictoryMargin.loserScore,
-                    isFixedPairs && stats.largestVictoryMargin.stageName
+                    (isFixedPairs || isIndividualSwiss) && stats.largestVictoryMargin.stageName
                       ? localizeStageName(stats.largestVictoryMargin.stageName, locale)
                       : undefined
                   )

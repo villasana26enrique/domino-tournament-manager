@@ -179,13 +179,23 @@ export function buildChampionCardSvg(input: ChampionCardInput): string {
 </svg>`;
   }
 
+  const isIndividualSwiss = tournament.config.format === 'individual_swiss';
+  const swissRoundsDisplay =
+    tournament.earlyTermination?.completedLogicalRounds ??
+    tournament.ruleSnapshot?.parameters?.logicalRoundsCount ??
+    tournament.overrideRounds ??
+    tournament.plannedRounds;
   const champion = tournament.finalChampion?.individualChampion ?? standings[0];
   const finalChampion = tournament.finalChampion;
   const top3 = standings.slice(0, 3);
   const subtitle = escapeXml(
-    isEn
-      ? `${tournament.participants.length} players · ${tournament.plannedRounds} rounds · ${stats.totalMatches} matches`
-      : `${tournament.participants.length} jugadores · ${tournament.plannedRounds} rondas · ${stats.totalMatches} partidas`
+    isIndividualSwiss
+      ? isEn
+        ? `${tournament.participants.length} players · ${swissRoundsDisplay} Swiss rounds · ${stats.totalMatches} matches`
+        : `${tournament.participants.length} jugadores · ${swissRoundsDisplay} jornadas suizas · ${stats.totalMatches} partidas`
+      : isEn
+        ? `${tournament.participants.length} players · ${tournament.plannedRounds} rounds · ${stats.totalMatches} matches`
+        : `${tournament.participants.length} jugadores · ${tournament.plannedRounds} rondas · ${stats.totalMatches} partidas`
   );
 
   const champName = escapeXml(truncateText(champion?.displayName ?? '-', 26));

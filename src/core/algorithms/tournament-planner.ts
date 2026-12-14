@@ -30,6 +30,10 @@ import {
   generateFixedPairsSwissCycle,
   getSwissRoundsPlan
 } from './fixed-pairs-swiss-scheduler.js';
+import {
+  generateIndividualSwissCycle,
+  getIndividualSwissRoundsPlan
+} from './individual-swiss-scheduler.js';
 import { buildTournamentHistory, createEmptyHistory } from './history.js';
 import { generateRound } from './matchmaking-engine.js';
 import { computeParticipationMath, planRoundCount } from './round-count-planner.js';
@@ -60,10 +64,126 @@ export function planTournament(input: {
   const availableFormats = getAvailableTournamentFormats(active.length);
 
   if (config.format === 'rounds_all_play' && active.length % 4 !== 0) {
-    const info = availableFormats.find((f) => f.format === 'rounds_all_play')!;
+    const lowerMultiple = Math.floor(active.length / 4) * 4;
+    const upperMultiple = lowerMultiple + 4;
     throw new DomainValidationError(
-      `La modalidad "Por rondas" solo está disponible para múltiplos de 4. ${info.reason}`
+      `La modalidad "Por rondas" solo está disponible para múltiplos de 4 (sobran ${
+        active.length - lowerMultiple
+      } para ${lowerMultiple} o faltan ${upperMultiple - active.length} para ${upperMultiple}).`
     );
+  }
+
+  if (config.format === 'individual_swiss') {
+    const swissRange = getIndividualSwissRoundsPlan(active.length);
+    const selectedLogicalRounds =
+      input.overrideRounds !== undefined &&
+      Number.isInteger(input.overrideRounds) &&
+      input.overrideRounds >= swissRange.minRounds &&
+      input.overrideRounds <= swissRange.maxRounds
+        ? input.overrideRounds
+        : swissRange.recommendedRounds;
+
+    const cycle1 = generateIndividualSwissCycle({
+      participants: active,
+      completedRounds: [],
+      cycleNumber: 1,
+      totalLogicalRounds: selectedLogicalRounds,
+      maxPhysicalTables: config.maxPhysicalTables,
+      seed,
+      startingSequentialRoundNumber: 1
+    });
+
+    const turnsPerCycle = cycle1.rounds.length;
+    const totalTurns = selectedLogicalRounds * turnsPerCycle;
+    const tablesPerCycle = Math.floor(active.length / 4);
+    const totalMatches = selectedLogicalRounds * tablesPerCycle;
+    const minutesPerTurn = Math.round(config.roundDurationSeconds / 60);
+    const estimatedDurationMinutes =
+      totalTurns * minutesPerTurn +
+      Math.max(0, totalTurns - 1) * config.transitionMinutesBetweenRounds;
+
+    const firstRoundPreview = cycle1.rounds[0]!;
+    const math = computeParticipationMath(active.length, config.maxPhysicalTables);
+    const minGamesPerPlayer = Math.max(0, selectedLogicalRounds - cycle1.byesInCycle);
+
+    const plannedByesByRound: Record<number, string[]> = {};
+    for (const round of cycle1.rounds) {
+      plannedByesByRound[round.roundNumber] = [...round.byes];
+    }
+
+    const syntheticRoundPlan: RoundPlanRecommendation = {
+      math: {
+        ...math,
+        tablesPerRound: cycle1.tablesPerTurn,
+        activePerRound: firstRoundPreview.matches.length * 4,
+        byesPerRound: cycle1.byesInCycle
+      },
+      recommendedRounds: swissRange.recommendedRounds * turnsPerCycle,
+      selectedRounds: totalTurns,
+      equalGamesAchieved: cycle1.byesInCycle === 0,
+      minGamesPerPlayer,
+      maxGamesPerPlayer: selectedLogicalRounds,
+      minByesPerPlayer: 0,
+      maxByesPerPlayer: cycle1.byesInCycle > 0 ? 1 : 0,
+      rankingMode: cycle1.byesInCycle > 0 ? 'unequal_games' : 'equal_games',
+      estimatedDurationMinutes,
+      candidates: [],
+      explanations: [
+        `Modalidad seleccionada: Método suizo individual (${active.length} jugadores, ${selectedLogicalRounds} jornadas en ${totalTurns} turnos, sin repetir compañeros).`
+      ],
+      warnings: [
+        ...(cycle1.byesInCycle > 0
+          ? [
+              `Con ${active.length} jugadores descansan ${cycle1.byesInCycle} jugador(es) por jornada (+1 pt) rotando equitativamente sin repetir.`
+            ]
+          : []),
+        ...(turnsPerCycle > 1
+          ? [
+              `Límite físico de ${cycle1.tablesPerTurn} mesa(s): cada jornada se divide en ${turnsPerCycle} turnos consecutivos (${totalTurns} turnos totales).`
+            ]
+          : [])
+      ]
+    };
+
+    const rulesDocument = generateTournamentRules(syntheticRoundPlan, config, null, locale, {
+      logicalRoundsCount: selectedLogicalRounds,
+      totalMatches
+    });
+
+    return {
+      seed,
+      format: 'individual_swiss',
+      config: { ...config, schedulingMode: 'hybrid_competitive' },
+      availableFormats,
+      swissRoundsRange: {
+        min: swissRange.minRounds,
+        max: swissRange.maxRounds,
+        recommended: swissRange.recommendedRounds
+      },
+      totalMatches,
+      logicalRoundsCount: selectedLogicalRounds,
+      scheduledRounds: cycle1.rounds,
+      participantCount: active.length,
+      tablesPerRound: cycle1.tablesPerTurn,
+      activePerRound: firstRoundPreview.matches.length * 4,
+      byesPerRound: cycle1.byesInCycle,
+      recommendedRounds: swissRange.recommendedRounds * turnsPerCycle,
+      selectedRounds: totalTurns,
+      equalGamesAchieved: cycle1.byesInCycle === 0,
+      minGamesPerPlayer,
+      maxGamesPerPlayer: selectedLogicalRounds,
+      minByesPerPlayer: 0,
+      maxByesPerPlayer: cycle1.byesInCycle > 0 ? 1 : 0,
+      rankingMode: cycle1.byesInCycle > 0 ? 'unequal_games' : 'equal_games',
+      estimatedDurationMinutes,
+      eliminationStages: null,
+      plannedByesByRound,
+      firstRoundPreview,
+      fixedSchedulePreview: null,
+      rulesDocument,
+      explanations: syntheticRoundPlan.explanations,
+      warnings: syntheticRoundPlan.warnings
+    };
   }
 
   if (config.format === 'qualifying_elimination') {

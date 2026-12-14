@@ -4,6 +4,27 @@ Este archivo conserva evidencia real y reproducible de cada comando de verificac
 
 ---
 
+## PR-C (Fase 2) — Método suizo Individual (Compañeros rotativos) (TDD estricto)
+
+- **Fecha de ejecución:** 2026-12-14
+- **Rama / PR:** `feat/pr-c-individual-swiss` → `main`
+- **Ciclo TDD (Rojo → Verde):**
+  - **Rojo (`0682596`):** `tests/core/individual-swiss.test.ts`, `tests/application/individual-swiss-service.test.ts`, `tests/ui/individual-swiss-ui.test.tsx`, `tests/e2e/individual-swiss.spec.ts` y alineación de selector a 2 formatos en pruebas existentes (`11/12` pruebas nuevas fallando antes de implementar).
+  - **Verde:** motor progresivo `individual-swiss-scheduler.ts` (`Blossom` + lookahead sin repetir compañeros y permitiendo repetir rivales; clasificación individual sin Buchholz con desempates `Puntos > Dif. tantos > PF > Victorias > Empate compartido` y descansos rotativos `+1 pt` solo en Turno 1), servicio (`TournamentService`), migración SQLite v2 (`src-tauri/migrations/002_individual_swiss_format.sql` + 2 pruebas Rust en `src-tauri/src/db/mod.rs`), selector limpio de 2 formatos en `PreviewScreen` (retirando `Por rondas` de UI con compatibilidad histórica), reglamento congelado y PDF/tarjeta compartible.
+- **Verificación completa final:**
+  - `npm run typecheck`: **APROBADO** (`0` errores).
+  - `npm test`: **39/39 archivos, 204/204 pruebas aprobadas**.
+  - `npm run simulate:matrix -- --seeds 1,2,3`: **63 torneos simulados, 0 violaciones de restricciones**.
+  - `npm run audit:scale`:
+    - Individual Suizo (`8–200` jugadores, incl. `30` jugadores con `4` mesas, `160` jugadores con `20` mesas y `200` jugadores en `6` y `7` jornadas): **0 compañeros repetidos**, `maxByes <= 1`, `maxCycleMs <= 3.6 ms` (`totalMs <= 14.2 ms` en `200`p × `6`j / `13.3 ms` en `200`p × `7`j), `standingsMs <= 0.30 ms`.
+    - Individual Clásico (`8–200` jugadores): **0 violaciones**.
+    - Parejas fijas suizo (`10–100` parejas): **0 rivales repetidos**, `maxByes <= 1`, `maxCycleMs <= 22.5 ms`, `totalMs <= 98.1 ms`, `standingsMs <= 0.20 ms`, JSON máx. `97.1 KB`.
+  - `npm run build`: **APROBADO** (`tsc --noEmit && vite build`, PWA `generateSW`, `28` entradas precacheadas).
+  - `npm run test:e2e`: **48 aprobadas, 4 omitidas, 0 fallidas** en Chromium desktop y mobile (incluye `tests/e2e/individual-swiss.spec.ts`; las 4 omitidas corresponden a `tests/e2e/pro-licensing.spec.ts` por `PRO_MONETIZATION_ENABLED = false`).
+  - `cargo test` (`src-tauri`): no disponible en máquina local (sin `cargo`); se verifica en el job `rust-sqlite-tests` (`windows-latest`) de GitHub Actions.
+
+---
+
 ## PR-B (Fase 1) — Auditoría de escala hasta 200 participantes / 100 parejas, selector libre de mesas, claridad Jornada/Turno y buscador de lista (TDD estricto)
 
 - **Fecha de ejecución:** 2026-12-14
