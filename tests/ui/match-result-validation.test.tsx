@@ -158,6 +158,7 @@ describe('MatchResultModal score validation & preservation (TDD — P0)', () => 
 
     await user.click(view.getByRole('button', { name: /Confirmar resultado/i }));
     expect(onSubmit).toHaveBeenCalledTimes(1);
+    expect(view.getByRole('alert').textContent).toMatch(/no se guardó/i);
     expect(inputA.value).toBe('102');
     expect(inputB.value).toBe('80');
   });

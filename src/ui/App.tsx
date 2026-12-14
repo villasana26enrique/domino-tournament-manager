@@ -12,14 +12,13 @@ import {
 import {
   SwissPairingError,
   type FixedPairsFormat,
-  type MatchEndReason,
   type PairFormationMode,
   type TournamentConfig,
   type TournamentModality,
   type TournamentPlan
 } from '../core/index.js';
 import { getTournamentModality, type TournamentRecord } from '../application/ports/tournament-repository.js';
-import type { TournamentService } from '../application/tournament-service.js';
+import type { RecordMatchResultInput, TournamentService } from '../application/tournament-service.js';
 import { I18nProvider, useI18n } from '../i18n/context.js';
 import type { Locale } from '../i18n/locale.js';
 import {
@@ -557,7 +556,14 @@ function AppContent({
 
   const handleSyncRoundTimer = useCallback(async () => {
     if (!current || current.status !== 'in_progress') return null;
-    const outcome = await service.syncRoundTimer(current.id);
+    const outcome = await service.syncRoundTimer(current.id).catch(async (error: unknown) => {
+      if (!(error instanceof Error) || error.name !== 'StorageConflictError') throw error;
+      // A concurrent score or timer event won. Refresh before evaluating alarms again.
+      const latest = await service.getTournament(current.id);
+      if (latest && currentRef.current?.id === current.id) setCurrent(latest);
+      return null;
+    });
+    if (!outcome) return null;
     if (outcome.warningTriggered || outcome.expiredTriggered) {
       setCurrent(outcome.record);
       await refreshList();
@@ -565,13 +571,7 @@ function AppContent({
     return outcome;
   }, [current, refreshList, service]);
 
-  async function handleRecordMatchResult(input: {
-    matchId: string;
-    pairAScore: number;
-    pairBScore: number;
-    endedBy: MatchEndReason;
-    reason?: string;
-  }): Promise<boolean> {
+  async function handleRecordMatchResult(input: RecordMatchResultInput): Promise<boolean> {
     if (!current) return false;
     setSwissPairingBlocked(false);
     const updated = await runAction(() => service.recordMatchResult(current.id, input));
@@ -580,6 +580,8 @@ function AppContent({
       await refreshList();
       return true;
     }
+    const latest = await service.getTournament(current.id);
+    if (latest && currentRef.current?.id === current.id) setCurrent(latest);
     return false;
   }
 

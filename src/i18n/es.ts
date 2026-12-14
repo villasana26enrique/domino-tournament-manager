@@ -489,6 +489,7 @@ export const es: Translations = {
     mobileScrollHint: 'Desliza horizontalmente para ver más columnas →'
   },
   matchModal: {
+    saveFailed: 'No se guardó el marcador. Reintenta sin cerrar este formulario. Si cambió esta mesa, vuelve a abrirla para revisar el resultado.',
     correctTitle: (t: number) => `Corregir resultado — Mesa ${t}`,
     recordTitle: (t: number) => `Registrar resultado — Mesa ${t}`,
     subtitle: (target: number) => `Meta: ${target} pts · Se registran puntos reales sin recorte`,

@@ -215,6 +215,27 @@ describe('BrowserLocalRepository (TDD — Persistence, Tombstones & Multi-Tab Sy
     expect(storageB.getItem('domino-tournament-manager::tournaments::v1')).not.toContain('trn-del-b');
   });
 
+  it('allows only one writer per revision across repository instances without Web Locks', async () => {
+    const storage = new MemoryStorage();
+    const mirror = new MemoryMirrorStore();
+    const first = new BrowserLocalRepository(storage, mirror);
+    const second = new BrowserLocalRepository(storage, mirror);
+    try {
+      const base = makeRecord();
+      await first.save(base);
+      const writes = await Promise.allSettled([first, second].map((repository, index) =>
+        repository.save({
+          ...base, name: `Writer ${index}`, updatedAt: '2026-11-28T12:00:01.000Z'
+        }, { expectedUpdatedAt: base.updatedAt })
+      ));
+      expect(writes.filter(write => write.status === 'fulfilled')).toHaveLength(1);
+      expect(writes.find(write => write.status === 'rejected')?.reason).toBeInstanceOf(StorageConflictError);
+    } finally {
+      first.dispose();
+      second.dispose();
+    }
+  });
+
   it('prevents cross-tab overwrites, preserves tombstones across tabs, detects stale-record conflicts, and notifies subscribers', async () => {
     const sharedStorage = new MemoryStorage();
     const sharedMirror = new MemoryMirrorStore();

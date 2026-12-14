@@ -217,7 +217,9 @@ export class BrowserLocalRepository implements TournamentRepository {
 
   private cache: PersistedMirrorSnapshot | null = null;
   private hydrationPromise: Promise<PersistedMirrorSnapshot> | null = null;
-  private writeQueue: Promise<unknown> = Promise.resolve();
+  // Web Locks serialize tabs. Without them, instances in this JS context
+  // still need to share a queue when checking and writing the same snapshot.
+  private static writeQueue: Promise<unknown> = Promise.resolve();
   private lastLocalRaw: string | null = null;
   private lastTombstonesRaw: string | null = null;
 
@@ -370,7 +372,9 @@ export class BrowserLocalRepository implements TournamentRepository {
       return this.hydrationPromise;
     }
 
-    const promise = this.loadMergedSnapshot(true).finally(() => {
+    // Hydration can repair either store, so it must not write back a stale
+    // mirror while a score and its audit entry are being committed.
+    const promise = this.withWriteLock(() => this.loadMergedSnapshot(true)).finally(() => {
       if (this.hydrationPromise === promise) {
         this.hydrationPromise = null;
       }
@@ -428,8 +432,8 @@ export class BrowserLocalRepository implements TournamentRepository {
       return operation();
     };
 
-    const next = this.writeQueue.then(run, run);
-    this.writeQueue = next.catch(() => undefined);
+    const next = BrowserLocalRepository.writeQueue.then(run, run);
+    BrowserLocalRepository.writeQueue = next.catch(() => undefined);
     return next;
   }
 

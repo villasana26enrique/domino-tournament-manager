@@ -9,6 +9,50 @@ test.describe('Domino Tournament Manager — E2E (EN primary + ES)', () => {
     await page.reload();
   });
 
+  test('keeps scores from two tabs and rejects a stale correction with the editor still open', async ({
+    page, context
+  }) => {
+    await page.getByPlaceholder('e.g. Saturday Club Cup').fill('Score concurrency');
+    await page.getByRole('button', { name: 'Create tournament' }).click();
+    await page.getByRole('button', { name: 'Paste list', exact: true }).click();
+    await page.getByLabel('Paste player list').fill('A\nB\nC\nD\nE\nF\nG\nH');
+    await page.getByRole('button', { name: 'Add list' }).click();
+    await page.getByRole('button', { name: 'Continue' }).click();
+    await page.getByRole('button', { name: /Fixed Rounds/i }).click();
+    await page.getByRole('button', { name: 'Start tournament' }).click();
+    await expect(page.getByRole('button', { name: 'Enter score' })).toHaveCount(2);
+
+    const other = await context.newPage();
+    await other.goto('/app/');
+    await other.getByRole('button', { name: 'Continue tournament' }).click();
+    await page.getByRole('button', { name: 'Enter score' }).first().click();
+    await other.getByRole('button', { name: 'Enter score' }).last().click();
+    for (const tab of [page, other]) {
+      await tab.getByLabel('Pair A Score').fill(tab === page ? '105' : '110');
+      await tab.getByLabel('Pair B Score').fill('60');
+    }
+    await Promise.all([page, other].map(tab => tab.getByRole('button', { name: 'Confirm result' }).click()));
+    for (const tab of [page, other]) {
+      await expect(tab.getByRole('dialog')).toHaveCount(0);
+      await expect(tab.getByRole('button', { name: 'Edit result' })).toHaveCount(2);
+      await tab.getByRole('button', { name: 'Edit result' }).first().click();
+      await tab.getByLabel('Pair A Score').fill(tab === page ? '115' : '120');
+      await tab.getByLabel(/Correction reason/).fill('Paper sheet');
+    }
+    await page.getByRole('button', { name: 'Save correction' }).click();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await other.getByRole('button', { name: 'Save correction' }).click();
+    await expect(other.getByRole('dialog').getByRole('alert')).toContainText(/not saved/i);
+    await expect(other.getByLabel('Pair A Score')).toHaveValue('120');
+    await expect(other.getByLabel(/Correction reason/)).toHaveValue('Paper sheet');
+    await other.reload();
+    await other.getByRole('button', { name: 'Continue tournament' }).click();
+    await other.getByRole('button', { name: 'Rules & audit' }).click();
+    await expect(other.getByText('115 - 60', { exact: true })).toBeVisible();
+    await expect(other.getByText('110 - 60', { exact: true })).toBeVisible();
+    await expect(other.getByText(/Admin correction/)).toHaveCount(1);
+  });
+
   test('runs full qualifying_elimination flow in English with visual bracket and live projection (?demo=1)', async ({
     page
   }) => {

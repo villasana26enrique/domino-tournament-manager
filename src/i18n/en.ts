@@ -482,6 +482,7 @@ export const en = {
     mobileScrollHint: 'Swipe horizontally for more columns →'
   },
   matchModal: {
+    saveFailed: 'Score not saved. Retry without closing this form. If this table changed, reopen it to review the saved score.',
     correctTitle: (t: number) => `Edit result — Table ${t}`,
     recordTitle: (t: number) => `Record result — Table ${t}`,
     subtitle: (target: number) => `Target: ${target} pts · Full actual scores recorded`,

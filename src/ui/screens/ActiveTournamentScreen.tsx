@@ -30,7 +30,7 @@ import {
   type PersistedMatch,
   type TournamentRecord
 } from '../../application/ports/tournament-repository.js';
-import type { SyncTimerOutcome } from '../../application/tournament-service.js';
+import type { RecordMatchResultInput, SyncTimerOutcome } from '../../application/tournament-service.js';
 import type { ClubBranding } from '../../infrastructure/club-branding-store.js';
 import { downloadRulesPdf } from '../../infrastructure/pdf-exporter.js';
 import { setKeepAwake } from '../../infrastructure/power-manager.js';
@@ -58,13 +58,7 @@ interface ActiveTournamentScreenProps {
   onPauseRoundTimer: () => Promise<void>;
   onExpireRoundTimer: () => Promise<void>;
   onSyncRoundTimer: () => Promise<SyncTimerOutcome | null>;
-  onRecordMatchResult: (input: {
-    matchId: string;
-    pairAScore: number;
-    pairBScore: number;
-    endedBy: MatchEndReason;
-    reason?: string;
-  }) => Promise<boolean>;
+  onRecordMatchResult: (input: RecordMatchResultInput) => Promise<boolean>;
   onSimulateRoundResults: () => Promise<void>;
   onCompleteRound: () => Promise<void>;
   onFinalizeSwissEarly?: () => Promise<void>;
@@ -175,7 +169,8 @@ export function ActiveTournamentScreen({
     endedBy: MatchEndReason;
     reason?: string;
   }): Promise<boolean> {
-    const ok = await onRecordMatchResult(input);
+    if (!editingMatch) return false;
+    const ok = await onRecordMatchResult({ ...input, expectedRecordedAt: editingMatch.recordedAt });
     if (ok) {
       setEditingMatch(null);
       window.requestAnimationFrame(() => {
