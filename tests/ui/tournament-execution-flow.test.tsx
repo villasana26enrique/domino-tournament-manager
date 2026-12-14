@@ -33,6 +33,7 @@ async function seedAndStartSixPlayerElimination(
     draft.id,
     ['Carlos', 'María', 'José', 'Ana', 'Luis', 'Carmen'].join('\n')
   );
+  await service.updateConfig(draft.id, { format: 'qualifying_elimination' });
   await service.confirmAndStartTournament(draft.id);
 
   const view = render(<App service={service} runtimeLabel="Entorno de pruebas" initialLocale="es" />);

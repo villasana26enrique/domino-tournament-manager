@@ -47,6 +47,7 @@ describe('Bilingual EN/ES UI & Auto-detection (TDD)', () => {
 
     const trn = await service.createDraft('Saturday Club Open');
     await service.addParticipantsBulk(trn.id, 'Alice\nBob\nCharlie\nDiana\nEvan\nFrank');
+    await service.updateConfig(trn.id, { format: 'qualifying_elimination' });
     await service.confirmAndStartTournament(trn.id);
 
     const view = render(<App service={service} runtimeLabel="Local browser storage" />);
