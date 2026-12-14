@@ -18,28 +18,36 @@ test.describe('Spanish-Default Landing, Guides, Dark Mode, SEO & /app/ Navigatio
       {
         path: '/',
         lang: 'es',
-        expectedHeading: 'Organiza torneos de dominó en minutos',
+        expectedHeading: 'Organiza torneos de dominó con método suizo y parejas rotativas',
+        expectedTitlePattern: /método suizo/i,
+        expectedDescriptionPattern: /sistema suizo/i,
         canonical: BASE_PROD_URL,
         expectScreenshots: true
       },
       {
         path: '/guia/',
         lang: 'es',
-        expectedHeading: 'Cómo organizar un torneo de dominó con parejas rotativas',
+        expectedHeading: 'Cómo organizar un torneo de dominó con método suizo y parejas rotativas',
+        expectedTitlePattern: /método suizo/i,
+        expectedDescriptionPattern: /sistema suizo/i,
         canonical: `${BASE_PROD_URL}guia/`,
         expectScreenshots: false
       },
       {
         path: '/en/',
         lang: 'en',
-        expectedHeading: 'Organize Domino Tournaments in Minutes',
+        expectedHeading: 'Organize Domino Tournaments with Swiss System & Rotating Pairs',
+        expectedTitlePattern: /Swiss System/i,
+        expectedDescriptionPattern: /Swiss system/i,
         canonical: `${BASE_PROD_URL}en/`,
         expectScreenshots: true
       },
       {
         path: '/en/guide/',
         lang: 'en',
-        expectedHeading: 'How to Organize a Rotating-Pairs Domino Tournament',
+        expectedHeading: 'How to Organize a Swiss System & Rotating-Pairs Domino Tournament',
+        expectedTitlePattern: /Swiss System/i,
+        expectedDescriptionPattern: /Swiss system/i,
         canonical: `${BASE_PROD_URL}en/guide/`,
         expectScreenshots: false
       }
@@ -51,6 +59,14 @@ test.describe('Spanish-Default Landing, Guides, Dark Mode, SEO & /app/ Navigatio
       await expect(page.locator('html')).toHaveAttribute('lang', target.lang);
       await expect(page.locator('html')).toHaveClass(/dark/);
       await expect(page.getByRole('heading', { level: 1 })).toContainText(target.expectedHeading);
+      await expect(page).toHaveTitle(target.expectedTitlePattern);
+      await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+        'content',
+        target.expectedDescriptionPattern
+      );
+
+      // Must NOT advertise unimplemented features prematurely
+      await expect(page.getByText(/hojas de mesa|suizo individual|printable table sheets|individual swiss/i)).toHaveCount(0);
 
       await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', target.canonical);
       await expect(page.locator('link[rel="alternate"][hreflang="es"]')).toHaveCount(1);
@@ -117,7 +133,7 @@ test.describe('Spanish-Default Landing, Guides, Dark Mode, SEO & /app/ Navigatio
     await page.getByRole('contentinfo').getByRole('link', { name: 'Acerca de' }).click();
     await expect(page).toHaveURL(/\?view=landing$/);
     await expect(page.getByRole('heading', { level: 1 })).toContainText(
-      'Organiza torneos de dominó en minutos'
+      'Organiza torneos de dominó con método suizo y parejas rotativas'
     );
     await expect(page.locator('html')).toHaveClass(/dark/);
 
@@ -197,7 +213,7 @@ test.describe('Spanish-Default Landing, Guides, Dark Mode, SEO & /app/ Navigatio
     await page.goto('/?view=landing');
     await expect(page).toHaveURL(/\?view=landing$/);
     await expect(page.getByRole('heading', { level: 1 })).toContainText(
-      'Organiza torneos de dominó en minutos'
+      'Organiza torneos de dominó con método suizo y parejas rotativas'
     );
 
     await page.goto('/');
@@ -238,11 +254,23 @@ test.describe('Spanish-Default Landing, Guides, Dark Mode, SEO & /app/ Navigatio
     await page.goto('/guia/');
     await page
       .getByRole('navigation', { name: 'Índice de la guía' })
+      .getByRole('link', { name: /suizo/i })
+      .click();
+    await expect(page).toHaveURL(/#metodo-suizo-parejas$/);
+
+    await page
+      .getByRole('navigation', { name: 'Índice de la guía' })
       .getByRole('link', { name: /descansos/i })
       .click();
     await expect(page).toHaveURL(/#descansos-justos$/);
 
     await page.goto('/en/guide/');
+    await page
+      .getByRole('navigation', { name: 'Guide contents' })
+      .getByRole('link', { name: /swiss system/i })
+      .click();
+    await expect(page).toHaveURL(/#swiss-system-pairs$/);
+
     await page
       .getByRole('navigation', { name: 'Guide contents' })
       .getByRole('link', { name: /tie-breaker/i })

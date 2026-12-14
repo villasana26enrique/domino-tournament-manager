@@ -276,9 +276,9 @@ function AppContent({
       modality?: TournamentModality;
       pairFormationMode?: PairFormationMode;
     }
-  ) {
+  ): Promise<boolean> {
     const created = await runAction(() => service.createDraft(name, options));
-    if (!created) return;
+    if (!created) return false;
     const modality = getTournamentModality(created);
     analyticsController.trackKeyEvent({
       name: 'tournament_created',
@@ -291,6 +291,7 @@ function AppContent({
     setPreviewPlan(null);
     await refreshList();
     setScreen('register');
+    return true;
   }
 
   function handleOpenTournament(record: TournamentRecord) {

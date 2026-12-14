@@ -4,6 +4,23 @@ Este archivo conserva evidencia real y reproducible de cada comando de verificac
 
 ---
 
+## PR-A — Formato arriba, unicidad de nombres activos/borrador y SEO Suizo por parejas (TDD estricto)
+
+- **Fecha de ejecución:** 2026-12-14
+- **Rama / PR:** `feat/pr-a-seo-swiss-and-ux` → `main`
+- **Ciclo TDD (Rojo → Verde):**
+  - **Rojo (`f80865d`):** `tests/application/tournament-name-uniqueness.test.ts`, `tests/ui/fixed-pairs-swiss-ui.test.tsx`, `tests/infrastructure/release-readiness.test.ts` y `tests/e2e/landing-and-seo.spec.ts` (4 fallas esperadas en Vitest antes de implementar).
+  - **Verde:** validación de nombres duplicados solo contra torneos `draft`/`ready`/`in_progress` en `TournamentService` y `HomeScreen` (ES/EN), selector de `Formato` movido arriba en `PreviewScreen`, y SEO bilingüe en `index.html`, `en/index.html`, `guia/index.html`, `en/guide/index.html` y `public/sitemap.xml` (`lastmod` `2026-12-14`).
+- **Verificación completa final:**
+  - `npm run typecheck`: **APROBADO** (0 errores).
+  - `npm test`: **34/34 archivos, 183/183 pruebas aprobadas**.
+  - `npm run simulate:matrix -- --seeds 1,2,3`: **63 torneos simulados, 0 violaciones de restricciones**.
+  - `npm run build`: **APROBADO** (`tsc --noEmit && vite build`, PWA `generateSW`, 28 entradas precacheadas).
+  - `npm run test:e2e`: **46 aprobadas, 4 omitidas, 0 fallidas** en Chromium desktop y mobile (incluye `landing-and-seo.spec.ts` actualizado; las 4 omitidas corresponden a `tests/e2e/pro-licensing.spec.ts` por `PRO_MONETIZATION_ENABLED = false`).
+  - `cargo test` (`src-tauri`): sin cambios en Rust; se verifica en el job `rust-sqlite-tests` (`windows-latest`) de GitHub Actions.
+
+---
+
 ## Integridad de marcadores y auditoría · 2026-12-14
 
 - Base `19195df`. En rojo, `956e0d6` reprodujo sobrescrituras entre mesas, correcciones incompatibles, guardados atrasados del reloj y avance, y la falta de aviso en el editor. `638c15e` reprodujo dos escrituras aceptadas sobre una misma revisión en instancias sin Web Locks.

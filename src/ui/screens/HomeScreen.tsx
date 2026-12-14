@@ -27,7 +27,7 @@ interface HomeScreenProps {
       modality?: TournamentModality;
       pairFormationMode?: PairFormationMode;
     }
-  ) => Promise<void>;
+  ) => Promise<boolean | void>;
   onOpenTournament: (tournament: TournamentRecord) => void;
   onRequestDeleteTournament: (tournament: TournamentRecord) => void;
   onOpenBackup: () => void;
@@ -57,23 +57,36 @@ export function HomeScreen({
 }: HomeScreenProps) {
   const { t } = useI18n();
   const [name, setName] = useState('');
+  const [nameError, setNameError] = useState<string | null>(null);
   const [modality, setModality] = useState<TournamentModality>('individual_rotating_pairs');
   const [pairFormationMode, setPairFormationMode] = useState<PairFormationMode>('manual');
-
-  async function handleSubmit(e: FormEvent) {
-    e.preventDefault();
-    if (!name.trim()) return;
-    await onCreateTournament(name, {
-      modality,
-      ...(modality === 'fixed_pairs' ? { pairFormationMode } : {})
-    });
-    setName('');
-  }
 
   const activeOrDraft = tournaments.filter(
     (item) => item.status === 'in_progress' || item.status === 'draft' || item.status === 'ready'
   );
   const completed = tournaments.filter((item) => item.status === 'completed');
+
+  async function handleSubmit(e: FormEvent) {
+    e.preventDefault();
+    const trimmed = name.trim();
+    if (!trimmed) return;
+    const normalized = trimmed.toLocaleLowerCase();
+    const hasDuplicate = activeOrDraft.some(
+      (item) => item.name.trim().toLocaleLowerCase() === normalized
+    );
+    if (hasDuplicate) {
+      setNameError(t.home.duplicateActiveNameError);
+      return;
+    }
+    setNameError(null);
+    const created = await onCreateTournament(name, {
+      modality,
+      ...(modality === 'fixed_pairs' ? { pairFormationMode } : {})
+    });
+    if (created !== false) {
+      setName('');
+    }
+  }
 
   return (
     <div className="space-y-6 sm:space-y-8">
@@ -103,11 +116,23 @@ export function HomeScreen({
               id="new-tournament-name"
               type="text"
               value={name}
-              onChange={(e) => setName(e.target.value)}
+              onChange={(e) => {
+                setName(e.target.value);
+                if (nameError) setNameError(null);
+              }}
               placeholder={t.home.tournamentNamePlaceholder}
               maxLength={80}
               className="w-full rounded-xl border border-white/20 bg-white px-4 py-2.5 text-sm text-stone-900 placeholder:text-stone-400 focus:border-emerald-300 focus:outline-none focus:ring-2 focus:ring-emerald-300/40"
             />
+
+            {nameError && (
+              <p
+                role="alert"
+                className="rounded-xl border border-amber-300/60 bg-amber-500/20 px-3 py-2 text-xs font-medium text-amber-100"
+              >
+                {nameError}
+              </p>
+            )}
 
             <div className="space-y-1.5">
               <p className="text-xs font-semibold text-emerald-100">{t.home.modalityLabel}</p>

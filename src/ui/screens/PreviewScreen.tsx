@@ -148,6 +148,62 @@ export function PreviewScreen({
           </div>
         </div>
 
+        {/* Compact Format Selector */}
+        <section data-testid="preview-format-section" className="space-y-2.5">
+          <h2 className="text-xs font-semibold tracking-wide text-stone-500 uppercase">
+            {t.preview.formatSectionTitle}
+          </h2>
+          <div className="grid gap-3 md:grid-cols-3">
+            {localizedFixedFormats.map((option) => {
+              const selected = option.format === currentFixedFormat;
+              return (
+                <button
+                  key={option.format}
+                  type="button"
+                  disabled={!option.available || busy}
+                  aria-disabled={!option.available}
+                  aria-pressed={selected}
+                  onClick={() => {
+                    if (!selected && option.available && onSelectFixedPairsFormat) {
+                      void onSelectFixedPairsFormat(option.format);
+                    }
+                  }}
+                  className={`flex flex-col items-start rounded-2xl border p-3.5 text-left transition ${
+                    selected
+                      ? 'border-emerald-700 bg-emerald-50/70 ring-1 ring-emerald-700/20'
+                      : option.available
+                        ? 'border-stone-200 bg-white hover:border-emerald-400 hover:bg-emerald-50/30'
+                        : 'cursor-not-allowed border-stone-200 bg-stone-100/80 opacity-65'
+                  }`}
+                >
+                  <div className="flex w-full flex-wrap items-center justify-between gap-2">
+                    <span className="text-sm font-bold text-stone-900">{option.title}</span>
+                    {selected ? (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-800 px-2 py-0.5 text-[11px] font-semibold text-white">
+                        <CheckCircle2 className="h-3 w-3" />
+                        {t.preview.selectedBadge}
+                      </span>
+                    ) : !option.available ? (
+                      <span className="rounded-full bg-stone-200 px-2 py-0.5 text-[11px] font-medium text-stone-600">
+                        {option.format === 'swiss'
+                          ? t.preview.min4PairsBadge
+                          : t.preview.comingSoonBadge}
+                      </span>
+                    ) : (
+                      option.recommended && (
+                        <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-900">
+                          {t.preview.recommendedBadge}
+                        </span>
+                      )
+                    )}
+                  </div>
+                  <p className="mt-1 text-xs leading-snug text-stone-600">{option.reason}</p>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+
         {/* Compact Summary Strip */}
         <section className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
           <div className="rounded-xl border border-stone-200 bg-white px-3 py-2.5">
@@ -215,7 +271,7 @@ export function PreviewScreen({
         )}
 
         {/* Protagonist: Initial Tables (Round 1 / Turn 1) */}
-        <section className="space-y-3">
+        <section data-testid="preview-initial-tables-section" className="space-y-3">
           <div className="flex items-center justify-between">
             <h2 className="flex items-center gap-2 text-base font-semibold text-stone-900">
               <Shuffle className="h-4 w-4 text-emerald-700" />
@@ -265,62 +321,6 @@ export function PreviewScreen({
               </span>
             </div>
           )}
-        </section>
-
-        {/* Compact Format Selector */}
-        <section className="space-y-2.5">
-          <h2 className="text-xs font-semibold tracking-wide text-stone-500 uppercase">
-            {t.preview.formatSectionTitle}
-          </h2>
-          <div className="grid gap-3 md:grid-cols-3">
-            {localizedFixedFormats.map((option) => {
-              const selected = option.format === currentFixedFormat;
-              return (
-                <button
-                  key={option.format}
-                  type="button"
-                  disabled={!option.available || busy}
-                  aria-disabled={!option.available}
-                  aria-pressed={selected}
-                  onClick={() => {
-                    if (!selected && option.available && onSelectFixedPairsFormat) {
-                      void onSelectFixedPairsFormat(option.format);
-                    }
-                  }}
-                  className={`flex flex-col items-start rounded-2xl border p-3.5 text-left transition ${
-                    selected
-                      ? 'border-emerald-700 bg-emerald-50/70 ring-1 ring-emerald-700/20'
-                      : option.available
-                        ? 'border-stone-200 bg-white hover:border-emerald-400 hover:bg-emerald-50/30'
-                        : 'cursor-not-allowed border-stone-200 bg-stone-100/80 opacity-65'
-                  }`}
-                >
-                  <div className="flex w-full flex-wrap items-center justify-between gap-2">
-                    <span className="text-sm font-bold text-stone-900">{option.title}</span>
-                    {selected ? (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-800 px-2 py-0.5 text-[11px] font-semibold text-white">
-                        <CheckCircle2 className="h-3 w-3" />
-                        {t.preview.selectedBadge}
-                      </span>
-                    ) : !option.available ? (
-                      <span className="rounded-full bg-stone-200 px-2 py-0.5 text-[11px] font-medium text-stone-600">
-                        {option.format === 'swiss'
-                          ? t.preview.min4PairsBadge
-                          : t.preview.comingSoonBadge}
-                      </span>
-                    ) : (
-                      option.recommended && (
-                        <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-900">
-                          {t.preview.recommendedBadge}
-                        </span>
-                      )
-                    )}
-                  </div>
-                  <p className="mt-1 text-xs leading-snug text-stone-600">{option.reason}</p>
-                </button>
-              );
-            })}
-          </div>
         </section>
 
         {/* Collapsible Secondary Sections */}
@@ -607,6 +607,48 @@ export function PreviewScreen({
         </div>
       </div>
 
+      {/* Compact Format Selector */}
+      <section data-testid="preview-format-section" className="space-y-2.5">
+        <h2 className="text-xs font-semibold tracking-wide text-stone-500 uppercase">
+          {t.preview.formatSectionTitle}
+        </h2>
+        <div className="grid gap-3 md:grid-cols-2">
+          {localizedFormats.map((option) => {
+            const selected = plan.format === option.format;
+            return (
+              <button
+                key={option.format}
+                type="button"
+                disabled={!option.available || busy}
+                onClick={() => void handleSelectFormat(option.format)}
+                className={`flex flex-col items-start rounded-2xl border p-3.5 text-left transition ${
+                  selected
+                    ? 'border-emerald-700 bg-emerald-50/70 ring-1 ring-emerald-700/20'
+                    : option.available
+                      ? 'border-stone-200 bg-white hover:border-emerald-400'
+                      : 'cursor-not-allowed border-stone-200 bg-stone-100/80 opacity-65'
+                }`}
+              >
+                <div className="flex w-full items-center justify-between gap-2">
+                  <span className="text-sm font-bold text-stone-900">{option.title}</span>
+                  {selected ? (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-800 px-2 py-0.5 text-[11px] font-semibold text-white">
+                      <CheckCircle2 className="h-3 w-3" />
+                      {t.preview.selectedBadge}
+                    </span>
+                  ) : !option.available ? (
+                    <span className="rounded-full bg-stone-200 px-2 py-0.5 text-[11px] font-medium text-stone-600">
+                      {t.preview.requiresMultipleOf4}
+                    </span>
+                  ) : null}
+                </div>
+                <p className="mt-1 text-xs leading-snug text-stone-600">{option.reason}</p>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
       {/* Compact Summary Strip */}
       <section className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
         <div className="rounded-xl border border-stone-200 bg-white px-3 py-2.5">
@@ -673,7 +715,7 @@ export function PreviewScreen({
       )}
 
       {/* Protagonist: Round 1 Preview Tables */}
-      <section className="space-y-3">
+      <section data-testid="preview-initial-tables-section" className="space-y-3">
         <div className="flex items-center justify-between">
           <h2 className="flex items-center gap-2 text-base font-semibold text-stone-900">
             <Shuffle className="h-4 w-4 text-emerald-700" />
@@ -736,48 +778,6 @@ export function PreviewScreen({
             </div>
           </div>
         )}
-      </section>
-
-      {/* Compact Format Selector */}
-      <section className="space-y-2.5">
-        <h2 className="text-xs font-semibold tracking-wide text-stone-500 uppercase">
-          {t.preview.formatSectionTitle}
-        </h2>
-        <div className="grid gap-3 md:grid-cols-2">
-          {localizedFormats.map((option) => {
-            const selected = plan.format === option.format;
-            return (
-              <button
-                key={option.format}
-                type="button"
-                disabled={!option.available || busy}
-                onClick={() => void handleSelectFormat(option.format)}
-                className={`flex flex-col items-start rounded-2xl border p-3.5 text-left transition ${
-                  selected
-                    ? 'border-emerald-700 bg-emerald-50/70 ring-1 ring-emerald-700/20'
-                    : option.available
-                      ? 'border-stone-200 bg-white hover:border-emerald-400'
-                      : 'cursor-not-allowed border-stone-200 bg-stone-100/80 opacity-65'
-                }`}
-              >
-                <div className="flex w-full items-center justify-between gap-2">
-                  <span className="text-sm font-bold text-stone-900">{option.title}</span>
-                  {selected ? (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-800 px-2 py-0.5 text-[11px] font-semibold text-white">
-                      <CheckCircle2 className="h-3 w-3" />
-                      {t.preview.selectedBadge}
-                    </span>
-                  ) : !option.available ? (
-                    <span className="rounded-full bg-stone-200 px-2 py-0.5 text-[11px] font-medium text-stone-600">
-                      {t.preview.requiresMultipleOf4}
-                    </span>
-                  ) : null}
-                </div>
-                <p className="mt-1 text-xs leading-snug text-stone-600">{option.reason}</p>
-              </button>
-            );
-          })}
-        </div>
       </section>
 
       {/* Collapsible Secondary Sections */}

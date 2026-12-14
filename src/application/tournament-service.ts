@@ -276,6 +276,19 @@ export class TournamentService {
       throw new DomainValidationError('El nombre del torneo no puede superar los 80 caracteres.');
     }
 
+    const normalizedName = trimmed.toLocaleLowerCase();
+    const existing = await this.repository.list();
+    const hasDuplicateActiveOrDraft = existing.some(
+      (item) =>
+        (item.status === 'draft' || item.status === 'ready' || item.status === 'in_progress') &&
+        item.name.trim().toLocaleLowerCase() === normalizedName
+    );
+    if (hasDuplicateActiveOrDraft) {
+      throw new DomainValidationError(
+        'Ya existe un torneo activo o en borrador con ese nombre. Elige un nombre diferente.'
+      );
+    }
+
     const modality: TournamentModality = options?.modality ?? 'individual_rotating_pairs';
     const isFixedPairs = modality === 'fixed_pairs';
     const now = this.nowIso();
