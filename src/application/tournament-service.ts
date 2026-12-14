@@ -7,6 +7,7 @@ import {
   SwissPairingError,
   buildTournamentHistory,
   calculateFixedPairStandings,
+  calculateIndividualSwissStandings,
   calculateStandings,
   computeTimerSnapshot,
   drawRandomFixedPairs,
@@ -14,7 +15,9 @@ import {
   formatFixedPairDisplayName,
   generateFixedPairsRoundRobinSchedule,
   generateFixedPairsSwissCycle,
+  generateIndividualSwissCycle,
   generateRound,
+  getIndividualSwissRoundsPlan,
   getSwissRoundsPlan,
   markExpiredFired,
   markWarningFired,
@@ -830,6 +833,25 @@ export class TournamentService {
       }
     }
 
+    if (
+      getTournamentModality(record) === 'individual_rotating_pairs' &&
+      mergedConfig.format === 'individual_swiss' &&
+      overrideRounds !== undefined &&
+      overrideRounds !== null
+    ) {
+      const activeCount = record.participants.filter((p) => p.status === 'active').length;
+      const swissRange = getIndividualSwissRoundsPlan(Math.max(4, activeCount));
+      if (
+        !Number.isInteger(overrideRounds) ||
+        overrideRounds < swissRange.minRounds ||
+        overrideRounds > swissRange.maxRounds
+      ) {
+        throw new DomainValidationError(
+          `Cantidad de jornadas suizas inválida (${overrideRounds}). Permitido para ${activeCount} jugadores: ${swissRange.minRounds}–${swissRange.maxRounds}.`
+        );
+      }
+    }
+
     const updated: TournamentRecord = {
       ...record,
       config: mergedConfig,
@@ -934,7 +956,9 @@ export class TournamentService {
     );
 
     const overrideRounds =
-      effectiveConfig.format === 'rounds_all_play' && record.overrideRounds !== null
+      (effectiveConfig.format === 'rounds_all_play' ||
+        effectiveConfig.format === 'individual_swiss') &&
+      record.overrideRounds !== null
         ? record.overrideRounds
         : undefined;
 
@@ -1003,7 +1027,15 @@ export class TournamentService {
     const firstRound = this.buildPersistedRound({
       roundNumber: 1,
       phase: plan.firstRoundPreview.phase ?? 'regular',
-      stageName: plan.firstRoundPreview.stageName ?? 'Ronda 1',
+      stageName:
+        plan.firstRoundPreview.stageName ??
+        (plan.format === 'individual_swiss' ? 'Jornada 1' : 'Ronda 1'),
+      ...(plan.firstRoundPreview.cycleNumber !== undefined
+        ? { cycleNumber: plan.firstRoundPreview.cycleNumber }
+        : {}),
+      ...(plan.firstRoundPreview.turnNumber !== undefined
+        ? { turnNumber: plan.firstRoundPreview.turnNumber }
+        : {}),
       durationSeconds: plan.config.roundDurationSeconds,
       matches: plan.firstRoundPreview.matches,
       byes: plan.firstRoundPreview.byes,
@@ -1015,6 +1047,12 @@ export class TournamentService {
       ...latestRecord,
       status: 'in_progress',
       config: plan.config,
+      ...(plan.format === 'individual_swiss'
+        ? {
+            scheduledRounds: plan.scheduledRounds ?? [plan.firstRoundPreview],
+            earlyTermination: null
+          }
+        : {}),
       plannedRounds: plan.selectedRounds,
       currentRoundNumber: 1,
       plannedByesByRound: plan.plannedByesByRound,
@@ -1240,6 +1278,10 @@ export class TournamentService {
     let targetMatch = round.matches.find((m) => m.id === input.matchId);
     const isFixedSwiss =
       getTournamentModality(record) === 'fixed_pairs' && record.fixedPairsFormat === 'swiss';
+    const isIndividualSwiss =
+      getTournamentModality(record) === 'individual_rotating_pairs' &&
+      record.config.format === 'individual_swiss';
+    const isProgressiveSwiss = isFixedSwiss || isIndividualSwiss;
 
     if (!targetMatch) {
       const otherRound = record.rounds.find((r) => r.matches.some((m) => m.id === input.matchId));
@@ -1248,7 +1290,7 @@ export class TournamentService {
           `No se encontró la mesa "${input.matchId}" en la ronda actual.`
         );
       }
-      if (!isFixedSwiss) {
+      if (!isProgressiveSwiss) {
         throw new DomainValidationError(
           `No se encontró la mesa "${input.matchId}" en la ronda actual.`
         );
@@ -1530,7 +1572,84 @@ export class TournamentService {
       const fixedFormat: FixedPairsFormat = record.fixedPairsFormat ?? 'round_robin';
       const scoringMode = fixedFormat === 'swiss' ? 'swiss' : 'round_robin';
 
+      if (record.config.format === 'individual_swiss') {
       if (isLastRound) {
+        const completedTournament: TournamentRecord = {
+          ...record,
+          status: 'completed',
+          participants: nextParticipants,
+          rounds: finalUpdatedRounds,
+          finalChampion: null,
+          completedAt: nowIso,
+          updatedAt: nowIso
+        };
+        return this.saveRoundProgressionWithConflictRetry(
+          completedTournament,
+          record.updatedAt,
+          currentRound.roundNumber
+        );
+      }
+
+      const nextRoundNumber = currentRound.roundNumber + 1;
+      let nextScheduledRounds = record.scheduledRounds ? [...record.scheduledRounds] : [];
+      let nextScheduled: GeneratedRound | undefined = nextScheduledRounds[nextRoundNumber - 1];
+
+      if (!nextScheduled) {
+        const currentCycle = currentRound.cycleNumber ?? currentRound.roundNumber;
+        const activeCount = nextParticipants.filter((p) => p.status === 'active').length;
+        const totalLogicalRounds =
+          record.ruleSnapshot?.parameters?.logicalRoundsCount ??
+          record.overrideRounds ??
+          getIndividualSwissRoundsPlan(Math.max(4, activeCount)).recommendedRounds;
+
+        const cycleResult = generateIndividualSwissCycle({
+          participants: nextParticipants,
+          completedRounds: completedRoundsDomain,
+          cycleNumber: currentCycle + 1,
+          totalLogicalRounds,
+          maxPhysicalTables: record.config.maxPhysicalTables,
+          seed: record.seed,
+          startingSequentialRoundNumber: nextRoundNumber
+        });
+        nextScheduledRounds = [...nextScheduledRounds, ...cycleResult.rounds];
+        nextScheduled = cycleResult.rounds[0];
+      }
+
+      if (!nextScheduled) {
+        throw new InvalidTournamentStateError(
+          `No se encontró el turno programado #${nextRoundNumber} del sistema suizo individual.`
+        );
+      }
+
+      const nextPersistedRound = this.buildPersistedRound({
+        roundNumber: nextRoundNumber,
+        phase: nextScheduled.phase ?? 'regular',
+        stageName: nextScheduled.stageName ?? `Jornada ${nextRoundNumber}`,
+        ...(nextScheduled.cycleNumber !== undefined ? { cycleNumber: nextScheduled.cycleNumber } : {}),
+        ...(nextScheduled.turnNumber !== undefined ? { turnNumber: nextScheduled.turnNumber } : {}),
+        durationSeconds: record.config.roundDurationSeconds,
+        matches: nextScheduled.matches,
+        byes: nextScheduled.byes,
+        metrics: nextScheduled.metrics,
+        explanations: nextScheduled.explanations
+      });
+
+      const advancedTournament: TournamentRecord = {
+        ...record,
+        currentRoundNumber: nextRoundNumber,
+        scheduledRounds: nextScheduledRounds,
+        participants: nextParticipants,
+        rounds: [...finalUpdatedRounds, nextPersistedRound],
+        updatedAt: nowIso
+      };
+      return this.saveRoundProgressionWithConflictRetry(
+        advancedTournament,
+        record.updatedAt,
+        currentRound.roundNumber
+      );
+    }
+
+    if (isLastRound) {
         const finalTeamStandings = calculateFixedPairStandings({
           pairs: record.fixedPairs ?? [],
           participants: nextParticipants,
@@ -1610,6 +1729,83 @@ export class TournamentService {
         matches: nextScheduled.matches,
         byes: nextScheduled.byes,
         ...(nextScheduled.byePairIds !== undefined ? { byePairIds: nextScheduled.byePairIds } : {}),
+        metrics: nextScheduled.metrics,
+        explanations: nextScheduled.explanations
+      });
+
+      const advancedTournament: TournamentRecord = {
+        ...record,
+        currentRoundNumber: nextRoundNumber,
+        scheduledRounds: nextScheduledRounds,
+        participants: nextParticipants,
+        rounds: [...finalUpdatedRounds, nextPersistedRound],
+        updatedAt: nowIso
+      };
+      return this.saveRoundProgressionWithConflictRetry(
+        advancedTournament,
+        record.updatedAt,
+        currentRound.roundNumber
+      );
+    }
+
+    if (record.config.format === 'individual_swiss') {
+      if (isLastRound) {
+        const completedTournament: TournamentRecord = {
+          ...record,
+          status: 'completed',
+          participants: nextParticipants,
+          rounds: finalUpdatedRounds,
+          finalChampion: null,
+          completedAt: nowIso,
+          updatedAt: nowIso
+        };
+        return this.saveRoundProgressionWithConflictRetry(
+          completedTournament,
+          record.updatedAt,
+          currentRound.roundNumber
+        );
+      }
+
+      const nextRoundNumber = currentRound.roundNumber + 1;
+      let nextScheduledRounds = record.scheduledRounds ? [...record.scheduledRounds] : [];
+      let nextScheduled: GeneratedRound | undefined = nextScheduledRounds[nextRoundNumber - 1];
+
+      if (!nextScheduled) {
+        const currentCycle = currentRound.cycleNumber ?? currentRound.roundNumber;
+        const activeCount = nextParticipants.filter((p) => p.status === 'active').length;
+        const totalLogicalRounds =
+          record.ruleSnapshot?.parameters?.logicalRoundsCount ??
+          record.overrideRounds ??
+          getIndividualSwissRoundsPlan(Math.max(4, activeCount)).recommendedRounds;
+
+        const cycleResult = generateIndividualSwissCycle({
+          participants: nextParticipants,
+          completedRounds: completedRoundsDomain,
+          cycleNumber: currentCycle + 1,
+          totalLogicalRounds,
+          maxPhysicalTables: record.config.maxPhysicalTables,
+          seed: record.seed,
+          startingSequentialRoundNumber: nextRoundNumber
+        });
+        nextScheduledRounds = [...nextScheduledRounds, ...cycleResult.rounds];
+        nextScheduled = cycleResult.rounds[0];
+      }
+
+      if (!nextScheduled) {
+        throw new InvalidTournamentStateError(
+          `No se encontró el turno programado #${nextRoundNumber} del sistema suizo individual.`
+        );
+      }
+
+      const nextPersistedRound = this.buildPersistedRound({
+        roundNumber: nextRoundNumber,
+        phase: nextScheduled.phase ?? 'regular',
+        stageName: nextScheduled.stageName ?? `Jornada ${nextRoundNumber}`,
+        ...(nextScheduled.cycleNumber !== undefined ? { cycleNumber: nextScheduled.cycleNumber } : {}),
+        ...(nextScheduled.turnNumber !== undefined ? { turnNumber: nextScheduled.turnNumber } : {}),
+        durationSeconds: record.config.roundDurationSeconds,
+        matches: nextScheduled.matches,
+        byes: nextScheduled.byes,
         metrics: nextScheduled.metrics,
         explanations: nextScheduled.explanations
       });
@@ -1815,6 +2011,16 @@ export class TournamentService {
         : record.rounds
     });
 
+    if (record.config.format === 'individual_swiss') {
+      const updated: TournamentRecord = {
+        ...record,
+        participants: nextParticipants,
+        updatedAt: this.nextRevision(record)
+      };
+      await this.repository.save(updated, { expectedUpdatedAt: record.updatedAt });
+      return updated;
+    }
+
     const history = buildTournamentHistory(nextParticipants, completedDomain);
     const replanFrom = canRegenerateCurrentRound
       ? currentRound.roundNumber
@@ -1888,6 +2094,15 @@ export class TournamentService {
   }
 
   public computeStandingsForRecord(record: TournamentRecord): StandingRow[] {
+    if (
+      getTournamentModality(record) === 'individual_rotating_pairs' &&
+      record.config.format === 'individual_swiss'
+    ) {
+      return calculateIndividualSwissStandings({
+        participants: record.participants,
+        completedRounds: toCompletedRounds(record, { includePartialMatches: true })
+      });
+    }
     return calculateStandings({
       participants: record.participants,
       completedRounds: toCompletedRounds(record, { includePartialMatches: true }),
@@ -1902,9 +2117,14 @@ export class TournamentService {
 
   public async finalizeSwissTournamentEarly(tournamentId: string): Promise<TournamentRecord> {
     const record = await this.requireActiveTournament(tournamentId);
-    if (getTournamentModality(record) !== 'fixed_pairs' || record.fixedPairsFormat !== 'swiss') {
+    const isFixedSwiss =
+      getTournamentModality(record) === 'fixed_pairs' && record.fixedPairsFormat === 'swiss';
+    const isIndividualSwiss =
+      getTournamentModality(record) === 'individual_rotating_pairs' &&
+      record.config.format === 'individual_swiss';
+    if (!isFixedSwiss && !isIndividualSwiss) {
       throw new InvalidTournamentStateError(
-        'La finalización anticipada por bloqueo de cruces solo aplica a torneos suizos por parejas.'
+        'La finalización anticipada por bloqueo de cruces solo aplica a torneos suizos.'
       );
     }
 
@@ -1932,10 +2152,13 @@ export class TournamentService {
     const completedRoundsDomain = toCompletedRounds({ ...record, rounds: finalUpdatedRounds });
 
     const currentCycle = currentRound.cycleNumber ?? currentRound.roundNumber;
+    const activeIndividualCount = record.participants.filter((p) => p.status === 'active').length;
     const totalLogicalRounds =
       record.ruleSnapshot?.parameters?.logicalRoundsCount ??
       record.overrideRounds ??
-      getSwissRoundsPlan((record.fixedPairs ?? []).length).recommendedRounds;
+      (isFixedSwiss
+        ? getSwissRoundsPlan((record.fixedPairs ?? []).length).recommendedRounds
+        : getIndividualSwissRoundsPlan(Math.max(4, activeIndividualCount)).recommendedRounds);
 
     if (currentCycle >= totalLogicalRounds) {
       throw new InvalidTournamentStateError(
@@ -1953,7 +2176,9 @@ export class TournamentService {
         (r.cycleNumber ?? r.roundNumber) === currentCycle &&
         (r.status !== 'completed' || r.matches.some((m) => m.status !== 'completed'))
     );
-    const expectedMatchesPerCycle = Math.floor((record.fixedPairs ?? []).length / 2);
+    const expectedMatchesPerCycle = isFixedSwiss
+      ? Math.floor((record.fixedPairs ?? []).length / 2)
+      : Math.floor(activeIndividualCount / 4);
     const completedMatchesInCurrentCycle = finalUpdatedRounds
       .filter((r) => (r.cycleNumber ?? r.roundNumber) === currentCycle)
       .reduce(
@@ -1973,16 +2198,28 @@ export class TournamentService {
     // Re-verify mathematically that next round pairing is truly proven_impossible
     let provenImpossible = false;
     try {
-      generateFixedPairsSwissCycle({
-        pairs: record.fixedPairs ?? [],
-        participants: record.participants,
-        completedRounds: completedRoundsDomain,
-        cycleNumber: currentCycle + 1,
-        totalLogicalRounds,
-        maxPhysicalTables: record.config.maxPhysicalTables,
-        seed: record.seed,
-        startingSequentialRoundNumber: currentRound.roundNumber + 1
-      });
+      if (isFixedSwiss) {
+        generateFixedPairsSwissCycle({
+          pairs: record.fixedPairs ?? [],
+          participants: record.participants,
+          completedRounds: completedRoundsDomain,
+          cycleNumber: currentCycle + 1,
+          totalLogicalRounds,
+          maxPhysicalTables: record.config.maxPhysicalTables,
+          seed: record.seed,
+          startingSequentialRoundNumber: currentRound.roundNumber + 1
+        });
+      } else {
+        generateIndividualSwissCycle({
+          participants: record.participants,
+          completedRounds: completedRoundsDomain,
+          cycleNumber: currentCycle + 1,
+          totalLogicalRounds,
+          maxPhysicalTables: record.config.maxPhysicalTables,
+          seed: record.seed,
+          startingSequentialRoundNumber: currentRound.roundNumber + 1
+        });
+      }
     } catch (err) {
       if (err instanceof SwissPairingError && err.reason === 'proven_impossible') {
         provenImpossible = true;
@@ -1997,34 +2234,41 @@ export class TournamentService {
 
     if (!provenImpossible) {
       throw new InvalidTournamentStateError(
-        'Aún existe al menos un emparejamiento válido sin repetir rivales; continúa a la siguiente jornada.'
+        isFixedSwiss
+          ? 'Aún existe al menos un emparejamiento válido sin repetir rivales; continúa a la siguiente jornada.'
+          : 'Aún existe al menos un emparejamiento válido sin repetir compañeros; continúa a la siguiente jornada.'
       );
     }
-
-    const finalTeamStandings = calculateFixedPairStandings({
-      pairs: record.fixedPairs ?? [],
-      participants: record.participants,
-      completedRounds: completedRoundsDomain,
-      scoringMode: 'swiss'
-    });
-    const fixedPairChampion = resolveFixedPairChampion(
-      finalTeamStandings,
-      record.config.finalTieBreaker
-    );
 
     const earlyTermination: EarlyTerminationInfo = {
       reason: 'swiss_pairing_proven_impossible',
       completedLogicalRounds: currentCycle,
       plannedLogicalRounds: totalLogicalRounds,
       endedAt: nowIso,
-      note: `Imposibilidad matemática demostrada al intentar generar la Jornada ${currentCycle + 1} sin repetir rivales.`
+      note: isFixedSwiss
+        ? `Imposibilidad matemática demostrada al intentar generar la Jornada ${currentCycle + 1} sin repetir rivales.`
+        : `Imposibilidad matemática demostrada al intentar generar la Jornada ${currentCycle + 1} sin repetir compañeros.`
     };
+
+    let fixedPairChampion: FixedPairChampionSummary | null | undefined;
+    if (isFixedSwiss) {
+      const finalTeamStandings = calculateFixedPairStandings({
+        pairs: record.fixedPairs ?? [],
+        participants: record.participants,
+        completedRounds: completedRoundsDomain,
+        scoringMode: 'swiss'
+      });
+      fixedPairChampion = resolveFixedPairChampion(
+        finalTeamStandings,
+        record.config.finalTieBreaker
+      );
+    }
 
     const completedEarly: TournamentRecord = {
       ...record,
       status: 'completed',
       rounds: finalUpdatedRounds,
-      fixedPairChampion,
+      ...(fixedPairChampion !== undefined ? { fixedPairChampion } : {}),
       finalChampion: null,
       earlyTermination,
       completedAt: nowIso,

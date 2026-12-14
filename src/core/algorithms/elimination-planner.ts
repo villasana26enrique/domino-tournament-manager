@@ -15,9 +15,10 @@ import { calculateStandings } from './ranking-calculator.js';
 import { computeParticipationMath } from './round-count-planner.js';
 
 /**
- * Returns the tournament formats available for a given participant count (ADR-008):
- * - "Por rondas (todos juegan hasta el final)" is available ONLY when N is a multiple of 4 (0 byes).
- * - "Clasificatoria con eliminaciones hasta la Final" is ALWAYS available for any N >= 4.
+ * Returns the two current Individual tournament formats:
+ * - "Método suizo — Compañeros rotativos": primary recommended format for any N >= 4.
+ * - "Clasificatoria + eliminación": qualifying cut + exact multiple-of-4 knockouts down to Grand Final.
+ * (Legacy `rounds_all_play` remains supported at engine/service level for historical tournaments.)
  */
 export function getAvailableTournamentFormats(participantCount: number): FormatAvailability[] {
   if (!Number.isInteger(participantCount) || participantCount < 4) {
@@ -27,35 +28,29 @@ export function getAvailableTournamentFormats(participantCount: number): FormatA
   }
 
   const isMultipleOf4 = participantCount % 4 === 0;
-  const lowerMultiple = Math.floor(participantCount / 4) * 4;
-  const upperMultiple = lowerMultiple + 4;
-  const missingForUp = upperMultiple - participantCount;
-  const excessForDown = participantCount - lowerMultiple;
+  const fullTables = Math.floor(participantCount / 4);
+  const remainderByes = participantCount % 4;
 
   return [
     {
-      format: 'rounds_all_play',
-      title: 'Por rondas (todos juegan hasta el final)',
-      available: isMultipleOf4,
-      recommended: isMultipleOf4,
+      format: 'individual_swiss',
+      title: 'Método suizo — Compañeros rotativos',
+      available: true,
+      recommended: true,
       reason: isMultipleOf4
-        ? `Con ${participantCount} jugadores se forman ${
-            participantCount / 4
-          } mesas exactas sin descansos: todos juegan las mismas rondas.`
-        : `Solo disponible para múltiplos de 4 para evitar desventajas por descansos. Con ${participantCount} jugadores sobra${
-            excessForDown === 1 ? '' : 'n'
-          } ${excessForDown} (para ${lowerMultiple}) o falta${
-            missingForUp === 1 ? '' : 'n'
-          } ${missingForUp} (para ${upperMultiple}).`
+        ? `Jornadas progresivas por clasificación con ${fullTables} mesas exactas (0 descansos): compañeros rotativos sin repetir y rivales que pueden repetirse.`
+        : `Jornadas progresivas por clasificación con ${fullTables} mesas y ${remainderByes} ${
+            remainderByes === 1 ? 'descanso rotativo (+1 pt)' : 'descansos rotativos (+1 pt)'
+          }: compañeros rotativos sin repetir y rivales que pueden repetirse.`
     },
     {
       format: 'qualifying_elimination',
-      title: 'Clasificatoria con eliminaciones hasta la Final',
+      title: 'Clasificatoria + eliminación',
       available: true,
-      recommended: !isMultipleOf4,
+      recommended: false,
       reason: isMultipleOf4
-        ? 'Rondas clasificatorias seguidas de eliminatorias exactas (múltiplo de 4) hasta una Gran Final de 4 jugadores.'
-        : `Formato recomendado para ${participantCount} jugadores: clasificatoria corta (con pase libre al azar en R1 para quienes descansen) seguida de eliminatorias exactas sin descansos hasta la Gran Final.`
+        ? '2 rondas clasificatorias seguidas de eliminatorias exactas (múltiplo de 4) hasta una Gran Final de 4 jugadores.'
+        : '2 rondas clasificatorias (con pase libre en R1 para quienes descansen) seguidas de eliminatorias exactas hasta una Gran Final de 4 jugadores.'
     }
   ];
 }

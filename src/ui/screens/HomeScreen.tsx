@@ -271,9 +271,11 @@ export function HomeScreen({
                           ? item.fixedPairsFormat === 'swiss'
                             ? t.home.formatFixedPairsSwiss
                             : t.home.formatFixedPairsRoundRobin
-                          : item.config.format === 'rounds_all_play'
-                            ? t.home.formatRounds
-                            : t.home.formatElimination}
+                          : item.config.format === 'individual_swiss'
+                            ? t.home.formatIndividualSwiss
+                            : item.config.format === 'rounds_all_play'
+                              ? t.home.formatRounds
+                              : t.home.formatElimination}
                       </span>
                     </div>
                   </div>

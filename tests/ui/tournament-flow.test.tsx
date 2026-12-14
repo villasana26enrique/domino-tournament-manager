@@ -43,15 +43,17 @@ describe('Fase 2 UI Flow (TDD — Inicio, Registro, Previsualización y Modalida
     expect(await view.findByText('Vecino 15')).toBeInTheDocument();
     await user.click(view.getByRole('button', { name: /Continuar/i }));
 
-    // 3. Mesas iniciales with 15 players -> Por rondas MUST be disabled, Eliminaciones active
+    // 3. Mesas iniciales with 15 players -> Método suizo & Clasificatoria available (no Por rondas)
     expect(await view.findByRole('heading', { name: /Mesas iniciales/i })).toBeInTheDocument();
-    const roundsOption = view.getByRole('button', { name: /Por rondas/i });
-    expect(roundsOption).toBeDisabled();
+    expect(view.queryByRole('button', { name: /Por rondas/i })).not.toBeInTheDocument();
+    const swissOption15 = view.getByRole('button', { name: /Método suizo/i });
+    expect(swissOption15).toBeEnabled();
+    await user.click(view.getByRole('button', { name: /Clasificatoria/i }));
     expect(view.getAllByText(/Clasificatoria 1/i).length).toBeGreaterThan(0);
     await user.click(view.getByText(/Reglamento oficial/i));
     expect(view.getByText(/sin muerte súbita/i)).toBeInTheDocument();
 
-    // 4. Return to registration, add player #16 -> Por rondas becomes enabled!
+    // 4. Return to registration, add player #16 -> select Método suizo (0 byes)
     await user.click(view.getByRole('button', { name: /Editar jugadores/i }));
     const singleInput = await view.findByLabelText(/Nombre del jugador/i);
     await user.type(singleInput, 'Vecino 16');
@@ -59,9 +61,9 @@ describe('Fase 2 UI Flow (TDD — Inicio, Registro, Previsualización y Modalida
     expect(await view.findByText('Vecino 16')).toBeInTheDocument();
 
     await user.click(view.getByRole('button', { name: /Continuar/i }));
-    const enabledRoundsOption = await view.findByRole('button', { name: /Por rondas/i });
-    expect(enabledRoundsOption).not.toBeDisabled();
-    await user.click(enabledRoundsOption);
+    const swissOption16 = await view.findByRole('button', { name: /Método suizo/i });
+    expect(swissOption16).toBeEnabled();
+    await user.click(swissOption16);
 
     // 5. Confirm and start tournament
     await user.click(view.getByRole('button', { name: /Comenzar torneo/i }));

@@ -46,6 +46,7 @@ export const en = {
     emptyDescription:
       'Enter a name above and click “Create tournament” to register players.',
     participantsCount: (n: number) => `${n} participants`,
+    formatIndividualSwiss: 'Swiss System',
     formatRounds: 'Fixed Rounds',
     formatElimination: 'Qualifying + Knockouts',
     deleteAria: (name: string) => `Delete ${name}`,
@@ -264,6 +265,8 @@ export const en = {
     swissEarlyTitle: 'Proven mathematical pairing block',
     swissEarlyBody:
       'No valid pairing exists without repeating opponents. As an exceptional measure, you may finish the tournament with current results.',
+    individualSwissEarlyBody:
+      'No valid pairing exists without repeating partners. As an exceptional measure, you may finish the tournament with current results.',
     swissEarlyAction: 'Finish tournament with current results',
     swissEarlyConfirmTitle: 'Confirm early tournament finish?',
     swissEarlyConfirmAction: 'Confirm early finish',
@@ -341,9 +344,12 @@ export const en = {
       `${pairs} pairs · ${cycles} ${cycles === 1 ? 'round' : 'rounds'}`,
     fixedPairsSwissSummary: (pairs: number, cycles: number) =>
       `${pairs} pairs · ${cycles} Swiss ${cycles === 1 ? 'round' : 'rounds'}`,
+    individualSwissSummary: (players: number, cycles: number) =>
+      `${players} players · ${cycles} Swiss ${cycles === 1 ? 'round' : 'rounds'}`,
     earlyTerminationBanner: (completed: number, planned: number) =>
-      `Early termination (${completed} of ${planned} planned rounds): closed after proven pairing impossibility without repeating opponents.`,
+      `Early termination (${completed} of ${planned} planned rounds): closed after proven mathematical impossibility.`,
     individualChampion: 'Individual Champion',
+    coChampionsIndividualHeading: '🏆 1st Place Tie · Co-Champions',
     championRecord: (num: number, w: number, d: number, l: number, diff: string) =>
       `#${num} · ${w}W - ${d}D - ${l}L · Diff ${diff} pts`,
     winningPairTitle: (a: number, b: number) => `Grand Final Winning Pair (${a} - ${b})`,
@@ -390,6 +396,9 @@ export const en = {
     subtitle: 'Clear guide to currently available tournament formats and planned club expansions.',
     implementedHeading: 'Available now',
     availableBadge: 'Available',
+    individualSwissTitle: 'Individual Rotating Pairs — Swiss System',
+    individualSwissDesc:
+      'Available for any player count from 4 upward (tested up to 200+). Each player keeps an individual record, rotates partners every round without repeating while mathematically possible, and faces similar standings (repeat opponents allowed).',
     roundsTitle: 'Individual Rotating Pairs — Fixed Rounds',
     roundsDesc:
       'Best when player count is a multiple of 4 (8, 12, 16, 20, 24...). Every player plays the exact same number of rounds with 0 byes and no eliminations, rotating partners each round.',

@@ -94,6 +94,87 @@ export function PreviewScreen({
     locale
   );
 
+  const renderPhysicalTablesControl = (matchesPerCycleRaw: number) => {
+    const matchesPerCycle = Math.max(1, matchesPerCycleRaw);
+    const isCustomTables = customTablesMode || plan.config.maxPhysicalTables !== null;
+    const effectiveTables =
+      plan.config.maxPhysicalTables !== null
+        ? Math.max(1, Math.min(matchesPerCycle, plan.config.maxPhysicalTables))
+        : matchesPerCycle;
+    const turnsInCycle = Math.ceil(matchesPerCycle / effectiveTables);
+
+    return (
+      <div className="space-y-1.5 text-xs font-medium text-stone-600">
+        <label className="block space-y-1">
+          <span>{t.preview.maxTablesLabel}</span>
+          <select
+            aria-label={t.preview.maxTablesLabel}
+            value={isCustomTables ? 'custom' : 'unlimited'}
+            onChange={(e) => {
+              if (e.target.value === 'unlimited') {
+                setCustomTablesMode(false);
+                void onUpdateConfig({ maxPhysicalTables: null });
+              } else {
+                const initialVal = Math.max(
+                  1,
+                  Math.min(matchesPerCycle, Math.ceil(matchesPerCycle / 2))
+                );
+                setCustomTablesMode(true);
+                setCustomTablesDraft(String(initialVal));
+                void onUpdateConfig({ maxPhysicalTables: initialVal });
+              }
+            }}
+            className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900"
+          >
+            <option value="unlimited">{t.preview.maxTablesUnlimited}</option>
+            <option value="custom">{t.preview.maxTablesCustomOption}</option>
+          </select>
+        </label>
+
+        {isCustomTables && (
+          <div className="space-y-1">
+            <input
+              type="number"
+              inputMode="numeric"
+              min={1}
+              max={500}
+              aria-label={t.preview.maxTablesCountLabel}
+              value={customTablesDraft}
+              onChange={(e) => {
+                const raw = e.target.value;
+                setCustomTablesDraft(raw);
+                const trimmed = raw.trim();
+                if (/^\d+$/.test(trimmed)) {
+                  const parsed = Number(trimmed);
+                  if (parsed >= 1 && parsed <= 500) {
+                    void onUpdateConfig({ maxPhysicalTables: parsed });
+                  }
+                }
+              }}
+              onBlur={() => {
+                const parsed = Number(customTablesDraft.trim());
+                if (
+                  !customTablesDraft.trim() ||
+                  !Number.isInteger(parsed) ||
+                  parsed < 1 ||
+                  parsed > 500
+                ) {
+                  setCustomTablesDraft(String(plan.config.maxPhysicalTables ?? 1));
+                }
+              }}
+              className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900"
+            />
+            {plan.config.maxPhysicalTables !== null && (
+              <p className="text-[11px] font-normal text-stone-500">
+                {t.preview.maxTablesTurnsHint(effectiveTables, turnsInCycle)}
+              </p>
+            )}
+          </div>
+        )}
+      </div>
+    );
+  };
+
   if (plan.modality === 'fixed_pairs') {
     const fixedPairs = plan.fixedPairs ?? tournament.fixedPairs ?? [];
     const pairById = new Map(fixedPairs.map((pair) => [pair.id, pair]));
@@ -388,86 +469,7 @@ export function PreviewScreen({
                   </select>
                 </label>
 
-                {(() => {
-                  const matchesPerCycle = Math.max(1, Math.floor(fixedPairs.length / 2));
-                  const isCustomTables = customTablesMode || plan.config.maxPhysicalTables !== null;
-                  const effectiveTables =
-                    plan.config.maxPhysicalTables !== null
-                      ? Math.max(1, Math.min(matchesPerCycle, plan.config.maxPhysicalTables))
-                      : matchesPerCycle;
-                  const turnsInCycle = Math.ceil(matchesPerCycle / effectiveTables);
-
-                  return (
-                    <div className="space-y-1.5 text-xs font-medium text-stone-600">
-                      <label className="block space-y-1">
-                        <span>{t.preview.maxTablesLabel}</span>
-                        <select
-                          aria-label={t.preview.maxTablesLabel}
-                          value={isCustomTables ? 'custom' : 'unlimited'}
-                          onChange={(e) => {
-                            if (e.target.value === 'unlimited') {
-                              setCustomTablesMode(false);
-                              void onUpdateConfig({ maxPhysicalTables: null });
-                            } else {
-                              const initialVal = Math.max(
-                                1,
-                                Math.min(matchesPerCycle, Math.ceil(matchesPerCycle / 2))
-                              );
-                              setCustomTablesMode(true);
-                              setCustomTablesDraft(String(initialVal));
-                              void onUpdateConfig({ maxPhysicalTables: initialVal });
-                            }
-                          }}
-                          className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900"
-                        >
-                          <option value="unlimited">{t.preview.maxTablesUnlimited}</option>
-                          <option value="custom">{t.preview.maxTablesCustomOption}</option>
-                        </select>
-                      </label>
-
-                      {isCustomTables && (
-                        <div className="space-y-1">
-                          <input
-                            type="number"
-                            inputMode="numeric"
-                            min={1}
-                            max={500}
-                            aria-label={t.preview.maxTablesCountLabel}
-                            value={customTablesDraft}
-                            onChange={(e) => {
-                              const raw = e.target.value;
-                              setCustomTablesDraft(raw);
-                              const trimmed = raw.trim();
-                              if (/^\d+$/.test(trimmed)) {
-                                const parsed = Number(trimmed);
-                                if (parsed >= 1 && parsed <= 500) {
-                                  void onUpdateConfig({ maxPhysicalTables: parsed });
-                                }
-                              }
-                            }}
-                            onBlur={() => {
-                              const parsed = Number(customTablesDraft.trim());
-                              if (
-                                !customTablesDraft.trim() ||
-                                !Number.isInteger(parsed) ||
-                                parsed < 1 ||
-                                parsed > 500
-                              ) {
-                                setCustomTablesDraft(String(plan.config.maxPhysicalTables ?? 1));
-                              }
-                            }}
-                            className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900"
-                          />
-                          {plan.config.maxPhysicalTables !== null && (
-                            <p className="text-[11px] font-normal text-stone-500">
-                              {t.preview.maxTablesTurnsHint(effectiveTables, turnsInCycle)}
-                            </p>
-                          )}
-                        </div>
-                      )}
-                    </div>
-                  );
-                })()}
+                {renderPhysicalTablesControl(Math.floor(fixedPairs.length / 2))}
 
                 <label className="space-y-1 text-xs font-medium text-stone-600">
                   <span>{t.preview.finalTieBreakerLabel}</span>
@@ -640,7 +642,16 @@ export function PreviewScreen({
     );
   }
 
-  const firstStageName = localizeStageName(plan.firstRoundPreview.stageName ?? 'Ronda 1', locale);
+  const indSwissRoundChoices = plan.swissRoundsRange
+    ? Array.from(
+        { length: plan.swissRoundsRange.max - plan.swissRoundsRange.min + 1 },
+        (_, idx) => plan.swissRoundsRange!.min + idx
+      )
+    : [];
+  const firstStageName = localizeStageName(
+    plan.firstRoundPreview.stageName ?? (plan.format === 'individual_swiss' ? 'Jornada 1' : 'Ronda 1'),
+    locale
+  );
 
   return (
     <div className="space-y-4 pb-24 sm:space-y-6 sm:pb-0">
@@ -697,6 +708,7 @@ export function PreviewScreen({
                 key={option.format}
                 type="button"
                 disabled={!option.available || busy}
+                aria-pressed={selected}
                 onClick={() => void handleSelectFormat(option.format)}
                 className={`flex flex-col items-start rounded-2xl border p-3.5 text-left transition ${
                   selected
@@ -717,7 +729,13 @@ export function PreviewScreen({
                     <span className="rounded-full bg-stone-200 px-2 py-0.5 text-[11px] font-medium text-stone-600">
                       {t.preview.requiresMultipleOf4}
                     </span>
-                  ) : null}
+                  ) : (
+                    option.recommended && (
+                      <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-900">
+                        {t.preview.recommendedBadge}
+                      </span>
+                    )
+                  )}
                 </div>
                 <p className="mt-1 text-xs leading-snug text-stone-600">{option.reason}</p>
               </button>
@@ -755,7 +773,16 @@ export function PreviewScreen({
             <Trophy className="h-3 w-3 text-amber-600" />
             {t.preview.totalRounds}
           </p>
-          <p className="mt-0.5 text-lg font-bold text-stone-900">{plan.selectedRounds}</p>
+          <p className="mt-0.5 text-lg font-bold text-stone-900">
+            {plan.format === 'individual_swiss'
+              ? plan.logicalRoundsCount ?? plan.selectedRounds
+              : plan.selectedRounds}
+          </p>
+          {plan.format === 'individual_swiss' && (
+            <p className="text-[11px] text-stone-500">
+              {t.preview.swissSummaryDetail(plan.selectedRounds, plan.totalMatches ?? 0)}
+            </p>
+          )}
         </div>
 
         <div className="rounded-xl border border-stone-200 bg-white px-3 py-2.5">
@@ -905,6 +932,48 @@ export function PreviewScreen({
                   ))}
                 </select>
               </label>
+
+              {plan.format === 'individual_swiss' && plan.swissRoundsRange && indSwissRoundChoices.length > 0 && (
+                <label className="space-y-1 text-xs font-medium text-stone-600">
+                  <span>{t.preview.swissRoundsCountLabel}</span>
+                  <select
+                    aria-label={t.preview.swissRoundsCountLabel}
+                    value={plan.logicalRoundsCount ?? plan.swissRoundsRange.recommended}
+                    onChange={(e) => void onUpdateConfig({}, Number(e.target.value))}
+                    className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900"
+                  >
+                    {indSwissRoundChoices.map((roundsCount) => (
+                      <option key={roundsCount} value={roundsCount}>
+                        {t.preview.swissRoundsOption(
+                          roundsCount,
+                          roundsCount === plan.swissRoundsRange!.recommended
+                        )}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
+
+              {plan.format === 'individual_swiss' &&
+                renderPhysicalTablesControl(Math.floor(plan.participantCount / 4))}
+
+              {plan.format === 'individual_swiss' && (
+                <label className="space-y-1 text-xs font-medium text-stone-600">
+                  <span>{t.preview.finalTieBreakerLabel}</span>
+                  <select
+                    value={plan.config.finalTieBreaker}
+                    onChange={(e) =>
+                      void onUpdateConfig({
+                        finalTieBreaker: e.target.value as TournamentConfig['finalTieBreaker']
+                      })
+                    }
+                    className="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900"
+                  >
+                    <option value="shared_title">{t.preview.tieBreakerSharedTitle}</option>
+                    <option value="playoff_match">{t.preview.tieBreakerPlayoff}</option>
+                  </select>
+                </label>
+              )}
 
               {plan.format === 'rounds_all_play' && (
                 <label className="space-y-1 text-xs font-medium text-stone-600">

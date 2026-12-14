@@ -6,7 +6,7 @@ export type PairFormationMode = 'manual' | 'random_draw';
 
 export type FixedPairsFormat = 'round_robin' | 'swiss' | 'single_elimination';
 
-export type TournamentFormat = 'rounds_all_play' | 'qualifying_elimination';
+export type TournamentFormat = 'individual_swiss' | 'rounds_all_play' | 'qualifying_elimination';
 
 export type RoundPhase = 'regular' | 'qualifying' | 'elimination' | 'final';
 
@@ -56,7 +56,7 @@ export interface TournamentConfig {
 }
 
 export const DEFAULT_TOURNAMENT_CONFIG: TournamentConfig = {
-  format: 'rounds_all_play',
+  format: 'individual_swiss',
   targetScore: 100,
   roundDurationSeconds: 1500,
   warningBeforeEndSeconds: 120,
@@ -339,6 +339,7 @@ export interface TournamentPlan {
   totalMatches?: number;
   logicalRoundsCount?: number;
   fixedPairsSchedule?: GeneratedRound[];
+  scheduledRounds?: GeneratedRound[];
   format: TournamentFormat;
   config: TournamentConfig;
   availableFormats: FormatAvailability[];

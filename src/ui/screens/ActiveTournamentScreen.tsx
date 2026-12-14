@@ -104,6 +104,8 @@ export function ActiveTournamentScreen({
 
   const isFixedPairs = getTournamentModality(tournament) === 'fixed_pairs';
   const isSwiss = isFixedPairs && tournament.fixedPairsFormat === 'swiss';
+  const isIndividualSwiss = !isFixedPairs && tournament.config.format === 'individual_swiss';
+  const isProgressiveSwiss = isSwiss || isIndividualSwiss;
 
   useEffect(() => {
     if (!swissPairingBlocked) {
@@ -456,7 +458,7 @@ export function ActiveTournamentScreen({
           )}
 
           {/* Same-jornada completed turns (allows correction before next jornada is generated) */}
-          {isSwiss &&
+          {isProgressiveSwiss &&
             (() => {
               const currentCycle = currentRound.cycleNumber ?? currentRound.roundNumber;
               const earlierTurnsInCycle = tournament.rounds.filter(
@@ -508,14 +510,16 @@ export function ActiveTournamentScreen({
             })()}
 
           {/* Exceptional Early Termination on Proven Mathematical Impossibility */}
-          {isSwiss && swissPairingBlocked && onFinalizeSwissEarly && (
+          {isProgressiveSwiss && swissPairingBlocked && onFinalizeSwissEarly && (
             <div className="rounded-2xl border border-amber-300 bg-amber-50 p-4 text-xs text-amber-950">
               <div className="flex items-start gap-2.5">
                 <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
                 <div className="min-w-0 flex-1 space-y-2.5">
                   <div>
                     <p className="font-bold">{t.active.swissEarlyTitle}</p>
-                    <p className="mt-0.5 leading-relaxed text-amber-900">{t.active.swissEarlyBody}</p>
+                    <p className="mt-0.5 leading-relaxed text-amber-900">
+                      {isIndividualSwiss ? t.active.individualSwissEarlyBody : t.active.swissEarlyBody}
+                    </p>
                   </div>
 
                   {!confirmEarlyOpen ? (

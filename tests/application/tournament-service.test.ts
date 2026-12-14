@@ -69,20 +69,20 @@ describe('TournamentService (TDD — Application Layer)', () => {
     ]);
   });
 
-  it('previews automatically using qualifying_elimination for non-multiples of 4 (e.g. 15) and blocks rounds_all_play', async () => {
+  it('previews automatically using individual_swiss for non-multiples of 4 (e.g. 15) while still rejecting strict rounds_all_play', async () => {
     const draft = await service.createDraft('Torneo 15 Vecinos');
     const names = Array.from({ length: 15 }, (_, i) => `Vecino ${i + 1}`).join('\n');
     await service.addParticipantsBulk(draft.id, names);
 
     const preview = await service.previewTournament(draft.id);
-    expect(preview.format).toBe('qualifying_elimination');
+    expect(preview.format).toBe('individual_swiss');
     expect(preview.participantCount).toBe(15);
     expect(preview.tablesPerRound).toBe(3);
     expect(preview.byesPerRound).toBe(3);
-    expect(preview.availableFormats.find((f) => f.format === 'rounds_all_play')!.available).toBe(
-      false
-    );
-    expect(preview.eliminationStages).toHaveLength(4); // Clasif 1, Clasif 2, Semi 8, Final 4
+    expect(preview.availableFormats.map((f) => f.format)).toEqual([
+      'individual_swiss',
+      'qualifying_elimination'
+    ]);
 
     await expect(
       service.updateConfig(draft.id, { format: 'rounds_all_play' }).then(() =>

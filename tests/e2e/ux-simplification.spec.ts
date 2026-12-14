@@ -109,7 +109,7 @@ test.describe('UX Simplification Audit & Mobile Flow (375x812 & 1280x812)', () =
 
     // 4. Active round -> start clock manually
     await startTournamentBtn.click();
-    await expect(page.getByText(/Ronda 1 de/i)).toBeVisible();
+    await expect(page.getByText(/Jornada 1 de 3/i)).toBeVisible();
     await expect(page.getByText(/Ronda 1 \(Ronda 1/i)).toHaveCount(0);
     await expect(page.getByText('Reglamento oficial congelado')).toHaveCount(0);
     const startClockBtn = page.getByRole('button', { name: 'Iniciar reloj', exact: true });
@@ -176,7 +176,7 @@ test.describe('UX Simplification Audit & Mobile Flow (375x812 & 1280x812)', () =
 
     // Advance to Round 2 -> verify clock starts STOPPED (organizer must press Iniciar reloj)
     await nextRoundBtn.click();
-    await expect(page.getByText(/Ronda 2 de/i)).toBeVisible();
+    await expect(page.getByText(/Jornada 2 de 3/i)).toBeVisible();
     await expect(page.getByRole('button', { name: 'Iniciar reloj', exact: true })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Pausar', exact: true })).toHaveCount(0);
   });

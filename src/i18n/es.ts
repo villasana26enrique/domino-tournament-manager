@@ -48,6 +48,7 @@ export const es: Translations = {
     emptyDescription:
       'Escribe un nombre arriba y presiona “Crear torneo” para registrar a los participantes.',
     participantsCount: (n: number) => `${n} participantes`,
+    formatIndividualSwiss: 'Sistema suizo',
     formatRounds: 'Por rondas',
     formatElimination: 'Clasificatoria + Eliminaciones',
     deleteAria: (name: string) => `Eliminar ${name}`,
@@ -267,6 +268,8 @@ export const es: Translations = {
     swissEarlyTitle: 'Imposibilidad matemática demostrada',
     swissEarlyBody:
       'No existe ningún cruce válido sin repetir rivales. Como recurso excepcional, puedes cerrar el torneo con los resultados actuales.',
+    individualSwissEarlyBody:
+      'No existe ningún cruce válido sin repetir compañeros. Como recurso excepcional, puedes cerrar el torneo con los resultados actuales.',
     swissEarlyAction: 'Finalizar torneo con resultados actuales',
     swissEarlyConfirmTitle: '¿Confirmar cierre anticipado del torneo?',
     swissEarlyConfirmAction: 'Confirmar cierre anticipado',
@@ -344,9 +347,12 @@ export const es: Translations = {
       `${pairs} parejas · ${cycles} ${cycles === 1 ? 'jornada' : 'jornadas'}`,
     fixedPairsSwissSummary: (pairs: number, cycles: number) =>
       `${pairs} parejas · ${cycles} ${cycles === 1 ? 'jornada suiza' : 'jornadas suizas'}`,
+    individualSwissSummary: (players: number, cycles: number) =>
+      `${players} jugadores · ${cycles} ${cycles === 1 ? 'jornada suiza' : 'jornadas suizas'}`,
     earlyTerminationBanner: (completed: number, planned: number) =>
-      `Finalización anticipada (${completed} de ${planned} jornadas previstas): cerrado por imposibilidad matemática demostrada sin repetir rivales.`,
+      `Finalización anticipada (${completed} de ${planned} jornadas previstas): cerrado por imposibilidad matemática demostrada.`,
     individualChampion: 'Campeón Individual',
+    coChampionsIndividualHeading: '🏆 Empate en 1.º puesto',
     championRecord: (num: number, w: number, d: number, l: number, diff: string) =>
       `#${num} · ${w}V - ${d}E - ${l}D · Diferencia ${diff} pts`,
     winningPairTitle: (a: number, b: number) => `Pareja Ganadora de la Final (${a} - ${b})`,
@@ -394,6 +400,9 @@ export const es: Translations = {
       'Guía clara de los formatos disponibles en esta versión y de las modalidades previstas para futuras versiones.',
     implementedHeading: 'Disponible ahora',
     availableBadge: 'Disponible',
+    individualSwissTitle: 'Individual con parejas rotativas — Método suizo',
+    individualSwissDesc:
+      'Disponible para cualquier cantidad desde 4 jugadores (hasta 200+). Cada jugador conserva su historial individual, cambia de compañero en cada jornada sin repetir (mientras sea posible) y enfrenta a rivales de récord similar (pudiendo repetir rivales).',
     roundsTitle: 'Individual con parejas rotativas — Por rondas',
     roundsDesc:
       'Ideal cuando la cantidad de jugadores es múltiplo de 4 (8, 12, 16, 20, 24...). Todos disputan exactamente las mismas rondas con 0 descansos y sin eliminaciones, rotando de compañero en cada ronda.',

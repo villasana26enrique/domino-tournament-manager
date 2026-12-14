@@ -6,6 +6,7 @@ use std::time::Duration;
 use thiserror::Error;
 
 const MIGRATION_001: &str = include_str!("../../migrations/001_initial.sql");
+const MIGRATION_002: &str = include_str!("../../migrations/002_individual_swiss_format.sql");
 
 #[derive(Debug, Error)]
 pub enum DbError {
@@ -119,6 +120,30 @@ impl Database {
                 [],
             )?;
             tx.commit()?;
+        }
+
+        let applied_v2: Option<i64> = conn
+            .query_row(
+                "SELECT version FROM schema_migrations WHERE version = 2",
+                [],
+                |row| row.get(0),
+            )
+            .optional()?;
+
+        if applied_v2.is_none() {
+            conn.execute_batch("PRAGMA foreign_keys = OFF;")?;
+            let migration_result = (|| -> Result<(), DbError> {
+                let tx = conn.transaction()?;
+                tx.execute_batch(MIGRATION_002)?;
+                tx.execute(
+                    "INSERT INTO schema_migrations (version, applied_at) VALUES (2, datetime('now'))",
+                    [],
+                )?;
+                tx.commit()?;
+                Ok(())
+            })();
+            conn.execute_batch("PRAGMA foreign_keys = ON;")?;
+            migration_result?;
         }
 
         Ok(())
@@ -685,5 +710,88 @@ mod tests {
             }
             other => panic!("Expected exactly 1 winner and 1 StorageConflict, got: {other:?}"),
         }
+    }
+
+    #[test]
+    fn saves_and_reloads_individual_swiss_format() {
+        let dir = tempdir().unwrap();
+        let db = Database::open(dir.path().join("swiss_ind.db")).unwrap();
+
+        let mut trn = sample_envelope("trn-ind-sw", "in_progress");
+        trn.config.format = "individual_swiss".to_string();
+        trn.config.scheduling_mode = "hybrid_competitive".to_string();
+        trn.payload_json = r#"{"id":"trn-ind-sw","config":{"format":"individual_swiss"}}"#.to_string();
+        db.save_tournament(&trn).unwrap();
+
+        let loaded = db.get_tournament_payload("trn-ind-sw").unwrap().unwrap();
+        assert!(loaded.contains("\"format\":\"individual_swiss\""));
+
+        let conn = db.conn.lock().unwrap();
+        let stored_format: String = conn
+            .query_row(
+                "SELECT format FROM tournaments WHERE id = 'trn-ind-sw'",
+                [],
+                |row| row.get(0),
+            )
+            .unwrap();
+        assert_eq!(stored_format, "individual_swiss");
+    }
+
+    #[test]
+    fn migrates_v1_database_with_existing_data_to_v2_and_allows_individual_swiss() {
+        let dir = tempdir().unwrap();
+        let db_path = dir.path().join("legacy_v1.db");
+
+        {
+            let conn = Connection::open(&db_path).unwrap();
+            conn.execute_batch(
+                "PRAGMA foreign_keys = ON;
+                 CREATE TABLE schema_migrations (version INTEGER PRIMARY KEY, applied_at TEXT NOT NULL);",
+            )
+            .unwrap();
+            conn.execute_batch(MIGRATION_001).unwrap();
+            conn.execute(
+                "INSERT INTO schema_migrations (version, applied_at) VALUES (1, datetime('now'))",
+                [],
+            )
+            .unwrap();
+            conn.execute(
+                "INSERT INTO tournaments (id, name, modality, format, scheduling_mode, status, seed, planned_rounds, current_round_number, payload_json, created_at, updated_at)
+                 VALUES ('trn-v1', 'Legacy V1', 'individual_rotating_pairs', 'rounds_all_play', 'hybrid_competitive', 'completed', 's1', 5, 5, '{}', '2026-12-01T10:00:00Z', '2026-12-01T12:00:00Z')",
+                [],
+            )
+            .unwrap();
+            conn.execute(
+                "INSERT INTO tournament_configurations (tournament_id, ranking_mode) VALUES ('trn-v1', 'equal_games')",
+                [],
+            )
+            .unwrap();
+        }
+
+        let db = Database::open(&db_path).unwrap();
+
+        // Existing v1 row and child config remain intact and foreign_key_check is clean
+        assert_eq!(db.get_tournament_payload("trn-v1").unwrap().as_deref(), Some("{}"));
+        {
+            let conn = db.conn.lock().unwrap();
+            let fk_errors: i64 = conn
+                .query_row("SELECT COUNT(*) FROM pragma_foreign_key_check", [], |row| row.get(0))
+                .unwrap();
+            assert_eq!(fk_errors, 0);
+            let v2_applied: i64 = conn
+                .query_row("SELECT version FROM schema_migrations WHERE version = 2", [], |row| row.get(0))
+                .unwrap();
+            assert_eq!(v2_applied, 2);
+        }
+
+        // Now saving an individual_swiss record works on migrated DB
+        let mut trn_sw = sample_envelope("trn-v2-sw", "in_progress");
+        trn_sw.config.format = "individual_swiss".to_string();
+        trn_sw.payload_json = r#"{"id":"trn-v2-sw","format":"individual_swiss"}"#.to_string();
+        db.save_tournament(&trn_sw).unwrap();
+        assert_eq!(
+            db.get_tournament_payload("trn-v2-sw").unwrap().as_deref(),
+            Some(r#"{"id":"trn-v2-sw","format":"individual_swiss"}"#)
+        );
     }
 }

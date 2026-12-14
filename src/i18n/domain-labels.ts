@@ -24,8 +24,10 @@ export interface RoundCycleMeta {
 export function resolveRoundCycleMeta(
   tournament: Pick<
     TournamentRecord,
+    | 'modality'
     | 'fixedPairsFormat'
     | 'fixedPairs'
+    | 'participants'
     | 'overrideRounds'
     | 'ruleSnapshot'
     | 'rounds'
@@ -36,11 +38,13 @@ export function resolveRoundCycleMeta(
 ): RoundCycleMeta | null {
   if (round.cycleNumber === undefined) return null;
 
+  const isIndividualSwiss =
+    tournament.modality !== 'fixed_pairs' && tournament.config?.format === 'individual_swiss';
   const snapshotCycles = tournament.ruleSnapshot?.parameters.logicalRoundsCount;
   let totalCycles: number;
   if (snapshotCycles !== undefined && Number.isInteger(snapshotCycles) && snapshotCycles > 0) {
     totalCycles = snapshotCycles;
-  } else if (tournament.fixedPairsFormat === 'swiss') {
+  } else if (tournament.fixedPairsFormat === 'swiss' || isIndividualSwiss) {
     const maxSeenCycle = Math.max(
       round.cycleNumber,
       ...tournament.rounds.map((r) => r.cycleNumber ?? 1)
@@ -58,7 +62,12 @@ export function resolveRoundCycleMeta(
     (r) => r.cycleNumber === round.cycleNumber
   ).length;
   const activePairsCount = (tournament.fixedPairs ?? []).filter((p) => p.status === 'active').length;
-  const matchesPerCycle = Math.floor(activePairsCount / 2);
+  const activePlayersCount = (tournament.participants ?? []).filter(
+    (p) => p.status === 'active'
+  ).length;
+  const matchesPerCycle = isIndividualSwiss
+    ? Math.floor(activePlayersCount / 4)
+    : Math.floor(activePairsCount / 2);
   const maxTables = tournament.config?.maxPhysicalTables ?? null;
   const computedTurnsFromConfig =
     matchesPerCycle > 0 && maxTables !== null
@@ -94,8 +103,10 @@ export function formatCycleTurnProgress(meta: RoundCycleMeta, locale: Locale): s
 export function formatActiveRoundProgress(
   tournament: Pick<
     TournamentRecord,
+    | 'modality'
     | 'fixedPairsFormat'
     | 'fixedPairs'
+    | 'participants'
     | 'overrideRounds'
     | 'ruleSnapshot'
     | 'rounds'
@@ -204,6 +215,21 @@ export function localizeFormatAvailability(
   const upperMultiple = lowerMultiple + 4;
   const missingForUp = upperMultiple - participantCount;
   const excessForDown = participantCount - lowerMultiple;
+
+  const fullTables = Math.floor(participantCount / 4);
+  const remainderByes = participantCount % 4;
+
+  if (option.format === 'individual_swiss') {
+    return {
+      ...option,
+      title: 'Swiss System — Rotating Partners',
+      reason: isMultipleOf4
+        ? `Progressive standings-based rounds across ${fullTables} exact tables (0 byes): rotating partners without repeating and opponents allowed to repeat.`
+        : `Progressive standings-based rounds across ${fullTables} tables and ${remainderByes} rotating ${
+            remainderByes === 1 ? 'bye (+1 pt)' : 'byes (+1 pt)'
+          }: rotating partners without repeating and opponents allowed to repeat.`
+    };
+  }
 
   if (option.format === 'rounds_all_play') {
     return {
@@ -321,7 +347,21 @@ export function localizeRulesDocument(
     warnings: []
   };
 
-  return generateTournamentRules(syntheticPlan, config, eliminationStages, locale);
+  const meta =
+    snapshot.format === 'individual_swiss'
+      ? {
+          ...(p.logicalRoundsCount !== undefined ? { logicalRoundsCount: p.logicalRoundsCount } : {}),
+          ...(p.totalMatches !== undefined ? { totalMatches: p.totalMatches } : {})
+        }
+      : undefined;
+
+  return generateTournamentRules(
+    syntheticPlan,
+    { ...config, format: snapshot.format },
+    eliminationStages,
+    locale,
+    meta
+  );
 }
 
 export function localizePinError(err: string | null, locale: Locale): string | null {

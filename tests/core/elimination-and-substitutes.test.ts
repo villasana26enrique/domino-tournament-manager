@@ -16,14 +16,17 @@ import {
 } from '../../src/core/index.js';
 
 describe('Format Eligibility & Qualifying Elimination (ADR-008)', () => {
-  it('enables rounds_all_play ONLY for multiples of 4 and always enables qualifying_elimination', () => {
+  it('exposes individual_swiss and qualifying_elimination as available formats for N >= 4', () => {
     for (let n = 4; n <= 40; n++) {
       const formats = getAvailableTournamentFormats(n);
-      const roundsFormat = formats.find((f) => f.format === 'rounds_all_play')!;
+      const swissFormat = formats.find((f) => f.format === 'individual_swiss')!;
       const elimFormat = formats.find((f) => f.format === 'qualifying_elimination')!;
 
-      expect(roundsFormat.available, `rounds_all_play for N=${n}`).toBe(n % 4 === 0);
+      expect(formats.map((f) => f.format)).toEqual(['individual_swiss', 'qualifying_elimination']);
+      expect(swissFormat.available, `individual_swiss for N=${n}`).toBe(true);
+      expect(swissFormat.recommended, `individual_swiss recommended for N=${n}`).toBe(true);
       expect(elimFormat.available, `qualifying_elimination for N=${n}`).toBe(true);
+      expect(elimFormat.recommended, `qualifying_elimination not primary for N=${n}`).toBe(false);
     }
   });
 
