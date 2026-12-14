@@ -46,7 +46,7 @@ test.describe('Domino Tournament Manager — Fixed Pairs Swiss E2E (ES)', () => 
 
     // Play 3 Swiss rounds (5 pairs => 2 tables + 1 bye per round)
     for (let round = 1; round <= 3; round += 1) {
-      await expect(page.getByText(new RegExp(`Jornada ${round}\\s*·`))).toBeVisible();
+      await expect(page.getByText(new RegExp(`Jornada ${round} de 3`))).toBeVisible();
       await page.getByRole('button', { name: 'Iniciar reloj', exact: true }).click();
       await expect(page.getByRole('button', { name: 'Anotar puntos', exact: true })).toHaveCount(2);
 
@@ -67,7 +67,7 @@ test.describe('Domino Tournament Manager — Fixed Pairs Swiss E2E (ES)', () => 
 
       if (round < 3) {
         await page.getByRole('button', { name: 'Siguiente ronda', exact: true }).click();
-        await expect(page.getByText(new RegExp(`Jornada ${round + 1}\\s*·`))).toBeVisible();
+        await expect(page.getByText(new RegExp(`Jornada ${round + 1} de 3`))).toBeVisible();
         // Reload after generating Round 2 to prove progressive schedule persists cleanly
         if (round === 1) {
           await page.reload();
@@ -75,7 +75,7 @@ test.describe('Domino Tournament Manager — Fixed Pairs Swiss E2E (ES)', () => 
           await expect(swissHomeCard).toContainText(/Sistema suizo/i);
           await expect(swissHomeCard).not.toContainText(/Todos contra todos/i);
           await swissHomeCard.getByRole('button', { name: 'Continuar torneo' }).click();
-          await expect(page.getByText(/Jornada 2\s*·/)).toBeVisible();
+          await expect(page.getByText(/Jornada 2 de 3/)).toBeVisible();
         }
       } else {
         await page.getByRole('button', { name: 'Finalizar torneo', exact: true }).click();
