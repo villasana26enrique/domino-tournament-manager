@@ -4,6 +4,27 @@ Este archivo conserva evidencia real y reproducible de cada comando de verificac
 
 ---
 
+## PR-F (Lanzamiento `v1.2.0`) — Rediseño «Club Moderno», capturas actualizadas y mejora SEO en español (TDD estricto)
+
+- **Fecha de ejecución:** 2026-12-14
+- **Rama / PR:** `feat/pr-f-landing-redesign-v1-2` → `main`
+- **Ciclo TDD (Rojo → Verde):**
+  - **Rojo (`27876a9`):** actualización de `tests/infrastructure/release-readiness.test.ts` y `tests/e2e/landing-and-seo.spec.ts` para exigir `v1.2.0` sincronizada en manifiestos/pies de página, nuevo H1 y copy del hero (`Crea y organiza torneos de dominó` / `método suizo o clasificatoria` en ES; `Create & Organize Domino Tournaments` / `Swiss System or knockout tournaments` en EN), títulos transaccionales en buscadores, showcase interactivo (`[data-showcase-tab]`), metadatos `v1.2.0` en `app/index.html` y `0px` de desbordamiento en móvil (`390px`) tanto en modo oscuro como claro (`2/5` pruebas fallando en `release-readiness.test.ts` antes de implementar).
+  - **Verde:** rediseño visual **«Club Moderno»** en `src/marketing/landing.css` (aislado bajo `body.club-landing`, `3.46 kB` gzip) + controlador ligero (`initScrolledHeader` + `initShowcaseTabs` en `src/marketing/landing.ts`, `1.30 kB` gzip), renovación de las `10` capturas reales de la app (`public/screenshots/` y `public/screenshots/es/`), optimización SEO en español en `index.html`, `guia/index.html` (enlace interno natural), `app/index.html`, `vite.config.ts` y `public/sitemap.xml`, manteniendo intactos todos los ganchos PWA/GA4/consentimiento/tema y sincronizando la versión **`1.2.0`** con `npm run version:set -- 1.2.0`.
+- **Verificación completa final:**
+  - `npx tsc --noEmit`: **APROBADO** (`0` errores).
+  - `npm test`: **42/42 archivos, 217/217 pruebas aprobadas**.
+  - `npm run simulate:matrix -- --seeds 1,2,3`: **63 torneos simulados, 0 violaciones de restricciones**.
+  - `npm run audit:scale`:
+    - Individual Suizo (`8–200`): **0 compañeros repetidos**, `maxCycleMs <= 2.9 ms` (`totalMs <= 13.4 ms`, `standingsMs <= 0.48 ms`).
+    - Parejas fijas suizo (`10–100` parejas): **0 rivales repetidos**, `maxCycleMs <= 22.8 ms`, `totalMs <= 98.2 ms`.
+    - PDF Hojas de Mesa (`160` jugadores = `40` hojas en `37.9 ms`; `200` jugadores = `50` hojas en `35.8 ms`).
+  - `npm run build`: **APROBADO** (`tsc --noEmit && vite build`, `landing-*.css` `3.46 kB` gzip + `landing-*.js` `1.30 kB` gzip, PWA `generateSW`, `29` entradas precacheadas).
+  - `npm run test:e2e`: **50 aprobadas, 4 omitidas, 0 fallidas** en Chromium desktop y mobile (incluye `tests/e2e/landing-and-seo.spec.ts` verificando pestañas del showcase y `0px` de desbordamiento a `390px` en oscuro y claro; las 4 omitidas corresponden a `tests/e2e/pro-licensing.spec.ts` por `PRO_MONETIZATION_ENABLED = false`).
+  - `cargo test` (`src-tauri`): sin cambios de código Rust; versión `1.2.0` verificada en el job `rust-sqlite-tests` (`windows-latest`) de GitHub Actions.
+
+---
+
 ## PR-E (Fase 4) — Posicionamiento SEO bilingüe del Método suizo en landings y guías (TDD estricto)
 
 - **Fecha de ejecución:** 2026-12-14
