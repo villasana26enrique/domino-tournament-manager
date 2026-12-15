@@ -16,14 +16,14 @@
         } catch (e) {}
       })();
     </script>
-    <title>How to Organize a Swiss System &amp; Rotating-Pairs Domino Tournament — Guide</title>
+    <title>How to Organize a Swiss System Domino Tournament — Guide</title>
     <meta
       name="description"
-      content="Practical organizer guide for Swiss System fixed-pairs and rotating-pairs domino tournaments: choosing formats, calculating rounds, handling byes, and tie-breaker standings."
+      content="Practical organizer guide for Individual Swiss (rotating partners) and Fixed-Pairs Swiss domino tournaments: round math, physical table shifts, fair byes, tie-breakers, and optional printable table sheets."
     />
     <meta
       name="keywords"
-      content="swiss system domino tournament, swiss pairing for dominoes, rotating pairs domino rules, domino tournament organizer, domino byes schedule, domino standings tiebreaker"
+      content="Swiss System Domino Tournament, Swiss Pairing for Dominoes, Individual Swiss Domino, Fixed Pairs Domino, printable domino table sheets, domino byes schedule, domino tiebreaker"
     />
     <link
       rel="canonical"
@@ -48,11 +48,11 @@
     <meta property="og:site_name" content="Domino Tournament Manager" />
     <meta
       property="og:title"
-      content="How to Organize a Swiss System &amp; Rotating-Pairs Domino Tournament — Guide"
+      content="How to Organize a Swiss System Domino Tournament — Guide"
     />
     <meta
       property="og:description"
-      content="Complete practical guide on fixed-pair Swiss System pairing, rotating-pair tables, round calculations, fair resting byes, and standings tie-breakers for club domino events."
+      content="Complete practical guide covering Individual Swiss (non-repeating rotating partners), Fixed-Pairs Swiss pairing, physical table turns, byes, tie-breakers, and printable table sheets."
     />
     <meta
       property="og:url"
@@ -69,11 +69,11 @@
     <meta name="twitter:card" content="summary_large_image" />
     <meta
       name="twitter:title"
-      content="How to Organize a Swiss System &amp; Rotating-Pairs Domino Tournament — Guide"
+      content="How to Organize a Swiss System Domino Tournament — Guide"
     />
     <meta
       name="twitter:description"
-      content="Practical guide for Swiss pairing, rotating pairs, domino tournament formats, round math, byes, and standings."
+      content="Practical guide for Individual & Fixed-Pairs Swiss domino pairing, physical turns, fair byes, standings, and optional printable table sheets."
     />
     <meta
       name="twitter:image"
@@ -86,8 +86,8 @@
       {
         "@context": "https://schema.org",
         "@type": "Article",
-        "headline": "How to Organize a Swiss System & Rotating-Pairs Domino Tournament",
-        "description": "Practical organizer guide covering fixed-pair Swiss system pairing, rotating pairs, round counts, bye scheduling, and tie-breaker standings.",
+        "headline": "How to Organize a Swiss System Domino Tournament",
+        "description": "Practical organizer guide covering Individual Swiss rotating-partner pairing, Fixed-Pairs Swiss system, physical shifts, fair byes, tie-breakers, and printable A4 table sheets.",
         "inLanguage": "en",
         "author": {
           "@type": "Person",
@@ -218,12 +218,13 @@
         </nav>
 
         <h1 class="text-3xl font-extrabold tracking-tight text-stone-900 sm:text-4xl">
-          How to Organize a Swiss System &amp; Rotating-Pairs Domino Tournament
+          How to Organize a Swiss System Domino Tournament
         </h1>
         <p class="mt-3 text-sm leading-relaxed text-stone-600 sm:text-base">
           Social and club domino tournaments run smoothly when every player stays engaged, tables
-          start on time, and nobody has to argue over pairings or tie-breakers. This guide explains
-          the practical mechanics behind fixed-pair Swiss pairing and individual rotating pairs inside
+          start on time, and pairings, byes, and tie-breakers are transparent from Round 1. Here is
+          how <strong>Individual Swiss System</strong> (rotating partners), <strong>Fixed-Pairs
+          Swiss System</strong>, and <strong>optional printable table sheets</strong> work inside
           Domino Tournament Manager.
         </p>
 
@@ -241,28 +242,38 @@
               </a>
             </li>
             <li>
+              <a href="#individual-swiss-system" class="hover:underline">
+                2. Individual Swiss System (Non-repeating rotating partners)
+              </a>
+            </li>
+            <li>
               <a href="#formats" class="hover:underline">
-                2. Choosing a format: Fixed Rounds vs. Qualifying + Knockouts
+                3. Choosing a format: Swiss System vs. Qualifying + Knockouts
               </a>
             </li>
             <li>
               <a href="#rounds-and-duration" class="hover:underline">
-                3. How rounds and session duration are calculated
+                4. Rounds, physical turns, and duration math
               </a>
             </li>
             <li>
               <a href="#fair-byes" class="hover:underline">
-                4. When byes are needed and how they stay fair
+                5. Sports byes vs. waiting for a physical table turn
               </a>
             </li>
             <li>
               <a href="#scoring-and-tiebreakers" class="hover:underline">
-                5. Scoring, time draws &amp; tie-breaker standings
+                6. Scoring, time draws &amp; tie-breaker standings
               </a>
             </li>
             <li>
               <a href="#swiss-system-pairs" class="hover:underline">
-                6. Fixed-Pairs Swiss System Domino Pairing
+                7. Fixed-Pairs Swiss System Domino Pairing
+              </a>
+            </li>
+            <li>
+              <a href="#printable-table-sheets" class="hover:underline">
+                8. Live assignments &amp; optional printable table sheets
               </a>
             </li>
           </ol>
@@ -290,27 +301,57 @@
         </section>
 
         <section
+          id="individual-swiss-system"
+          class="mt-6 scroll-mt-24 space-y-3 rounded-2xl border border-emerald-200 bg-emerald-50/40 p-6"
+        >
+          <h2 class="text-xl font-bold text-emerald-950">
+            2. Individual Swiss System (Non-repeating rotating partners)
+          </h2>
+          <p class="text-sm leading-relaxed text-stone-700">
+            Our primary individual adaptation works from 4 up to 200+ players (tested with 6 and 7
+            rounds at large club events):
+          </p>
+          <ul class="list-disc space-y-2 pl-5 text-sm leading-relaxed text-stone-700">
+            <li>
+              <strong>Strict zero partner repeats:</strong> The scheduler prohibits teaming up with a
+              previous partner whenever a valid pairing exists.
+            </li>
+            <li>
+              <strong>Repeat opponents allowed:</strong> Unlike Fixed Pairs, facing former
+              opponents in later rounds is allowed when standings remain close, and former rivals
+              may later play as partners.
+            </li>
+            <li>
+              <strong>Clean tie-breakers (no Buchholz):</strong> Match points → Point differential
+              (PF − PA) → Total points scored (PF) → Total wins.
+            </li>
+          </ul>
+        </section>
+
+        <section
           id="formats"
           class="mt-6 scroll-mt-24 space-y-3 rounded-2xl border border-stone-200 bg-white p-6"
         >
           <h2 class="text-xl font-bold text-emerald-950">
-            2. Choosing a format: Fixed Rounds vs. Qualifying + Knockouts
+            3. Choosing a format: Swiss System vs. Qualifying + Knockouts
           </h2>
           <p class="text-sm leading-relaxed text-stone-700">
-            Pick your tournament structure based on headcount and whether your group wants everyone
-            playing until the final buzzer or prefers a bracket rush toward a Grand Final:
+            Pick your format based on whether everyone stays in contention until the end or prefers a
+            knockout bracket:
           </p>
           <ul class="list-disc space-y-2 pl-5 text-sm leading-relaxed text-stone-700">
             <li>
-              <strong>Fixed Rounds (multiples of 4 only: 8, 12, 16, 20, 24+):</strong> Every player
-              competes in all rounds at the same time with zero byes and no eliminations. Best for
-              friendly gatherings where nobody wants to be knocked out early.
+              <strong>Swiss System (Individual &amp; Fixed Pairs):</strong> Recommended default where
+              nobody is eliminated and each new round pairs competitors with similar standings.
             </li>
             <li>
-              <strong>Qualifying + Knockouts (any roster from 4 upward):</strong> Starts with 2
-              qualifying rounds to seed the field, cuts to an exact multiple of 4 (16 → 8 → 4
-              depending on roster size) so knockout tables always have 0 byes, and concludes with a
-              single decisive 4-player Grand Final match.
+              <strong>Qualifying + Knockouts (Individual from 4+ players):</strong> Starts with 2
+              qualifying rounds, cuts to an exact multiple of 4 (16 → 8 → 4) so knockout tables have
+              zero byes, and ends in a 1-match Grand Final.
+            </li>
+            <li>
+              <strong>Round Robin (Fixed Pairs):</strong> Ideal for smaller team counts where every
+              pair plays every other team once.
             </li>
           </ul>
         </section>
@@ -320,24 +361,19 @@
           class="mt-6 scroll-mt-24 space-y-3 rounded-2xl border border-stone-200 bg-white p-6"
         >
           <h2 class="text-xl font-bold text-emerald-950">
-            3. How rounds and session duration are calculated
+            4. Rounds, physical turns, and duration math
           </h2>
           <p class="text-sm leading-relaxed text-stone-700">
-            A typical short club match to 100 points runs comfortably with a <strong>25-minute
-            round timer</strong> (with a 2-minute warning so players know the closing hands are near)
-            plus roughly 4 minutes between rounds for score collection and moving seats.
+            With a <strong>25-minute round clock</strong> (2-minute warning) plus ~4 minutes between
+            rounds, recommended Swiss rounds scale naturally: 3 rounds for 4–8 players, 4–5 rounds
+            for 12–30 players, and 6 or 7 rounds for 80–200+ participant championships.
           </p>
-          <ul class="list-disc space-y-2 pl-5 text-sm leading-relaxed text-stone-700">
-            <li>
-              <strong>Fixed Rounds (8–24 players):</strong> 4 to 5 rounds usually run ~2 to 2.5
-              hours total—enough separation on the leaderboard without exhausting the group.
-            </li>
-            <li>
-              <strong>Qualifying + Knockouts:</strong> 4 players play 3 rounds; 5–8 players play 3
-              rounds (R1, R2 cut to 4, Grand Final); 9–16 players play 4 rounds (R1, R2 cut to 8,
-              Semifinal, Grand Final); 17+ players cut to 16 → 8 → 4 across 5 rounds.
-            </li>
-          </ul>
+          <p class="text-sm leading-relaxed text-stone-700">
+            When physical tables are fewer than concurrent matches (e.g., 3 tables for 20 players),
+            each competitive round automatically splits into consecutive <strong>physical
+            turns</strong> (<em>Round 1 of 5 — Turn 1 of 2</em>). The next round generates only after
+            every turn completes.
+          </p>
         </section>
 
         <section
@@ -345,20 +381,14 @@
           class="mt-6 scroll-mt-24 space-y-3 rounded-2xl border border-stone-200 bg-white p-6"
         >
           <h2 class="text-xl font-bold text-emerald-950">
-            4. When byes are needed and how they stay fair
+            5. Sports byes vs. waiting for a physical table turn
           </h2>
           <p class="text-sm leading-relaxed text-stone-700">
-            Because every domino table seats 4 players, a round can run without byes only when
-            <code>activePlayers</code> is divisible by 4 (or when there is no physical table limit
-            below <code>activePlayers / 4</code>).
-          </p>
-          <p class="text-sm leading-relaxed text-stone-700">
-            For example, with <strong>15 players</strong>, 3 tables seat 12 players and
-            <strong>3 players rest per round</strong>. Fair scheduling tracks cumulative byes per
-            person so nobody rests twice before others rest once (maximum difference of 1 bye), and
-            avoids assigning back-to-back rests whenever enough active players are available. In
-            <em>Qualifying + Knockouts</em>, players resting in Round 1 are prioritized for a
-            qualifying pass or active Round 2 rotation so they are not penalized unfairly.
+            Waiting for Turn 2 because of a physical table limit is <strong>not</strong> a sports
+            bye: every player plays their match in that round. A <strong>competitive bye (+1 match
+            point)</strong> only occurs when the total roster does not divide evenly into full
+            tables (for instance, 2 byes in 30 individual players or 1 bye with an odd count of
+            fixed pairs), rotated equitably with max spread of 1.
           </p>
         </section>
 
@@ -367,7 +397,7 @@
           class="mt-6 scroll-mt-24 space-y-3 rounded-2xl border border-stone-200 bg-white p-6"
         >
           <h2 class="text-xl font-bold text-emerald-950">
-            5. Scoring, time draws &amp; tie-breaker standings
+            6. Scoring, time draws &amp; tie-breaker standings
           </h2>
           <p class="text-sm leading-relaxed text-stone-700">
             Matches play to a <strong>100-point target without artificial capping</strong>: if a
@@ -392,7 +422,7 @@
           class="mt-6 scroll-mt-24 space-y-3 rounded-2xl border border-emerald-200 bg-emerald-50/40 p-6"
         >
           <h2 class="text-xl font-bold text-emerald-950">
-            6. Fixed-Pairs Swiss System Domino Pairing
+            7. Fixed-Pairs Swiss System Domino Pairing
           </h2>
           <p class="text-sm leading-relaxed text-stone-700">
             When partners stay united throughout the tournament (either pre-formed teams or drawn
@@ -412,9 +442,30 @@
             </li>
             <li>
               <strong>Swiss tie-breakers:</strong> Match points → Adjusted Buchholz (opponent
-              strength) → Point differential → Points for (adapted domino rules).
+              strength) → Point differential → Points for (adapted club rules, without claiming
+              federation certification).
             </li>
           </ul>
+        </section>
+
+        <section
+          id="printable-table-sheets"
+          class="mt-6 scroll-mt-24 space-y-3 rounded-2xl border border-stone-200 bg-white p-6"
+        >
+          <h2 class="text-xl font-bold text-emerald-950">
+            8. Live assignments &amp; optional printable table sheets
+          </h2>
+          <p class="text-sm leading-relaxed text-stone-700">
+            During any active round, open <strong>View assignments</strong> to search players by
+            name, roster number, short temporary seat code (<code>12A</code>, <code>24B</code>), or
+            table number, toggling between the active turn and full round.
+          </p>
+          <p class="text-sm leading-relaxed text-stone-700">
+            If your event uses paper table slips, export the offline <strong>Master List
+            PDF</strong> or an <strong>A4 Table Sheets PDF</strong> (one page per table showing
+            confirmed standings prior to that round: <code>W</code>, <code>D</code>, <code>L</code>,
+            <code>Diff</code>). Printing is completely optional.
+          </p>
         </section>
 
         <div class="mt-10 rounded-3xl bg-emerald-900 p-7 text-white shadow-lg sm:flex sm:items-center sm:justify-between sm:gap-6">

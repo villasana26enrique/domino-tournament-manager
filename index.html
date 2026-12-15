@@ -30,14 +30,14 @@
         } catch (e) {}
       })();
     </script>
-    <title>Organizador de torneos de dominó con método suizo y parejas rotativas | Domino Tournament Manager</title>
+    <title>Organiza torneos de dominó con método suizo | Domino Tournament Manager</title>
     <meta
       name="description"
-      content="Organizador gratuito de torneos de dominó con sistema suizo por parejas, todos contra todos y parejas rotativas individuales: generador de mesas, cronómetro, clasificación en vivo y reportes PDF sin internet."
+      content="Organiza torneos de dominó con sistema suizo, individual o por parejas. Genera mesas automáticamente, controla resultados y clasificaciones, y descarga hojas imprimibles. Gratis y sin conexión."
     />
     <meta
       name="keywords"
-      content="metodo suizo de domino, torneo de domino con metodo suizo, sistema suizo de domino, organizador de torneos de domino, parejas rotativas domino, torneo de domino por parejas, generador de mesas de domino"
+      content="método suizo de dominó, torneo de dominó con método suizo, sistema suizo de dominó, organizador de torneos de dominó, aplicación para torneos de dominó, campeonato de dominó individual, torneo de dominó por parejas, generador de mesas de dominó, clasificación de torneos de dominó, hojas de mesa para torneos de dominó"
     />
     <link
       rel="canonical"
@@ -62,11 +62,11 @@
     <meta property="og:site_name" content="Domino Tournament Manager" />
     <meta
       property="og:title"
-      content="Organizador de torneos de dominó con método suizo y parejas rotativas — Domino Tournament Manager"
+      content="Organiza torneos de dominó con método suizo | Domino Tournament Manager"
     />
     <meta
       property="og:description"
-      content="Dirige campeonatos por parejas con sistema suizo o todos contra todos, o torneos individuales con parejas rotativas, cronómetro de 25 min, clasificación en vivo y reportes PDF gratis."
+      content="Organiza torneos de dominó con sistema suizo, individual o por parejas. Genera mesas automáticamente, controla resultados y clasificaciones, y descarga hojas imprimibles. Gratis y sin conexión."
     />
     <meta
       property="og:url"
@@ -83,11 +83,11 @@
     <meta name="twitter:card" content="summary_large_image" />
     <meta
       name="twitter:title"
-      content="Organizador de torneos de dominó con método suizo y parejas rotativas"
+      content="Organiza torneos de dominó con método suizo | Domino Tournament Manager"
     />
     <meta
       name="twitter:description"
-      content="Organizador gratuito de torneos de dominó con sistema suizo por parejas, parejas rotativas, generador de mesas, cronómetro y reportes PDF."
+      content="Organiza torneos de dominó con sistema suizo, individual (compañeros rotativos) o por parejas, hasta 200+ jugadores, reloj de 25 min y hojas de mesa PDF opcionales."
     />
     <meta
       name="twitter:image"
@@ -109,7 +109,7 @@
           "price": "0",
           "priceCurrency": "USD"
         },
-        "description": "Aplicación para torneos de dominó con sistema suizo por parejas, todos contra todos y parejas rotativas individuales: generador de mesas, cronómetro de 25 minutos, clasificación y reportes PDF sin internet.",
+        "description": "Aplicación gratuita sin conexión para organizar torneos de dominó con sistema suizo individual (compañeros rotativos) y por parejas fijas, de 4 a 200+ jugadores, cronómetro de 25 minutos, clasificación en vivo y hojas de mesa PDF opcionales.",
         "url": "https://villasana26enrique.github.io/domino-tournament-manager/app/?lang=es"
       }
     </script>
@@ -120,10 +120,10 @@
         "mainEntity": [
           {
             "@type": "Question",
-            "name": "¿Cómo funciona el método suizo de dominó por parejas?",
+            "name": "¿Qué es el método suizo en dominó?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "En torneos por parejas desde 4 equipos, la primera jornada se sortea y cada jornada siguiente empareja parejas de puntuación similar sin repetir rivales ni eliminar participantes. Usa desempate por fuerza de rivales (Buchholz ajustado), diferencia de tantos y tantos a favor."
+              "text": "Es un formato progresivo sin eliminados donde cada nueva jornada empareja por rendimiento acumulado. En Individual usa una adaptación con compañeros rotativos sin repetir compañero (permitiendo repetir rivales y sin Buchholz); en Por parejas mantiene los equipos fijos sin repetir rivales ni eliminar participantes (con Buchholz ajustado)."
             }
           },
           {
@@ -131,15 +131,23 @@
             "name": "¿Cuántos jugadores pueden participar en un torneo?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Cualquier cantidad desde 4 jugadores en adelante. Los múltiplos de 4 (8, 12, 16, 20, 24+) arman mesas exactas sin descansos, y las cantidades no divisibles entre 4 usan automáticamente Clasificatoria + Eliminaciones con rotación justa de descansos."
+              "text": "Desde 4 hasta 200 o más participantes en Individual (y de 4 a 100+ parejas en Por parejas). Si tienes menos mesas físicas que partidas simultáneas, cada jornada se divide automáticamente en turnos consecutivos sin afectar los descansos deportivos."
             }
           },
           {
             "@type": "Question",
-            "name": "¿Cómo funcionan las parejas rotativas?",
+            "name": "¿Se repiten compañeros en el Método suizo Individual?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Cada participante se inscribe de forma individual y cambia de compañero en cada ronda. El motor evalúa miles de mesas candidatas para minimizar compañeros y rivales repetidos según el número de jugadores y rondas."
+              "text": "No mientras exista una combinación matemáticamente viable: el motor impide repetir compañero en todas las jornadas configuradas. A diferencia de las parejas fijas, sí permite enfrentar a rivales anteriores o jugar luego junto a alguien que fue rival."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "¿Es obligatorio imprimir hojas de mesa?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. La aplicación funciona 100 % en digital desde el navegador o app instalada. Si deseas imprimir, puedes descargar el listado general o un PDF A4 con una hoja individual por mesa y códigos cortos temporales (como 12A o 24B)."
             }
           },
           {
@@ -147,7 +155,7 @@
             "name": "¿Es instalable y funciona sin internet?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Sí. Una vez abierta en Chrome, Edge o Safari, puedes instalarla en la pantalla de inicio de tu teléfono o computadora y dirigir el torneo entero completamente sin internet."
+              "text": "Sí. Una vez abierta en Chrome, Edge o Safari, puedes instalarla en tu teléfono o computadora y dirigir el torneo entero, generar PDFs y guardar respaldos JSON completamente sin internet."
             }
           },
           {
@@ -155,7 +163,7 @@
             "name": "¿Dónde se guardan los torneos y cómo se respaldan?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Cada cambio se guarda automáticamente en el dispositivo mediante localStorage más un espejo en IndexedDB, y puedes descargar una copia de respaldo en archivo JSON con un toque para transferir o archivar tus torneos."
+              "text": "Cada cambio se guarda automáticamente en el dispositivo mediante localStorage e IndexedDB (y SQLite en la app de escritorio), con exportación e importación de respaldo JSON en un toque."
             }
           }
         ]
@@ -178,7 +186,7 @@
               Domino Tournament Manager
             </p>
             <p class="hidden truncate text-[11px] text-stone-500 sm:block">
-              Parejas rotativas · Para clubes y torneos entre amigos
+              Método suizo · Individual y por parejas · 4 a 200+ jugadores
             </p>
           </div>
         </a>
@@ -280,16 +288,16 @@
           <div class="grid items-center gap-8 lg:grid-cols-12">
             <div class="space-y-5 lg:col-span-6">
               <span class="inline-flex items-center rounded-full border border-amber-400/30 bg-amber-400/15 px-3 py-1 text-xs font-semibold text-amber-300">
-                Gratis · Sistema suizo por parejas y parejas rotativas · Instalable y funciona sin internet
+                Gratis · Método suizo Individual y Por parejas · Instalable y sin internet
               </span>
               <h1 class="text-3xl font-extrabold tracking-tight sm:text-5xl">
-                Organiza torneos de dominó con método suizo y parejas rotativas
+                Organiza torneos de dominó con método suizo
               </h1>
               <p class="max-w-xl text-sm leading-relaxed text-emerald-100/90 sm:text-base">
-                Dirige torneos por parejas con <strong>sistema suizo</strong> (jornadas progresivas
-                sin repetir rivales) o <em>todos contra todos</em>, y campeonatos individuales con
-                <strong>parejas rotativas</strong>, generador automático de mesas, cronómetro y
-                clasificación en vivo.
+                Dirige torneos <strong>individuales con compañeros rotativos</strong> (sin repetir
+                compañero) o <strong>por parejas fijas</strong> con sistema suizo, desde 8 amigos
+                hasta campeonatos de 200+ jugadores. Genera mesas y turnos automáticamente, controla
+                el reloj y descarga <strong>hojas imprimibles</strong> opcionales.
               </p>
               <div class="flex flex-wrap items-center gap-3 pt-1">
                 <a
@@ -340,24 +348,24 @@
 
         <div class="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <article class="rounded-2xl border border-stone-200 bg-white p-5 shadow-xs">
-            <h3 class="text-sm font-bold text-emerald-900">Organización automática de mesas</h3>
+            <h3 class="text-sm font-bold text-emerald-900">Método suizo Individual y Por parejas</h3>
             <p class="mt-1.5 text-xs leading-relaxed text-stone-600">
-              Crea mesas de 4 jugadores (Pareja A vs Pareja B) al instante y respeta un límite de
-              mesas físicas si el local tiene pocas mesas.
+              Cada jornada se genera tras confirmar la anterior según el rendimiento acumulado, sin
+              eliminar a ningún participante.
             </p>
           </article>
           <article class="rounded-2xl border border-stone-200 bg-white p-5 shadow-xs">
-            <h3 class="text-sm font-bold text-emerald-900">Parejas rotativas justas</h3>
+            <h3 class="text-sm font-bold text-emerald-900">De 8 amigos hasta 200+ jugadores</h3>
             <p class="mt-1.5 text-xs leading-relaxed text-stone-600">
-              Todos entran de forma individual y rotan de compañero cada ronda, priorizando reducir
-              compañeros y rivales repetidos.
+              Inscripción rápida uno a uno o pegando listas largas, con selector libre de mesas
+              físicas y turnos consecutivos si el local tiene menos mesas.
             </p>
           </article>
           <article class="rounded-2xl border border-stone-200 bg-white p-5 shadow-xs">
-            <h3 class="text-sm font-bold text-emerald-900">Rondas y descansos equilibrados</h3>
+            <h3 class="text-sm font-bold text-emerald-900">Hojas de mesa imprimibles opcionales</h3>
             <p class="mt-1.5 text-xs leading-relaxed text-stone-600">
-              Con múltiplos de 4 hay cero descansos; si sobran jugadores, reparte descansos con
-              diferencia máxima de 1 y evitando descansos seguidos.
+              Consulta todas las mesas con códigos cortos (<code>12A</code>, <code>24B</code>) o
+              descarga hojas de mesa PDF A4 listas para anotar, sin exigir impresora.
             </p>
           </article>
           <article class="rounded-2xl border border-stone-200 bg-white p-5 shadow-xs">
@@ -370,24 +378,69 @@
           <article class="rounded-2xl border border-stone-200 bg-white p-5 shadow-xs">
             <h3 class="text-sm font-bold text-emerald-900">Clasificaciones claras</h3>
             <p class="mt-1.5 text-xs leading-relaxed text-stone-600">
-              Ordena por puntos de partida (victoria = 1, empate = 0.5), diferencia exacta de puntos
-              sin recorte y puntos a favor, con historial de correcciones.
+              Ordena por puntos de partida (victoria = 1, empate = 0,5, descanso = 1), diferencia
+              exacta de tantos y tantos a favor, con historial de correcciones.
             </p>
           </article>
           <article class="rounded-2xl border border-stone-200 bg-white p-5 shadow-xs">
             <h3 class="text-sm font-bold text-emerald-900">Reglamentos y reportes PDF</h3>
             <p class="mt-1.5 text-xs leading-relaxed text-stone-600">
-              Congela las reglas oficiales al arrancar el torneo y descarga el reglamento y el
-              informe final listos para imprimir o compartir.
+              Congela las reglas del campeonato al iniciar y exporta reglamento, listado general de
+              asignaciones e informe final en PDF.
             </p>
           </article>
           <article class="rounded-2xl border border-stone-200 bg-white p-5 shadow-xs sm:col-span-2">
             <h3 class="text-sm font-bold text-emerald-900">Instalable y funciona sin internet</h3>
             <p class="mt-1.5 text-xs leading-relaxed text-stone-600">
               Instálala en Android, iPhone, Mac o Windows como aplicación, opera sin conexión a
-              internet y protege tus torneos con IndexedDB y copias de respaldo JSON.
+              internet y protege tus torneos con IndexedDB, SQLite y copias de respaldo JSON.
             </p>
           </article>
+        </div>
+      </section>
+
+      <section id="que-es-metodo-suizo" class="mx-auto max-w-6xl px-4 pb-12 sm:px-6">
+        <div class="rounded-3xl border border-emerald-200 bg-white p-6 shadow-xs sm:p-8">
+          <div class="max-w-3xl space-y-2">
+            <h2 class="text-2xl font-bold tracking-tight text-stone-900 sm:text-3xl">
+              ¿Qué es el método suizo en dominó?
+            </h2>
+            <p class="text-sm leading-relaxed text-stone-600">
+              En un campeonato con <strong>método suizo</strong> nadie queda eliminado al perder una
+              partida. Todos juegan el mismo número de jornadas (salvo descansos rotativos cuando el
+              total de inscritos no completa todas las mesas) y la tabla acumulada guía los cruces de
+              la jornada siguiente.
+            </p>
+          </div>
+
+          <div class="mt-6 grid gap-5 md:grid-cols-3">
+            <div class="rounded-2xl border border-stone-200 bg-stone-50 p-5">
+              <h3 class="text-sm font-bold text-emerald-900">1. Jornadas y puntuación</h3>
+              <p class="mt-1.5 text-xs leading-relaxed text-stone-600">
+                La Jornada 1 se sortea de forma reproducible. Desde la Jornada 2 se generan las mesas
+                al confirmar todos los resultados: <strong>Victoria = 1 pt</strong>, <strong>Empate =
+                0,5 pts</strong>, <strong>Derrota = 0 pts</strong> y <strong>Descanso = 1 pt</strong>.
+              </p>
+            </div>
+            <div class="rounded-2xl border border-stone-200 bg-stone-50 p-5">
+              <h3 class="text-sm font-bold text-emerald-900">2. Individual rotativo adaptado</h3>
+              <p class="mt-1.5 text-xs leading-relaxed text-stone-600">
+                Nuestro formato <strong>Individual</strong> es una adaptación del sistema suizo donde
+                cambias de compañero en cada jornada <strong>sin repetir compañero</strong> mientras sea
+                viable. Los rivales sí pueden repetirse y el desempate usa diferencia de tantos sin
+                Buchholz.
+              </p>
+            </div>
+            <div class="rounded-2xl border border-stone-200 bg-stone-50 p-5">
+              <h3 class="text-sm font-bold text-emerald-900">3. Parejas fijas</h3>
+              <p class="mt-1.5 text-xs leading-relaxed text-stone-600">
+                En <strong>Por parejas</strong> los dos integrantes juegan juntos todo el torneo, se
+                emparejan por puntos similares sin repetir rivales y desempatan con Buchholz ajustado
+                y diferencia de tantos (reglas adaptadas para clubes y ligas, sin afirmar
+                certificación federativa).
+              </p>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -419,8 +472,9 @@
               </span>
               <h3 class="mt-3 text-base font-bold text-stone-900">Genera el torneo</h3>
               <p class="mt-1.5 text-xs leading-relaxed text-stone-600">
-                Revisa rondas, duración estimada y modalidad (<em>Por rondas</em> o
-                <em>Clasificatoria + Eliminaciones</em>), re-sortea si deseas y confirma.
+                Elige el formato (<em>Método suizo</em> o <em>Clasificatoria + Eliminaciones</em> en
+                Individual; <em>Sistema suizo</em> o <em>Todos contra todos</em> en Por parejas),
+                ajusta jornadas o mesas físicas y confirma.
               </p>
             </div>
             <div class="rounded-2xl border border-stone-200 bg-stone-50 p-6">
@@ -550,28 +604,28 @@
             </a>
           </div>
 
-          <div class="mt-7 grid gap-6 md:grid-cols-3">
+          <div class="mt-7 grid gap-6 md:grid-cols-2">
             <article class="rounded-2xl border border-emerald-300 bg-emerald-50/70 p-6">
               <span class="inline-flex rounded-full bg-emerald-800 px-2.5 py-0.5 text-[11px] font-bold text-white">
-                Por parejas · Desde 4 parejas
+                Individual · Recomendada · 4 a 200+ jugadores
               </span>
-              <h3 class="mt-3 text-lg font-bold text-stone-900">Sistema suizo por parejas</h3>
+              <h3 class="mt-3 text-lg font-bold text-stone-900">Método suizo Individual</h3>
               <p class="mt-2 text-xs leading-relaxed text-stone-700">
-                Empareja equipos de puntuación similar sin repetir rivales ni eliminar a nadie.
-                Calcula cada jornada tras confirmar marcadores, reparte descansos justos (+1 pt) si
-                son impares y desempata con Buchholz ajustado y diferencia de tantos (reglas
-                adaptadas de dominó).
+                Adaptación del sistema suizo con compañeros rotativos: nadie repite compañero
+                mientras sea posible, sí se permiten rivales repetidos, empareja por rendimiento
+                acumulado y desempata por diferencia de tantos (sin Buchholz).
               </p>
             </article>
 
-            <article class="rounded-2xl border border-emerald-200 bg-emerald-50/40 p-6">
-              <span class="inline-flex rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-emerald-900">
-                Individual · Múltiplos de 4
+            <article class="rounded-2xl border border-emerald-300 bg-emerald-50/70 p-6">
+              <span class="inline-flex rounded-full bg-emerald-800 px-2.5 py-0.5 text-[11px] font-bold text-white">
+                Por parejas · Recomendada · Desde 4 parejas
               </span>
-              <h3 class="mt-3 text-lg font-bold text-stone-900">Por rondas (Parejas rotativas)</h3>
+              <h3 class="mt-3 text-lg font-bold text-stone-900">Sistema suizo por parejas</h3>
               <p class="mt-2 text-xs leading-relaxed text-stone-700">
-                Ideal cuando son 8, 12, 16, 20 o 24+ jugadores individuales. Todos juegan la misma
-                cantidad de rondas rotando de compañero y también puedes usar <em>Todos contra todos</em> en parejas fijas.
+                Empareja equipos fijos (formados o sorteados al inicio) de puntuación similar sin
+                repetir rivales ni eliminar a nadie, con descansos rotativos (+1 pt) y Buchholz
+                ajustado.
               </p>
             </article>
 
@@ -583,10 +637,19 @@
                 Clasificatoria + Eliminaciones
               </h3>
               <p class="mt-2 text-xs leading-relaxed text-stone-700">
-                Funciona para cualquier grupo (ideal para 10, 15 o 25 personas). Arranca con 2 rondas
-                clasificatorias (quienes descansan en R1 pasan automáticamente a R2), recorta a un
-                cuadro múltiplo de 4 (hasta 16 → 8 → 4) sin descansos y culmina en una Gran Final de
-                1 partida decisiva.
+                Arranca con 2 rondas clasificatorias, recorta a un cuadro múltiplo de 4 (16 → 8 → 4)
+                sin descansos y culmina en una Gran Final de 1 partida decisiva.
+              </p>
+            </article>
+
+            <article class="rounded-2xl border border-stone-200 bg-stone-50 p-6">
+              <span class="inline-flex rounded-full bg-stone-200 px-2.5 py-0.5 text-[11px] font-bold text-stone-800">
+                Por parejas · Grupos cortos
+              </span>
+              <h3 class="mt-3 text-lg font-bold text-stone-900">Todos contra todos</h3>
+              <p class="mt-2 text-xs leading-relaxed text-stone-700">
+                Calendario completo donde cada pareja enfrenta exactamente una vez a todas las demás,
+                respetando el límite de mesas físicas cuando el local es pequeño.
               </p>
             </article>
           </div>
@@ -600,36 +663,49 @@
         <div class="mt-6 space-y-3">
           <details class="group rounded-2xl border border-stone-200 bg-white p-5">
             <summary class="cursor-pointer list-none font-semibold text-stone-900">
-              ¿Qué es el método suizo en dominó por parejas?
+              ¿Qué es el método suizo en dominó individual y por parejas?
             </summary>
             <p class="mt-2 text-xs leading-relaxed text-stone-600">
-              Es un formato progresivo (disponible en <em>Por parejas</em> desde 4 parejas, formadas o
-              sorteadas) donde nadie queda eliminado. La Jornada 1 se sortea y cada jornada
-              posterior enfrenta parejas con puntos similares sin repetir rivales, usando Buchholz
-              ajustado y diferencia de tantos como desempates.
+              Es un torneo progresivo sin eliminados donde cada jornada empareja según la
+              clasificación confirmada. En <em>Individual</em> adapta el sistema suizo rotando de
+              compañero sin repetir mientras sea viable (permitiendo repetir rivales y desempatando
+              por diferencia de tantos, sin Buchholz). En <em>Por parejas</em> mantiene parejas fijas
+              sin repetir rivales y desempata con Buchholz ajustado.
             </p>
           </details>
 
           <details class="group rounded-2xl border border-stone-200 bg-white p-5">
             <summary class="cursor-pointer list-none font-semibold text-stone-900">
-              ¿Cuántos participantes se necesitan para crear un torneo?
+              ¿Cuántos jugadores pueden participar en un torneo?
             </summary>
             <p class="mt-2 text-xs leading-relaxed text-stone-600">
-              Mínimo 4 jugadores (1 mesa). Si la cantidad es múltiplo de 4 puedes elegir
-              <em>Por rondas</em> sin descansos; con cualquier cantidad desde 4 en adelante puedes
-              jugar <em>Clasificatoria + Eliminaciones</em>.
+              Desde 4 hasta 200 o más participantes en Individual (y desde 4 parejas en Por parejas).
+              Si hay menos mesas físicas que partidas simultáneas, cada jornada se organiza en turnos
+              consecutivos sin penalizar ni otorgar falsos descansos a quien espera turno.
             </p>
           </details>
 
           <details class="group rounded-2xl border border-stone-200 bg-white p-5">
             <summary class="cursor-pointer list-none font-semibold text-stone-900">
-              ¿El sistema promete cero compañeros repetidos en todos los casos?
+              ¿Se repiten compañeros en el Método suizo Individual?
             </summary>
             <p class="mt-2 text-xs leading-relaxed text-stone-600">
-              Prioriza evitar repetir compañero y evalúa miles de combinaciones por ronda; cuando el
-              número de jugadores y rondas lo permite matemáticamente (por ejemplo, hasta 5 rondas
-              con 12 o 16 jugadores), logra cero repeticiones. Si juegan muchas rondas con pocos
-              participantes, minimiza las repeticiones de forma equilibrada.
+              No mientras exista una combinación matemáticamente posible. Si un torneo pequeño pide
+              más jornadas de las viables o queda bloqueado en un retiro extremo, la aplicación no
+              fabrica repeticiones en silencio y exige confirmación explícita antes de un cierre
+              anticipado.
+            </p>
+          </details>
+
+          <details class="group rounded-2xl border border-stone-200 bg-white p-5">
+            <summary class="cursor-pointer list-none font-semibold text-stone-900">
+              ¿Se pueden imprimir hojas de mesa o usar todo en digital?
+            </summary>
+            <p class="mt-2 text-xs leading-relaxed text-stone-600">
+              Imprimir es 100 % opcional. Desde <em>Ver asignaciones</em> puedes buscar mesas por
+              nombre o código corto (<code>12A</code>, <code>24B</code>) y, si tienes impresora,
+              descargar el listado general o un PDF A4 con una hoja por mesa y estadísticas previas a
+              la jornada.
             </p>
           </details>
 
@@ -701,7 +777,7 @@
               href="./guia/"
               class="inline-flex items-center rounded-xl border border-white/25 bg-white/10 px-5 py-3 text-sm font-semibold text-white transition hover:bg-white/20"
             >
-              Ver guía de parejas rotativas
+              Ver guía del método suizo →
             </a>
           </div>
         </div>

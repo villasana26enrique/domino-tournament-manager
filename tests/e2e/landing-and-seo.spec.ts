@@ -18,36 +18,36 @@ test.describe('Spanish-Default Landing, Guides, Dark Mode, SEO & /app/ Navigatio
       {
         path: '/',
         lang: 'es',
-        expectedHeading: 'Organiza torneos de dominó con método suizo y parejas rotativas',
-        expectedTitlePattern: /método suizo/i,
-        expectedDescriptionPattern: /sistema suizo/i,
+        expectedHeading: 'Organiza torneos de dominó con método suizo',
+        expectedTitlePattern: /Organiza torneos de dominó con método suizo/i,
+        expectedDescriptionPattern: /sistema suizo, individual o por parejas/i,
         canonical: BASE_PROD_URL,
         expectScreenshots: true
       },
       {
         path: '/guia/',
         lang: 'es',
-        expectedHeading: 'Cómo organizar un torneo de dominó con método suizo y parejas rotativas',
+        expectedHeading: 'Cómo organizar un torneo de dominó con método suizo',
         expectedTitlePattern: /método suizo/i,
-        expectedDescriptionPattern: /sistema suizo/i,
+        expectedDescriptionPattern: /método suizo|sistema suizo/i,
         canonical: `${BASE_PROD_URL}guia/`,
         expectScreenshots: false
       },
       {
         path: '/en/',
         lang: 'en',
-        expectedHeading: 'Organize Domino Tournaments with Swiss System & Rotating Pairs',
-        expectedTitlePattern: /Swiss System/i,
-        expectedDescriptionPattern: /Swiss system/i,
+        expectedHeading: 'Organize Swiss System Domino Tournaments',
+        expectedTitlePattern: /Organize Swiss System Domino Tournaments/i,
+        expectedDescriptionPattern: /Swiss System domino tournaments, individual or fixed pairs/i,
         canonical: `${BASE_PROD_URL}en/`,
         expectScreenshots: true
       },
       {
         path: '/en/guide/',
         lang: 'en',
-        expectedHeading: 'How to Organize a Swiss System & Rotating-Pairs Domino Tournament',
+        expectedHeading: 'How to Organize a Swiss System Domino Tournament',
         expectedTitlePattern: /Swiss System/i,
-        expectedDescriptionPattern: /Swiss system/i,
+        expectedDescriptionPattern: /Individual Swiss|Swiss System/i,
         canonical: `${BASE_PROD_URL}en/guide/`,
         expectScreenshots: false
       }
@@ -65,8 +65,16 @@ test.describe('Spanish-Default Landing, Guides, Dark Mode, SEO & /app/ Navigatio
         target.expectedDescriptionPattern
       );
 
-      // Must NOT advertise unimplemented features prematurely
-      await expect(page.getByText(/hojas de mesa|suizo individual|printable table sheets|individual swiss/i)).toHaveCount(0);
+      // Position around Swiss System cleanly without claiming official federation certification
+      await expect(
+        page
+          .locator('main')
+          .getByText(target.lang === 'es' ? /método suizo|sistema suizo/i : /Swiss System|Swiss pairing/i)
+          .first()
+      ).toBeVisible();
+      await expect(
+        page.getByText(/certificación oficial federativa|federation-certified/i)
+      ).toHaveCount(0);
 
       await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', target.canonical);
       await expect(page.locator('link[rel="alternate"][hreflang="es"]')).toHaveCount(1);
@@ -133,7 +141,7 @@ test.describe('Spanish-Default Landing, Guides, Dark Mode, SEO & /app/ Navigatio
     await page.getByRole('contentinfo').getByRole('link', { name: 'Acerca de' }).click();
     await expect(page).toHaveURL(/\?view=landing$/);
     await expect(page.getByRole('heading', { level: 1 })).toContainText(
-      'Organiza torneos de dominó con método suizo y parejas rotativas'
+      'Organiza torneos de dominó con método suizo'
     );
     await expect(page.locator('html')).toHaveClass(/dark/);
 
@@ -213,7 +221,7 @@ test.describe('Spanish-Default Landing, Guides, Dark Mode, SEO & /app/ Navigatio
     await page.goto('/?view=landing');
     await expect(page).toHaveURL(/\?view=landing$/);
     await expect(page.getByRole('heading', { level: 1 })).toContainText(
-      'Organiza torneos de dominó con método suizo y parejas rotativas'
+      'Organiza torneos de dominó con método suizo'
     );
 
     await page.goto('/');
@@ -254,20 +262,20 @@ test.describe('Spanish-Default Landing, Guides, Dark Mode, SEO & /app/ Navigatio
     await page.goto('/guia/');
     await page
       .getByRole('navigation', { name: 'Índice de la guía' })
-      .getByRole('link', { name: /suizo/i })
+      .getByRole('link', { name: /Sistema suizo de dominó por parejas fijas/i })
       .click();
     await expect(page).toHaveURL(/#metodo-suizo-parejas$/);
 
     await page
       .getByRole('navigation', { name: 'Índice de la guía' })
-      .getByRole('link', { name: /descansos/i })
+      .getByRole('link', { name: /descansos deportivos/i })
       .click();
     await expect(page).toHaveURL(/#descansos-justos$/);
 
     await page.goto('/en/guide/');
     await page
       .getByRole('navigation', { name: 'Guide contents' })
-      .getByRole('link', { name: /swiss system/i })
+      .getByRole('link', { name: /Fixed-Pairs Swiss System/i })
       .click();
     await expect(page).toHaveURL(/#swiss-system-pairs$/);
 

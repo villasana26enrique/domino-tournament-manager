@@ -104,14 +104,38 @@ describe('Release Readiness, Multi-page SEO, Landing Assets & Tauri Config (TDD)
     expect(landingEs).toContain('google-site-verification');
     expect(landingEs).toContain('display-mode: standalone');
     expect(landingEs).toContain('view=landing');
-    expect(landingEs).toContain('Organiza torneos de dominó con método suizo y parejas rotativas');
+    expect(landingEs).toContain(
+      '<title>Organiza torneos de dominó con método suizo | Domino Tournament Manager</title>'
+    );
+    expect(landingEs).toContain(
+      'Organiza torneos de dominó con sistema suizo, individual o por parejas.'
+    );
+    expect(landingEs).toContain('hojas imprimibles');
+    expect(landingEs).toContain('Organiza torneos de dominó con método suizo');
+    expect(landingEs).toContain('id="que-es-metodo-suizo"');
+    expect(landingEs).toContain('¿Qué es el método suizo en dominó?');
+    expect(landingEs).toContain('Método suizo Individual');
     expect(landingEs).toContain('Sistema suizo por parejas');
+    expect(landingEs).toContain('hojas de mesa');
+    expect(landingEs).toContain('200');
     expect(landingEs).toContain('Instalable y funciona sin internet');
     expect(landingEs).toContain('./screenshots/es/timer.png');
     expect(landingEs).toContain('data-analytics-cta="create_tournament"');
     expect(landingEs).toContain('data-analytics-privacy-trigger');
-    expect(landingEn).toContain('Organize Domino Tournaments with Swiss System &amp; Rotating Pairs');
+    expect(landingEn).toContain(
+      '<title>Organize Swiss System Domino Tournaments | Domino Tournament Manager</title>'
+    );
+    expect(landingEn).toContain(
+      'Organize Swiss System domino tournaments, individual or fixed pairs.'
+    );
+    expect(landingEn).toContain('printable table sheets');
+    expect(landingEn).toContain('Organize Swiss System Domino Tournaments');
+    expect(landingEn).toContain('id="what-is-swiss-system"');
+    expect(landingEn).toContain('What is the Swiss System in Dominoes?');
+    expect(landingEn).toContain('Individual Swiss');
     expect(landingEn).toContain('Swiss System for Fixed Pairs');
+    expect(landingEn).toContain('table sheets');
+    expect(landingEn).toContain('200');
     expect(landingEn).toContain('Installable &amp; Works Offline');
     expect(landingEn).toContain('data-analytics-cta="create_tournament"');
     expect(landingEn).toContain('data-analytics-privacy-trigger');
@@ -120,16 +144,26 @@ describe('Release Readiness, Multi-page SEO, Landing Assets & Tauri Config (TDD)
     expect(guideEs).toContain('id="parejas-rotativas"');
     expect(guideEs).toContain('href="#metodo-suizo-parejas"');
     expect(guideEs).toContain('id="metodo-suizo-parejas"');
+    expect(guideEs).toContain('href="#metodo-suizo-individual"');
+    expect(guideEs).toContain('id="metodo-suizo-individual"');
+    expect(guideEs).toContain('href="#hojas-de-mesa"');
+    expect(guideEs).toContain('id="hojas-de-mesa"');
     expect(guideEs).toContain('data-analytics-privacy-trigger');
     expect(guideEn).toContain('href="#rotating-pairs"');
     expect(guideEn).toContain('id="rotating-pairs"');
     expect(guideEn).toContain('href="#swiss-system-pairs"');
     expect(guideEn).toContain('id="swiss-system-pairs"');
+    expect(guideEn).toContain('href="#individual-swiss-system"');
+    expect(guideEn).toContain('id="individual-swiss-system"');
+    expect(guideEn).toContain('href="#printable-table-sheets"');
+    expect(guideEn).toContain('id="printable-table-sheets"');
     expect(guideEn).toContain('data-analytics-privacy-trigger');
 
-    // Never promote unimplemented Individual Swiss or printable table sheets before shipped
+    // Never claim unimplemented fixed-pairs elimination or official federation certifications
     for (const html of [landingEs, guideEs, landingEn, guideEn]) {
-      expect(html).not.toMatch(/hojas de mesa|suizo individual|printable table sheets|individual swiss/i);
+      expect(html).not.toMatch(
+        /eliminatoria por parejas disponible|fixed-pairs elimination available|certificación oficial federativa|federation-certified/i
+      );
     }
 
     const pageSpecs = [
