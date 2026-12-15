@@ -4,6 +4,23 @@ Este archivo conserva evidencia real y reproducible de cada comando de verificac
 
 ---
 
+## PR-E (Fase 4) — Posicionamiento SEO bilingüe del Método suizo en landings y guías (TDD estricto)
+
+- **Fecha de ejecución:** 2026-12-14
+- **Rama / PR:** `feat/pr-e-swiss-seo-and-guides` → `main`
+- **Ciclo TDD (Rojo → Verde):**
+  - **Rojo (`3706ffd`):** actualización de `tests/infrastructure/release-readiness.test.ts` y `tests/e2e/landing-and-seo.spec.ts` para exigir títulos, meta descripciones, sección explicativa *«¿Qué es el método suizo en dominó?»*, cobertura Individual (compañeros rotativos sin repetir) y Por parejas, escala hasta `200+` jugadores, hojas de mesa imprimibles opcionales y guías ES/EN (`1/5` pruebas fallando en `release-readiness.test.ts` antes de editar HTML).
+  - **Verde:** actualización SEO bilingüe en `index.html`, `en/index.html`, `guia/index.html` y `en/guide/index.html` (H1, meta tags, Open Graph, Twitter Cards, datos estructurados `SoftwareApplication` y `FAQPage`, sección explicativa `#que-es-metodo-suizo` / `#what-is-swiss-system`, 4 tarjetas de modalidades realmente implementadas, distinción Jornada vs Turno físico y hojas de mesa A4 opcionales, conservando URLs, `canonical`, `hreflang`, verificación Search Console y sin afirmar certificación federativa ni funciones pendientes).
+- **Verificación completa final:**
+  - `npm run typecheck`: **APROBADO** (`0` errores).
+  - `npm test`: **42/42 archivos, 217/217 pruebas aprobadas** (incluye `tests/infrastructure/release-readiness.test.ts`).
+  - `npm run simulate:matrix -- --seeds 1,2,3`: **63 torneos simulados, 0 violaciones de restricciones**.
+  - `npm run build`: **APROBADO** (`tsc --noEmit && vite build`, PWA `generateSW`, `28` entradas precacheadas).
+  - `npm run test:e2e`: **50 aprobadas, 4 omitidas, 0 fallidas** en Chromium desktop y mobile (incluye `tests/e2e/landing-and-seo.spec.ts` con `0px` de desbordamiento y cero errores de consola; las 4 omitidas corresponden a `tests/e2e/pro-licensing.spec.ts` por `PRO_MONETIZATION_ENABLED = false`).
+  - `cargo test` (`src-tauri`): sin cambios en Rust; se verifica en el job `rust-sqlite-tests` (`windows-latest`) de GitHub Actions.
+
+---
+
 ## PR-D (Fase 3) — Hojas de mesa imprimibles opcionales y listado general de asignaciones (TDD estricto)
 
 - **Fecha de ejecución:** 2026-12-14

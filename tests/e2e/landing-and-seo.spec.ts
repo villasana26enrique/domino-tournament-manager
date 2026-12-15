@@ -47,7 +47,7 @@ test.describe('Spanish-Default Landing, Guides, Dark Mode, SEO & /app/ Navigatio
         lang: 'en',
         expectedHeading: 'How to Organize a Swiss System Domino Tournament',
         expectedTitlePattern: /Swiss System/i,
-        expectedDescriptionPattern: /Swiss System/i,
+        expectedDescriptionPattern: /Individual Swiss|Swiss System/i,
         canonical: `${BASE_PROD_URL}en/guide/`,
         expectScreenshots: false
       }
@@ -67,7 +67,10 @@ test.describe('Spanish-Default Landing, Guides, Dark Mode, SEO & /app/ Navigatio
 
       // Position around Swiss System cleanly without claiming official federation certification
       await expect(
-        page.getByText(target.lang === 'es' ? /método suizo|sistema suizo/i : /Swiss System|Swiss pairing/i).first()
+        page
+          .locator('main')
+          .getByText(target.lang === 'es' ? /método suizo|sistema suizo/i : /Swiss System|Swiss pairing/i)
+          .first()
       ).toBeVisible();
       await expect(
         page.getByText(/certificación oficial federativa|federation-certified/i)
@@ -259,20 +262,20 @@ test.describe('Spanish-Default Landing, Guides, Dark Mode, SEO & /app/ Navigatio
     await page.goto('/guia/');
     await page
       .getByRole('navigation', { name: 'Índice de la guía' })
-      .getByRole('link', { name: /suizo/i })
+      .getByRole('link', { name: /Sistema suizo de dominó por parejas fijas/i })
       .click();
     await expect(page).toHaveURL(/#metodo-suizo-parejas$/);
 
     await page
       .getByRole('navigation', { name: 'Índice de la guía' })
-      .getByRole('link', { name: /descansos/i })
+      .getByRole('link', { name: /descansos deportivos/i })
       .click();
     await expect(page).toHaveURL(/#descansos-justos$/);
 
     await page.goto('/en/guide/');
     await page
       .getByRole('navigation', { name: 'Guide contents' })
-      .getByRole('link', { name: /swiss system/i })
+      .getByRole('link', { name: /Fixed-Pairs Swiss System/i })
       .click();
     await expect(page).toHaveURL(/#swiss-system-pairs$/);
 
