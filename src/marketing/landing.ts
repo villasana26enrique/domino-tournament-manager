@@ -1,4 +1,5 @@
 import '../ui/styles/index.css';
+import './landing.css';
 import {
   initAnalytics,
   type AnalyticsLanguage,
@@ -124,8 +125,71 @@ function initMarketingAnalytics(): void {
   }
 }
 
+function initScrolledHeader(): void {
+  const header = document.querySelector<HTMLElement>('.cm-header');
+  if (!header) return;
+
+  const update = () => {
+    header.classList.toggle('cm-header--scrolled', window.scrollY > 12);
+  };
+  update();
+  window.addEventListener('scroll', update, { passive: true });
+}
+
+function initShowcaseTabs(): void {
+  const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-showcase-tab]'));
+  const stageImg = document.querySelector<HTMLImageElement>('[data-showcase-stage-img]');
+  const captionEl = document.querySelector<HTMLElement>('[data-showcase-caption]');
+  if (tabs.length === 0 || !stageImg) return;
+
+  const activateTab = (target: HTMLButtonElement) => {
+    const nextSrc = target.getAttribute('data-src');
+    const nextAlt = target.getAttribute('data-alt');
+    const nextCaption = target.getAttribute('data-caption');
+
+    for (const tab of tabs) {
+      const selected = tab === target;
+      tab.setAttribute('aria-selected', selected ? 'true' : 'false');
+      tab.tabIndex = selected ? 0 : -1;
+    }
+
+    if (nextSrc && stageImg.getAttribute('src') !== nextSrc) {
+      stageImg.setAttribute('src', nextSrc);
+    }
+    if (nextAlt) {
+      stageImg.setAttribute('alt', nextAlt);
+    }
+    if (captionEl && nextCaption) {
+      captionEl.textContent = nextCaption;
+    }
+  };
+
+  tabs.forEach((tab, index) => {
+    tab.addEventListener('click', () => activateTab(tab));
+    tab.addEventListener('keydown', (event: KeyboardEvent) => {
+      if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        const next = tabs[(index + 1) % tabs.length];
+        if (next) {
+          activateTab(next);
+          next.focus();
+        }
+      } else if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        const prev = tabs[(index - 1 + tabs.length) % tabs.length];
+        if (prev) {
+          activateTab(prev);
+          prev.focus();
+        }
+      }
+    });
+  });
+}
+
 function initMarketingPage(): void {
   initThemeToggle();
+  initScrolledHeader();
+  initShowcaseTabs();
   void initReturningUserBanner();
   initMarketingAnalytics();
 }

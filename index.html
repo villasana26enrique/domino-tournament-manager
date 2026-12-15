@@ -30,14 +30,14 @@
         } catch (e) {}
       })();
     </script>
-    <title>Organiza torneos de dominó con método suizo | Domino Tournament Manager</title>
+    <title>Crear torneo de dominó con método suizo | Domino Tournament Manager</title>
     <meta
       name="description"
-      content="Organiza torneos de dominó con sistema suizo, individual o por parejas. Genera mesas automáticamente, controla resultados y clasificaciones, y descarga hojas imprimibles. Gratis y sin conexión."
+      content="Crea y organiza torneos de dominó gratis con método suizo, individual o por parejas (4 a 200+ jugadores). Mesas automáticas, reloj, tabla y hojas imprimibles."
     />
     <meta
       name="keywords"
-      content="método suizo de dominó, torneo de dominó con método suizo, sistema suizo de dominó, organizador de torneos de dominó, aplicación para torneos de dominó, campeonato de dominó individual, torneo de dominó por parejas, generador de mesas de dominó, clasificación de torneos de dominó, hojas de mesa para torneos de dominó"
+      content="crear torneo de dominó, organizar torneo de dominó, método suizo de dominó, torneo de dominó con método suizo, sistema suizo de dominó, aplicación para torneos de dominó, campeonato de dominó individual, torneo de dominó por parejas, generador de mesas de dominó, hojas de mesa para torneos de dominó"
     />
     <link
       rel="canonical"
@@ -62,11 +62,11 @@
     <meta property="og:site_name" content="Domino Tournament Manager" />
     <meta
       property="og:title"
-      content="Organiza torneos de dominó con método suizo | Domino Tournament Manager"
+      content="Crear torneo de dominó con método suizo | Domino Tournament Manager"
     />
     <meta
       property="og:description"
-      content="Organiza torneos de dominó con sistema suizo, individual o por parejas. Genera mesas automáticamente, controla resultados y clasificaciones, y descarga hojas imprimibles. Gratis y sin conexión."
+      content="Crea y organiza torneos de dominó gratis con método suizo, individual o por parejas (4 a 200+ jugadores). Mesas automáticas, reloj, tabla y hojas imprimibles."
     />
     <meta
       property="og:url"
@@ -83,11 +83,11 @@
     <meta name="twitter:card" content="summary_large_image" />
     <meta
       name="twitter:title"
-      content="Organiza torneos de dominó con método suizo | Domino Tournament Manager"
+      content="Crear torneo de dominó con método suizo | Domino Tournament Manager"
     />
     <meta
       name="twitter:description"
-      content="Organiza torneos de dominó con sistema suizo, individual (compañeros rotativos) o por parejas, hasta 200+ jugadores, reloj de 25 min y hojas de mesa PDF opcionales."
+      content="Crea y organiza torneos de dominó gratis con método suizo individual (compañeros rotativos) o por parejas, hasta 200+ jugadores, reloj de 25 min y hojas de mesa PDF."
     />
     <meta
       name="twitter:image"
@@ -101,15 +101,27 @@
         "@context": "https://schema.org",
         "@type": "SoftwareApplication",
         "name": "Domino Tournament Manager",
+        "alternateName": [
+          "Organizador de torneos de dominó",
+          "Generador de mesas de dominó con método suizo"
+        ],
         "applicationCategory": "SportsApplication",
         "operatingSystem": "Web, Windows, Android, iOS, macOS",
+        "softwareVersion": "1.2.0",
         "inLanguage": ["es", "en"],
         "offers": {
           "@type": "Offer",
           "price": "0",
           "priceCurrency": "USD"
         },
-        "description": "Aplicación gratuita sin conexión para organizar torneos de dominó con sistema suizo individual (compañeros rotativos) y por parejas fijas, de 4 a 200+ jugadores, cronómetro de 25 minutos, clasificación en vivo y hojas de mesa PDF opcionales.",
+        "featureList": [
+          "Método suizo Individual con compañeros rotativos sin repetir",
+          "Sistema suizo por parejas fijas sin repetir rivales",
+          "Turnos consecutivos por límite de mesas físicas",
+          "Hojas de mesa imprimibles PDF A4 opcionales",
+          "Reloj de 25 minutos con proyección TV y respaldo JSON offline"
+        ],
+        "description": "Aplicación gratuita sin conexión para crear y organizar torneos de dominó con método suizo individual (compañeros rotativos) y por parejas fijas, de 4 a 200+ jugadores, cronómetro de 25 minutos, clasificación en vivo y hojas de mesa PDF opcionales.",
         "url": "https://villasana26enrique.github.io/domino-tournament-manager/app/?lang=es"
       }
     </script>
@@ -118,6 +130,14 @@
         "@context": "https://schema.org",
         "@type": "FAQPage",
         "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "¿Cómo crear un torneo de dominó gratis en minutos?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Pulsa Crear torneo gratis, pega la lista de jugadores o parejas desde WhatsApp, elige Método suizo e inicia la Jornada 1. La app sortea mesas, controla el reloj de 25 minutos y calcula automáticamente las siguientes jornadas."
+            }
+          },
           {
             "@type": "Question",
             "name": "¿Qué es el método suizo en dominó?",
@@ -170,41 +190,33 @@
       }
     </script>
   </head>
-  <body class="flex min-h-screen flex-col bg-stone-50 text-stone-900 antialiased">
-    <header class="sticky top-0 z-20 border-b border-stone-200 bg-white/95 backdrop-blur-sm">
-      <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-3 gap-y-2 px-3 py-2.5 sm:flex-nowrap sm:px-6 sm:py-3">
-        <a href="./?view=landing" class="flex min-w-0 items-center gap-2.5">
+  <body class="club-landing">
+    <header class="cm-header">
+      <div class="cm-container cm-header-inner">
+        <a href="./?view=landing" class="cm-brand">
           <img
             src="./icons/logo-128.png"
             alt="Emblema de Domino Tournament Manager con corona y fichas de dominó"
-            width="36"
-            height="36"
-            class="h-8 w-8 shrink-0 object-contain sm:h-9 sm:w-9"
+            width="34"
+            height="34"
+            class="cm-brand-logo"
           />
-          <div class="min-w-0">
-            <p class="text-xs font-bold leading-tight tracking-tight text-stone-900 sm:truncate sm:text-sm">
-              Domino Tournament Manager
-            </p>
-            <p class="hidden truncate text-[11px] text-stone-500 sm:block">
-              Método suizo · Individual y por parejas · 4 a 200+ jugadores
-            </p>
-          </div>
+          <span class="cm-brand-text">
+            Domino<span class="cm-brand-ext"> Tournament Manager</span>
+          </span>
         </a>
 
-        <nav class="ml-auto flex shrink-0 items-center gap-1.5 sm:ml-0 sm:gap-2.5" aria-label="Navegación principal">
-          <a
-            href="./guia/"
-            class="inline-flex rounded-xl px-2 py-1.5 text-xs font-semibold text-stone-600 transition hover:bg-stone-100 hover:text-stone-900 sm:px-3"
-          >
-            <span class="sm:hidden">Guía</span>
-            <span class="hidden sm:inline">Guía de torneos</span>
+        <nav class="cm-nav" aria-label="Navegación principal">
+          <a href="./guia/" class="cm-nav-link">
+            <span class="cm-nav-short">Guía</span>
+            <span class="cm-nav-long">Guía de torneos</span>
           </a>
           <button
             type="button"
             data-theme-toggle
             aria-label="Cambiar a modo claro"
             aria-pressed="true"
-            class="inline-flex items-center justify-center rounded-xl border border-stone-200 bg-stone-100 p-1.5 text-stone-600 transition hover:bg-stone-200 hover:text-stone-900"
+            class="cm-icon-btn"
           >
             <svg
               data-theme-icon="sun"
@@ -241,568 +253,529 @@
               <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
             </svg>
           </button>
-          <div
-            class="inline-flex rounded-xl border border-stone-200 bg-stone-100 p-0.5 text-[11px] font-bold"
-            role="group"
-            aria-label="Selector de idioma"
-          >
-            <a
-              href="./en/"
-              hreflang="en"
-              class="rounded-lg px-2 py-1 text-stone-600 transition hover:text-stone-900"
-            >
-              EN
-            </a>
-            <span class="rounded-lg bg-white px-2 py-1 text-emerald-900 shadow-xs">ES</span>
+          <div class="cm-lang-switch" role="group" aria-label="Selector de idioma">
+            <a href="./en/" hreflang="en" class="cm-lang-item">EN</a>
+            <span class="cm-lang-item cm-lang-item--active">ES</span>
           </div>
-          <a
-            href="./app/?lang=es"
-            class="inline-flex items-center rounded-xl bg-emerald-800 px-3 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-emerald-700 sm:px-3.5"
-          >
-            Abrir app
-          </a>
+          <a href="./app/?lang=es" class="cm-nav-cta">Abrir app</a>
         </nav>
       </div>
     </header>
 
-    <div
-      data-returning-banner
-      class="hidden border-b border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs text-emerald-950 sm:px-6"
-    >
-      <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2">
-        <p class="font-medium">
+    <div data-returning-banner class="cm-returning hidden">
+      <div class="cm-container cm-returning-inner">
+        <p class="m-0 font-medium">
           Tienes <strong data-returning-count>0</strong> torneo(s) guardado(s) en este navegador.
         </p>
-        <a
-          href="./app/?lang=es"
-          class="inline-flex items-center rounded-lg bg-emerald-800 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-emerald-700"
-        >
-          Ir a mis torneos →
-        </a>
+        <a href="./app/?lang=es" class="cm-returning-link">Ir a mis torneos →</a>
       </div>
     </div>
 
-    <main class="flex-1">
-      <section class="mx-auto max-w-6xl px-4 pt-8 pb-12 sm:px-6 sm:pt-12 sm:pb-16">
-        <div class="rounded-3xl bg-gradient-to-br from-emerald-950 via-emerald-900 to-stone-900 p-6 text-white shadow-xl sm:p-10">
-          <div class="grid items-center gap-8 lg:grid-cols-12">
-            <div class="space-y-5 lg:col-span-6">
-              <span class="inline-flex items-center rounded-full border border-amber-400/30 bg-amber-400/15 px-3 py-1 text-xs font-semibold text-amber-300">
-                Gratis · Método suizo Individual y Por parejas · Instalable y sin internet
-              </span>
-              <h1 class="text-3xl font-extrabold tracking-tight sm:text-5xl">
-                Organiza torneos de dominó con método suizo
-              </h1>
-              <p class="max-w-xl text-sm leading-relaxed text-emerald-100/90 sm:text-base">
-                Dirige torneos <strong>individuales con compañeros rotativos</strong> (sin repetir
-                compañero) o <strong>por parejas fijas</strong> con sistema suizo, desde 8 amigos
-                hasta campeonatos de 200+ jugadores. Genera mesas y turnos automáticamente, controla
-                el reloj y descarga <strong>hojas imprimibles</strong> opcionales.
-              </p>
-              <div class="flex flex-wrap items-center gap-3 pt-1">
-                <a
-                  href="./app/?lang=es"
-                  data-analytics-cta="create_tournament"
-                  data-cta-location="hero"
-                  class="inline-flex items-center justify-center rounded-xl bg-amber-400 px-5 py-3 text-sm font-bold text-stone-950 shadow-sm transition hover:bg-amber-300"
-                >
-                  Crear torneo gratis
-                </a>
-                <a
-                  href="./guia/"
-                  class="inline-flex items-center justify-center rounded-xl border border-white/25 bg-white/10 px-5 py-3 text-sm font-semibold text-white transition hover:bg-white/20"
-                >
-                  Leer guía del organizador
-                </a>
-              </div>
-              <p class="text-xs text-emerald-200/80">
-                Sin registro ni cuentas · Guardado automático en tu equipo · Reportes en PDF
-              </p>
+    <main>
+      <section class="cm-hero">
+        <div class="cm-container">
+          <div class="cm-hero-copy">
+            <h1 class="cm-h1">Crea y organiza torneos de dominó</h1>
+            <p class="cm-hero-sub">
+              Organiza torneos con método suizo o clasificatoria, individual o por parejas, de 8
+              hasta 200+ jugadores. Mesas automáticas, reloj y hojas PDF gratis.
+            </p>
+            <div class="cm-hero-actions">
+              <a
+                href="./app/?lang=es"
+                data-analytics-cta="create_tournament"
+                data-cta-location="hero"
+                class="cm-cta-primary"
+              >
+                Crear torneo gratis
+              </a>
+              <a href="./guia/" class="cm-cta-quiet">Leer guía del organizador →</a>
             </div>
+          </div>
 
-            <div class="lg:col-span-6">
-              <div class="overflow-hidden rounded-2xl border border-white/15 bg-stone-950/40 shadow-2xl">
+          <div class="cm-showcase" aria-label="Vista interactiva de Domino Tournament Manager">
+            <div class="cm-stage">
+              <div class="cm-stage-frame">
                 <img
                   src="./screenshots/es/timer.png"
-                  alt="Pantalla activa del torneo en español mostrando mesas equilibradas con parejas rotativas y el cronómetro de 25 minutos en marcha"
+                  alt="Jornada activa del torneo en español con método suizo individual, cronómetro de 25 minutos en vivo y códigos cortos por mesa"
                   width="1280"
                   height="820"
-                  class="h-auto w-full object-cover"
+                  fetchpriority="high"
+                  data-showcase-stage-img
+                  class="cm-stage-img"
                 />
+              </div>
+              <div class="cm-stage-bar">
+                <p class="cm-stage-caption" data-showcase-caption>
+                  Jornada en vivo con reloj de 25 min, códigos de mesa (6A, 8B) y botón Ver
+                  asignaciones.
+                </p>
+              </div>
+            </div>
+
+            <div class="cm-thumbs" role="tablist" aria-label="Pantallas de la aplicación">
+              <button
+                type="button"
+                role="tab"
+                aria-selected="true"
+                tabindex="0"
+                data-showcase-tab
+                data-src="./screenshots/es/timer.png"
+                data-alt="Jornada activa del torneo en español con método suizo individual, cronómetro de 25 minutos en vivo y códigos cortos por mesa"
+                data-caption="Jornada en vivo con reloj de 25 min, códigos de mesa (6A, 8B) y botón Ver asignaciones."
+                class="cm-thumb-btn"
+              >
+                <img
+                  src="./screenshots/es/timer.png"
+                  alt="Miniatura de jornada en vivo con cronómetro y mesas"
+                  width="256"
+                  height="164"
+                  class="cm-thumb-img"
+                />
+                <span class="cm-thumb-label">Reloj y mesas</span>
+              </button>
+
+              <button
+                type="button"
+                role="tab"
+                aria-selected="false"
+                tabindex="-1"
+                data-showcase-tab
+                data-src="./screenshots/es/tables.png"
+                data-alt="Previsualización de formato con Método suizo seleccionado, 3 mesas de Jornada 1 y cálculo de duración"
+                data-caption="Elige Método suizo arriba, ajusta jornadas o límite de mesas físicas y revisa los cruces iniciales."
+                class="cm-thumb-btn"
+              >
+                <img
+                  src="./screenshots/es/tables.png"
+                  alt="Miniatura de selector de método suizo y mesas iniciales"
+                  width="256"
+                  height="164"
+                  class="cm-thumb-img"
+                />
+                <span class="cm-thumb-label">Método suizo</span>
+              </button>
+
+              <button
+                type="button"
+                role="tab"
+                aria-selected="false"
+                tabindex="-1"
+                data-showcase-tab
+                data-src="./screenshots/es/standings.png"
+                data-alt="Tabla de clasificación en vivo de método suizo individual ordenada por puntos, diferencial y tantos a favor"
+                data-caption="Clasificación recalculada tras cada acta confirmada: puntos de partida, victorias y diferencia real de tantos."
+                class="cm-thumb-btn"
+              >
+                <img
+                  src="./screenshots/es/standings.png"
+                  alt="Miniatura de clasificación individual en vivo"
+                  width="256"
+                  height="164"
+                  class="cm-thumb-img"
+                />
+                <span class="cm-thumb-label">Clasificación</span>
+              </button>
+
+              <button
+                type="button"
+                role="tab"
+                aria-selected="false"
+                tabindex="-1"
+                data-showcase-tab
+                data-src="./screenshots/es/registration.png"
+                data-alt="Registro rápido de 12 participantes numerados con buscador y pegado de lista desde WhatsApp"
+                data-caption="Inscribe jugadores uno a uno o pega listas completas desde WhatsApp con buscador instantáneo."
+                class="cm-thumb-btn"
+              >
+                <img
+                  src="./screenshots/es/registration.png"
+                  alt="Miniatura de registro y pegado rápido de participantes"
+                  width="256"
+                  height="164"
+                  class="cm-thumb-img"
+                />
+                <span class="cm-thumb-label">Inscripción</span>
+              </button>
+
+              <button
+                type="button"
+                role="tab"
+                aria-selected="false"
+                tabindex="-1"
+                data-showcase-tab
+                data-src="./screenshots/es/completed.png"
+                data-alt="Pantalla final del torneo mostrando Campeón Individual, estadísticas totales y descargas PDF y WhatsApp"
+                data-caption="Cierre con campeón definido, estadísticas completas, reporte PDF, imagen para WhatsApp y respaldo JSON."
+                class="cm-thumb-btn"
+              >
+                <img
+                  src="./screenshots/es/completed.png"
+                  alt="Miniatura de pantalla final con campeón y reportes PDF"
+                  width="256"
+                  height="164"
+                  class="cm-thumb-img"
+                />
+                <span class="cm-thumb-label">Campeón y PDF</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="que-es-metodo-suizo" class="cm-section cm-section--alt">
+        <div class="cm-container cm-editorial-grid">
+          <div>
+            <h2 class="cm-h2">¿Qué es el método suizo en dominó?</h2>
+            <p class="cm-section-lead">
+              Un formato progresivo sin eliminados: todos disputan el mismo calendario y cada nueva
+              jornada cruza a quienes llevan rendimiento similar tras confirmar la jornada anterior.
+            </p>
+            <p class="cm-section-lead">
+              La Jornada 1 parte de un sorteo reproducible. Cuando el total de inscritos no llena
+              mesas completas, los descansos rotan equitativamente sin castigar el puntaje.
+            </p>
+
+            <div class="cm-scoring-row" aria-label="Puntuación estándar del sistema suizo">
+              <div>
+                <span class="cm-score-val">1 pt</span>
+                <span class="cm-score-key">Victoria</span>
+              </div>
+              <div>
+                <span class="cm-score-val">0,5 pts</span>
+                <span class="cm-score-key">Empate por reloj</span>
+              </div>
+              <div>
+                <span class="cm-score-val">0 pts</span>
+                <span class="cm-score-key">Derrota</span>
+              </div>
+              <div>
+                <span class="cm-score-val">1 pt</span>
+                <span class="cm-score-key">Descanso asignado</span>
               </div>
             </div>
           </div>
+
+          <div class="cm-compare-panel">
+            <div class="cm-compare-block">
+              <p class="cm-compare-kicker">Individual · Compañeros rotativos</p>
+              <h3 class="cm-h3">Método suizo Individual</h3>
+              <p class="cm-body-sm">
+                Adaptación del sistema suizo donde cambias de compañero en cada jornada
+                <strong>sin repetir compañero</strong> mientras exista combinación viable. Sí se
+                permiten rivales repetidos y el desempate usa diferencia real de tantos y tantos a
+                favor (sin Buchholz).
+              </p>
+            </div>
+
+            <div class="cm-compare-block">
+              <p class="cm-compare-kicker">Por parejas · Equipos permanentes</p>
+              <h3 class="cm-h3">Sistema suizo por parejas</h3>
+              <p class="cm-body-sm">
+                Parejas fijas (inscritas juntas o sorteadas al inicio) emparejadas por puntuación
+                acumulada <strong>sin repetir rivales</strong> ni eliminar equipos, con descansos
+                rotativos (+1 pt) y desempate por Buchholz ajustado y diferencia de tantos (reglas
+                adaptadas para clubes, sin afirmar certificación federativa).
+              </p>
+            </div>
+          </div>
         </div>
       </section>
 
-      <section class="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-        <div class="max-w-2xl space-y-2">
-          <h2 class="text-2xl font-bold tracking-tight text-stone-900 sm:text-3xl">
-            Todo lo que necesitas para dirigir las mesas sin enredos
-          </h2>
-          <p class="text-sm text-stone-600 sm:text-base">
-            Olvida las hojas en blanco y los sorteos lentos: emparejamientos claros, reloj visible y
-            criterios de desempate transparentes.
+      <section class="cm-section">
+        <div class="cm-container">
+          <h2 class="cm-h2">Pensado para clubes reales, sin hojas sueltas</h2>
+          <p class="cm-section-lead">
+            Desde una mesa entre 8 amigos hasta campeonatos de 200 o más participantes en 50 mesas
+            simultáneas o divididas por turnos.
           </p>
-        </div>
 
-        <div class="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <article class="rounded-2xl border border-stone-200 bg-white p-5 shadow-xs">
-            <h3 class="text-sm font-bold text-emerald-900">Método suizo Individual y Por parejas</h3>
-            <p class="mt-1.5 text-xs leading-relaxed text-stone-600">
-              Cada jornada se genera tras confirmar la anterior según el rendimiento acumulado, sin
-              eliminar a ningún participante.
-            </p>
-          </article>
-          <article class="rounded-2xl border border-stone-200 bg-white p-5 shadow-xs">
-            <h3 class="text-sm font-bold text-emerald-900">De 8 amigos hasta 200+ jugadores</h3>
-            <p class="mt-1.5 text-xs leading-relaxed text-stone-600">
-              Inscripción rápida uno a uno o pegando listas largas, con selector libre de mesas
-              físicas y turnos consecutivos si el local tiene menos mesas.
-            </p>
-          </article>
-          <article class="rounded-2xl border border-stone-200 bg-white p-5 shadow-xs">
-            <h3 class="text-sm font-bold text-emerald-900">Hojas de mesa imprimibles opcionales</h3>
-            <p class="mt-1.5 text-xs leading-relaxed text-stone-600">
-              Consulta todas las mesas con códigos cortos (<code>12A</code>, <code>24B</code>) o
-              descarga hojas de mesa PDF A4 listas para anotar, sin exigir impresora.
-            </p>
-          </article>
-          <article class="rounded-2xl border border-stone-200 bg-white p-5 shadow-xs">
-            <h3 class="text-sm font-bold text-emerald-900">Cronómetro y avisos</h3>
-            <p class="mt-1.5 text-xs leading-relaxed text-stone-600">
-              Reloj de 25 minutos con pausa segura por marca horaria, aviso a los 2 minutos del
-              cierre, sonido al expirar y modo proyección en TV.
-            </p>
-          </article>
-          <article class="rounded-2xl border border-stone-200 bg-white p-5 shadow-xs">
-            <h3 class="text-sm font-bold text-emerald-900">Clasificaciones claras</h3>
-            <p class="mt-1.5 text-xs leading-relaxed text-stone-600">
-              Ordena por puntos de partida (victoria = 1, empate = 0,5, descanso = 1), diferencia
-              exacta de tantos y tantos a favor, con historial de correcciones.
-            </p>
-          </article>
-          <article class="rounded-2xl border border-stone-200 bg-white p-5 shadow-xs">
-            <h3 class="text-sm font-bold text-emerald-900">Reglamentos y reportes PDF</h3>
-            <p class="mt-1.5 text-xs leading-relaxed text-stone-600">
-              Congela las reglas del campeonato al iniciar y exporta reglamento, listado general de
-              asignaciones e informe final en PDF.
-            </p>
-          </article>
-          <article class="rounded-2xl border border-stone-200 bg-white p-5 shadow-xs sm:col-span-2">
-            <h3 class="text-sm font-bold text-emerald-900">Instalable y funciona sin internet</h3>
-            <p class="mt-1.5 text-xs leading-relaxed text-stone-600">
-              Instálala en Android, iPhone, Mac o Windows como aplicación, opera sin conexión a
-              internet y protege tus torneos con IndexedDB, SQLite y copias de respaldo JSON.
-            </p>
-          </article>
-        </div>
-      </section>
-
-      <section id="que-es-metodo-suizo" class="mx-auto max-w-6xl px-4 pb-12 sm:px-6">
-        <div class="rounded-3xl border border-emerald-200 bg-white p-6 shadow-xs sm:p-8">
-          <div class="max-w-3xl space-y-2">
-            <h2 class="text-2xl font-bold tracking-tight text-stone-900 sm:text-3xl">
-              ¿Qué es el método suizo en dominó?
-            </h2>
-            <p class="text-sm leading-relaxed text-stone-600">
-              En un campeonato con <strong>método suizo</strong> nadie queda eliminado al perder una
-              partida. Todos juegan el mismo número de jornadas (salvo descansos rotativos cuando el
-              total de inscritos no completa todas las mesas) y la tabla acumulada guía los cruces de
-              la jornada siguiente.
-            </p>
-          </div>
-
-          <div class="mt-6 grid gap-5 md:grid-cols-3">
-            <div class="rounded-2xl border border-stone-200 bg-stone-50 p-5">
-              <h3 class="text-sm font-bold text-emerald-900">1. Jornadas y puntuación</h3>
-              <p class="mt-1.5 text-xs leading-relaxed text-stone-600">
-                La Jornada 1 se sortea de forma reproducible. Desde la Jornada 2 se generan las mesas
-                al confirmar todos los resultados: <strong>Victoria = 1 pt</strong>, <strong>Empate =
-                0,5 pts</strong>, <strong>Derrota = 0 pts</strong> y <strong>Descanso = 1 pt</strong>.
-              </p>
-            </div>
-            <div class="rounded-2xl border border-stone-200 bg-stone-50 p-5">
-              <h3 class="text-sm font-bold text-emerald-900">2. Individual rotativo adaptado</h3>
-              <p class="mt-1.5 text-xs leading-relaxed text-stone-600">
-                Nuestro formato <strong>Individual</strong> es una adaptación del sistema suizo donde
-                cambias de compañero en cada jornada <strong>sin repetir compañero</strong> mientras sea
-                viable. Los rivales sí pueden repetirse y el desempate usa diferencia de tantos sin
-                Buchholz.
-              </p>
-            </div>
-            <div class="rounded-2xl border border-stone-200 bg-stone-50 p-5">
-              <h3 class="text-sm font-bold text-emerald-900">3. Parejas fijas</h3>
-              <p class="mt-1.5 text-xs leading-relaxed text-stone-600">
-                En <strong>Por parejas</strong> los dos integrantes juegan juntos todo el torneo, se
-                emparejan por puntos similares sin repetir rivales y desempatan con Buchholz ajustado
-                y diferencia de tantos (reglas adaptadas para clubes y ligas, sin afirmar
-                certificación federativa).
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section class="border-y border-stone-200 bg-white py-12">
-        <div class="mx-auto max-w-6xl px-4 sm:px-6">
-          <div class="max-w-2xl space-y-2">
-            <h2 class="text-2xl font-bold tracking-tight text-stone-900 sm:text-3xl">
-              Cómo funciona en 3 pasos
-            </h2>
-            <p class="text-sm text-stone-600">
-              De una lista de nombres a mesas jugando en menos de dos minutos.
-            </p>
-          </div>
-
-          <div class="mt-7 grid gap-5 md:grid-cols-3">
-            <div class="rounded-2xl border border-stone-200 bg-stone-50 p-6">
-              <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-900 text-sm font-bold text-amber-300">
-                1
-              </span>
-              <h3 class="mt-3 text-base font-bold text-stone-900">Registra los jugadores</h3>
-              <p class="mt-1.5 text-xs leading-relaxed text-stone-600">
-                Añade jugadores uno a uno o pega directamente la lista desde WhatsApp. Puedes editar
-                nombres o quitar duplicados antes del sorteo.
-              </p>
-            </div>
-            <div class="rounded-2xl border border-stone-200 bg-stone-50 p-6">
-              <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-900 text-sm font-bold text-amber-300">
-                2
-              </span>
-              <h3 class="mt-3 text-base font-bold text-stone-900">Genera el torneo</h3>
-              <p class="mt-1.5 text-xs leading-relaxed text-stone-600">
-                Elige el formato (<em>Método suizo</em> o <em>Clasificatoria + Eliminaciones</em> en
-                Individual; <em>Sistema suizo</em> o <em>Todos contra todos</em> en Por parejas),
-                ajusta jornadas o mesas físicas y confirma.
-              </p>
-            </div>
-            <div class="rounded-2xl border border-stone-200 bg-stone-50 p-6">
-              <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-900 text-sm font-bold text-amber-300">
-                3
-              </span>
-              <h3 class="mt-3 text-base font-bold text-stone-900">
-                Juega, registra resultados y descubre al campeón
-              </h3>
-              <p class="mt-1.5 text-xs leading-relaxed text-stone-600">
-                Inicia el reloj de 25 minutos, anota los puntajes reales de cada mesa, consulta tabla
-                y llave en vivo y guarda tu PDF o respaldo al cierre.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section class="mx-auto max-w-6xl px-4 py-12 sm:px-6">
-        <div class="max-w-2xl space-y-2">
-          <h2 class="text-2xl font-bold tracking-tight text-stone-900 sm:text-3xl">
-            Capturas reales de la aplicación
-          </h2>
-          <p class="text-sm text-stone-600">
-            Vistas tomadas directamente dentro de Domino Tournament Manager.
-          </p>
-        </div>
-
-        <div class="mt-7 grid gap-6 md:grid-cols-2">
-          <figure class="overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-xs">
-            <img
-              src="./screenshots/es/registration.png"
-              alt="Pantalla de registro de participantes con 12 jugadores numerados y pegado rápido de lista"
-              width="1280"
-              height="820"
-              loading="lazy"
-              class="h-auto w-full border-b border-stone-100 object-cover"
-            />
-            <figcaption class="p-4 text-xs text-stone-600">
-              <strong class="font-semibold text-stone-900">1. Registro de participantes:</strong>
-              agrega jugadores uno a uno o pega listas completas con cálculo inmediato de mesas.
-            </figcaption>
-          </figure>
-
-          <figure class="overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-xs">
-            <img
-              src="./screenshots/es/tables.png"
-              alt="Previsualización de torneo con comparación entre Por rondas y Clasificatoria más Eliminaciones"
-              width="1280"
-              height="820"
-              loading="lazy"
-              class="h-auto w-full border-b border-stone-100 object-cover"
-            />
-            <figcaption class="p-4 text-xs text-stone-600">
-              <strong class="font-semibold text-stone-900">2. Modalidad y mesas iniciales:</strong>
-              consulta mesas, tiempo estimado y cruces de Ronda 1 antes de iniciar.
-            </figcaption>
-          </figure>
-
-          <figure class="overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-xs">
-            <img
-              src="./screenshots/es/timer.png"
-              alt="Ronda activa con reloj de 25 minutos en cuenta regresiva y tres mesas equilibradas"
-              width="1280"
-              height="820"
-              loading="lazy"
-              class="h-auto w-full border-b border-stone-100 object-cover"
-            />
-            <figcaption class="p-4 text-xs text-stone-600">
-              <strong class="font-semibold text-stone-900">3. Cronómetro y mesas en vivo:</strong>
-              reloj con alerta automática a los 2 minutos y carga directa de resultados por mesa.
-            </figcaption>
-          </figure>
-
-          <figure class="overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-xs">
-            <img
-              src="./screenshots/es/standings.png"
-              alt="Tabla de clasificación en vivo ordenada por puntos de partida, victorias, empates y diferencial"
-              width="1280"
-              height="820"
-              loading="lazy"
-              class="h-auto w-full border-b border-stone-100 object-cover"
-            />
-            <figcaption class="p-4 text-xs text-stone-600">
-              <strong class="font-semibold text-stone-900">4. Clasificación en vivo:</strong>
-              ordenada por puntos de partida, diferencial real de tantos y puntos a favor.
-            </figcaption>
-          </figure>
-
-          <figure class="overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-xs md:col-span-2">
-            <img
-              src="./screenshots/es/completed.png"
-              alt="Pantalla final del torneo mostrando Campeón Individual, Pareja Ganadora de la Final, estadísticas y botones PDF y respaldo"
-              width="1280"
-              height="820"
-              loading="lazy"
-              class="h-auto w-full border-b border-stone-100 object-cover"
-            />
-            <figcaption class="p-4 text-xs text-stone-600">
-              <strong class="font-semibold text-stone-900">
-                5. Pantalla final y descargas:
-              </strong>
-              muestra el Campeón Individual, la Pareja Ganadora de la Final, estadísticas, reporte
-              PDF y copia de respaldo JSON.
-            </figcaption>
-          </figure>
-        </div>
-      </section>
-
-      <section class="border-y border-stone-200 bg-white py-12">
-        <div class="mx-auto max-w-6xl px-4 sm:px-6">
-          <div class="flex flex-wrap items-end justify-between gap-4">
-            <div class="max-w-2xl space-y-2">
-              <h2 class="text-2xl font-bold tracking-tight text-stone-900 sm:text-3xl">
-                Modalidades disponibles
-              </h2>
-              <p class="text-sm text-stone-600">
-                Escoge el formato ideal según la cantidad de participantes y el ambiente de tu
-                jornada.
-              </p>
-            </div>
-            <a
-              href="./guia/"
-              class="text-xs font-semibold text-emerald-800 underline underline-offset-4 hover:text-emerald-950"
-            >
-              Leer guía completa de parejas y formatos →
-            </a>
-          </div>
-
-          <div class="mt-7 grid gap-6 md:grid-cols-2">
-            <article class="rounded-2xl border border-emerald-300 bg-emerald-50/70 p-6">
-              <span class="inline-flex rounded-full bg-emerald-800 px-2.5 py-0.5 text-[11px] font-bold text-white">
-                Individual · Recomendada · 4 a 200+ jugadores
-              </span>
-              <h3 class="mt-3 text-lg font-bold text-stone-900">Método suizo Individual</h3>
-              <p class="mt-2 text-xs leading-relaxed text-stone-700">
-                Adaptación del sistema suizo con compañeros rotativos: nadie repite compañero
-                mientras sea posible, sí se permiten rivales repetidos, empareja por rendimiento
-                acumulado y desempata por diferencia de tantos (sin Buchholz).
+          <div class="cm-caps-grid">
+            <article class="cm-cap-item">
+              <span class="cm-cap-num">01</span>
+              <h3 class="cm-h3">De 8 amigos a 200+ jugadores</h3>
+              <p class="cm-body-sm">
+                Pega listas largas desde WhatsApp con detección automática de duplicados. Si tu local
+                tiene menos mesas físicas, cada jornada se divide en turnos consecutivos sin generar
+                falsos descansos.
               </p>
             </article>
 
-            <article class="rounded-2xl border border-emerald-300 bg-emerald-50/70 p-6">
-              <span class="inline-flex rounded-full bg-emerald-800 px-2.5 py-0.5 text-[11px] font-bold text-white">
-                Por parejas · Recomendada · Desde 4 parejas
-              </span>
-              <h3 class="mt-3 text-lg font-bold text-stone-900">Sistema suizo por parejas</h3>
-              <p class="mt-2 text-xs leading-relaxed text-stone-700">
-                Empareja equipos fijos (formados o sorteados al inicio) de puntuación similar sin
-                repetir rivales ni eliminar a nadie, con descansos rotativos (+1 pt) y Buchholz
-                ajustado.
+            <article class="cm-cap-item">
+              <span class="cm-cap-num">02</span>
+              <h3 class="cm-h3">Hojas de mesa imprimibles opcionales</h3>
+              <p class="cm-body-sm">
+                Dirige todo 100 % digital desde <em>Ver asignaciones</em> buscando por nombre o
+                código corto temporal (<code>12A</code>, <code>24B</code>), o descarga un PDF A4 con
+                listado general y una hoja por mesa.
               </p>
             </article>
 
-            <article class="rounded-2xl border border-amber-200 bg-amber-50/40 p-6">
-              <span class="inline-flex rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-bold text-amber-900">
-                Individual · Desde 4 jugadores
-              </span>
-              <h3 class="mt-3 text-lg font-bold text-stone-900">
-                Clasificatoria + Eliminaciones
-              </h3>
-              <p class="mt-2 text-xs leading-relaxed text-stone-700">
-                Arranca con 2 rondas clasificatorias, recorta a un cuadro múltiplo de 4 (16 → 8 → 4)
-                sin descansos y culmina en una Gran Final de 1 partida decisiva.
+            <article class="cm-cap-item">
+              <span class="cm-cap-num">03</span>
+              <h3 class="cm-h3">Reloj de 25 min y proyección en TV</h3>
+              <p class="cm-body-sm">
+                Cuenta regresiva precisa aunque recargues la pestaña, aviso sonoro a los 2 minutos del
+                cierre y vista limpia para proyectar en pantalla grande del club.
               </p>
             </article>
 
-            <article class="rounded-2xl border border-stone-200 bg-stone-50 p-6">
-              <span class="inline-flex rounded-full bg-stone-200 px-2.5 py-0.5 text-[11px] font-bold text-stone-800">
-                Por parejas · Grupos cortos
-              </span>
-              <h3 class="mt-3 text-lg font-bold text-stone-900">Todos contra todos</h3>
-              <p class="mt-2 text-xs leading-relaxed text-stone-700">
+            <article class="cm-cap-item">
+              <span class="cm-cap-num">04</span>
+              <h3 class="cm-h3">Clasificación recalculada e íntegra</h3>
+              <p class="cm-body-sm">
+                Cada posición se recalcula desde actas confirmadas con historial de auditoría para
+                correcciones administrativas y reglamento congelado al iniciar el campeonato.
+              </p>
+            </article>
+
+            <article class="cm-cap-item">
+              <span class="cm-cap-num">05</span>
+              <h3 class="cm-h3">Instalable y funciona sin internet</h3>
+              <p class="cm-body-sm">
+                Ábrelo una vez e instálalo en Android, iPhone, Windows o Mac. Los emparejamientos,
+                cronómetro, PDFs y respaldos en <code>IndexedDB</code>, <code>SQLite</code> y JSON
+                funcionan sin conexión.
+              </p>
+            </article>
+
+            <article class="cm-cap-item">
+              <span class="cm-cap-num">06</span>
+              <h3 class="cm-h3">Gratis, directo y sin cuentas</h3>
+              <p class="cm-body-sm">
+                Sin suscripciones, sin límites artificiales de jugadores y sin pedir correos a los
+                participantes para sentarse a jugar la primera mano.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="cm-section cm-section--alt">
+        <div class="cm-container">
+          <div class="cm-section-head-split">
+            <div>
+              <h2 class="cm-h2">Formatos disponibles y flujo en 3 pasos</h2>
+              <p class="cm-section-lead">
+                Elige la modalidad arriba al crear el torneo; la app ajusta las mesas y el ritmo de
+                la jornada.
+              </p>
+            </div>
+            <a href="./guia/" class="cm-cta-quiet">Ver guía completa de reglas →</a>
+          </div>
+
+          <div class="cm-formats-grid">
+            <article class="cm-format-card cm-format-card--featured">
+              <p class="cm-format-meta">Individual · Recomendada · 4 a 200+ jugadores</p>
+              <h3 class="cm-h3">Método suizo Individual</h3>
+              <p class="cm-body-sm">
+                Compañeros rotativos sin repetir mientras exista solución matemática, rivales que
+                pueden repetirse según tabla y desempate por diferencia de tantos sin Buchholz.
+              </p>
+            </article>
+
+            <article class="cm-format-card cm-format-card--featured">
+              <p class="cm-format-meta">Por parejas · Recomendada · 4 a 100+ parejas</p>
+              <h3 class="cm-h3">Sistema suizo por parejas</h3>
+              <p class="cm-body-sm">
+                Equipos fijos emparejados por puntaje acumulado sin repetir rivales, descansos
+                rotativos (+1 pt) y desempate con Buchholz ajustado.
+              </p>
+            </article>
+
+            <article class="cm-format-card">
+              <p class="cm-format-meta">Individual · Formato con eliminación directa</p>
+              <h3 class="cm-h3">Clasificatoria + Eliminaciones</h3>
+              <p class="cm-body-sm">
+                Dos rondas clasificatorias, recorte a cuadro múltiplo de 4 (16 → 8 → 4) sin
+                descansos y Gran Final decisiva.
+              </p>
+            </article>
+
+            <article class="cm-format-card">
+              <p class="cm-format-meta">Por parejas · Grupos cortos</p>
+              <h3 class="cm-h3">Todos contra todos</h3>
+              <p class="cm-body-sm">
                 Calendario completo donde cada pareja enfrenta exactamente una vez a todas las demás,
-                respetando el límite de mesas físicas cuando el local es pequeño.
+                dividido en turnos cuando el local limita mesas físicas.
               </p>
             </article>
+          </div>
+
+          <div class="cm-steps-grid">
+            <div>
+              <span class="cm-step-num">1</span>
+              <h3 class="cm-h3">Inscribe o pega la lista</h3>
+              <p class="cm-body-sm">
+                Agrega jugadores o parejas en segundos, edita nombres y depura duplicados antes del
+                sorteo inicial.
+              </p>
+            </div>
+            <div>
+              <span class="cm-step-num">2</span>
+              <h3 class="cm-h3">Configura jornadas y mesas</h3>
+              <p class="cm-body-sm">
+                Selecciona Método suizo, ajusta la cantidad de jornadas o mesas físicas disponibles y
+                revisa la Jornada 1.
+              </p>
+            </div>
+            <div>
+              <span class="cm-step-num">3</span>
+              <h3 class="cm-h3">Juega, anota y exporta</h3>
+              <p class="cm-body-sm">
+                Inicia el reloj de 25 min, registra marcadores reales, consulta asignaciones u hojas
+                PDF opcionales y corona al campeón.
+              </p>
+            </div>
           </div>
         </div>
       </section>
 
-      <section class="mx-auto max-w-4xl px-4 py-12 sm:px-6">
-        <h2 class="text-2xl font-bold tracking-tight text-stone-900 sm:text-3xl">
-          Preguntas frecuentes
-        </h2>
-        <div class="mt-6 space-y-3">
-          <details class="group rounded-2xl border border-stone-200 bg-white p-5">
-            <summary class="cursor-pointer list-none font-semibold text-stone-900">
-              ¿Qué es el método suizo en dominó individual y por parejas?
-            </summary>
-            <p class="mt-2 text-xs leading-relaxed text-stone-600">
-              Es un torneo progresivo sin eliminados donde cada jornada empareja según la
-              clasificación confirmada. En <em>Individual</em> adapta el sistema suizo rotando de
-              compañero sin repetir mientras sea viable (permitiendo repetir rivales y desempatando
-              por diferencia de tantos, sin Buchholz). En <em>Por parejas</em> mantiene parejas fijas
-              sin repetir rivales y desempata con Buchholz ajustado.
-            </p>
-          </details>
+      <section class="cm-section">
+        <div class="cm-container cm-container--narrow">
+          <h2 class="cm-h2">Preguntas frecuentes</h2>
 
-          <details class="group rounded-2xl border border-stone-200 bg-white p-5">
-            <summary class="cursor-pointer list-none font-semibold text-stone-900">
-              ¿Cuántos jugadores pueden participar en un torneo?
-            </summary>
-            <p class="mt-2 text-xs leading-relaxed text-stone-600">
-              Desde 4 hasta 200 o más participantes en Individual (y desde 4 parejas en Por parejas).
-              Si hay menos mesas físicas que partidas simultáneas, cada jornada se organiza en turnos
-              consecutivos sin penalizar ni otorgar falsos descansos a quien espera turno.
-            </p>
-          </details>
+          <div class="cm-faq-list">
+            <details class="cm-faq-item">
+              <summary class="cm-faq-summary">
+                <span>¿Cómo crear un torneo de dominó gratis en minutos?</span>
+                <span class="cm-faq-plus" aria-hidden="true">+</span>
+              </summary>
+              <p class="cm-faq-answer">
+                Pulsa <strong>Crear torneo gratis</strong>, asigna un nombre y pega la lista de
+                jugadores o parejas. En el paso siguiente elige <em>Método suizo</em>, ajusta mesas
+                físicas si lo necesitas y pulsa <em>Comenzar torneo</em> para sortear la Jornada 1.
+              </p>
+            </details>
 
-          <details class="group rounded-2xl border border-stone-200 bg-white p-5">
-            <summary class="cursor-pointer list-none font-semibold text-stone-900">
-              ¿Se repiten compañeros en el Método suizo Individual?
-            </summary>
-            <p class="mt-2 text-xs leading-relaxed text-stone-600">
-              No mientras exista una combinación matemáticamente posible. Si un torneo pequeño pide
-              más jornadas de las viables o queda bloqueado en un retiro extremo, la aplicación no
-              fabrica repeticiones en silencio y exige confirmación explícita antes de un cierre
-              anticipado.
-            </p>
-          </details>
+            <details class="cm-faq-item">
+              <summary class="cm-faq-summary">
+                <span>¿Qué es el método suizo en dominó individual y por parejas?</span>
+                <span class="cm-faq-plus" aria-hidden="true">+</span>
+              </summary>
+              <p class="cm-faq-answer">
+                Es un campeonato progresivo sin eliminados donde cada jornada empareja según la
+                clasificación confirmada. En <em>Individual</em> adapta el sistema suizo rotando de
+                compañero sin repetir mientras sea viable (permitiendo repetir rivales y
+                desempatando por diferencia de tantos, sin Buchholz). En <em>Por parejas</em>
+                mantiene parejas fijas sin repetir rivales y desempata con Buchholz ajustado.
+              </p>
+            </details>
 
-          <details class="group rounded-2xl border border-stone-200 bg-white p-5">
-            <summary class="cursor-pointer list-none font-semibold text-stone-900">
-              ¿Se pueden imprimir hojas de mesa o usar todo en digital?
-            </summary>
-            <p class="mt-2 text-xs leading-relaxed text-stone-600">
-              Imprimir es 100 % opcional. Desde <em>Ver asignaciones</em> puedes buscar mesas por
-              nombre o código corto (<code>12A</code>, <code>24B</code>) y, si tienes impresora,
-              descargar el listado general o un PDF A4 con una hoja por mesa y estadísticas previas a
-              la jornada.
-            </p>
-          </details>
+            <details class="cm-faq-item">
+              <summary class="cm-faq-summary">
+                <span>¿Cuántos jugadores pueden participar en un torneo?</span>
+                <span class="cm-faq-plus" aria-hidden="true">+</span>
+              </summary>
+              <p class="cm-faq-answer">
+                Desde 4 hasta 200 o más participantes en Individual (y de 4 a 100+ parejas en Por
+                parejas). Si hay menos mesas físicas que partidas simultáneas, cada jornada se
+                organiza en turnos consecutivos sin penalizar ni otorgar falsos descansos a quien
+                espera turno.
+              </p>
+            </details>
 
-          <details class="group rounded-2xl border border-stone-200 bg-white p-5">
-            <summary class="cursor-pointer list-none font-semibold text-stone-900">
-              ¿Cuándo hay descansos y cómo se asignan?
-            </summary>
-            <p class="mt-2 text-xs leading-relaxed text-stone-600">
-              Solo hay descansos cuando el número de jugadores activos no es múltiplo de 4 o cuando
-              limitas la cantidad de mesas físicas. La rotación reparte descansos con diferencia
-              máxima de 1 y evitando descansos consecutivos siempre que sea posible.
-            </p>
-          </details>
+            <details class="cm-faq-item">
+              <summary class="cm-faq-summary">
+                <span>¿Se repiten compañeros en el Método suizo Individual?</span>
+                <span class="cm-faq-plus" aria-hidden="true">+</span>
+              </summary>
+              <p class="cm-faq-answer">
+                No mientras exista una combinación matemáticamente posible. Si un torneo pequeño pide
+                más jornadas de las viables o queda bloqueado tras un retiro extremo, la aplicación
+                no fabrica repeticiones en silencio y solicita confirmación explícita antes de un
+                cierre anticipado.
+              </p>
+            </details>
 
-          <details class="group rounded-2xl border border-stone-200 bg-white p-5">
-            <summary class="cursor-pointer list-none font-semibold text-stone-900">
-              ¿Es instalable y funciona sin internet?
-            </summary>
-            <p class="mt-2 text-xs leading-relaxed text-stone-600">
-              Sí. Abre la aplicación en Chrome, Edge o Safari e instálala en tu pantalla de inicio o
-              escritorio. Una vez cargada, las rondas, el reloj, las tablas y los PDFs funcionan
-              100% sin internet.
-            </p>
-          </details>
+            <details class="cm-faq-item">
+              <summary class="cm-faq-summary">
+                <span>¿Se pueden imprimir hojas de mesa o usar todo en digital?</span>
+                <span class="cm-faq-plus" aria-hidden="true">+</span>
+              </summary>
+              <p class="cm-faq-answer">
+                Imprimir es 100 % opcional. Desde <em>Ver asignaciones</em> puedes buscar mesas por
+                nombre o código corto (<code>12A</code>, <code>24B</code>) y, si deseas papel,
+                descargar el listado general o un PDF A4 con una hoja por mesa y estadísticas previas
+                a la jornada.
+              </p>
+            </details>
 
-          <details class="group rounded-2xl border border-stone-200 bg-white p-5">
-            <summary class="cursor-pointer list-none font-semibold text-stone-900">
-              ¿Cómo se guardan los torneos si cierro el navegador?
-            </summary>
-            <p class="mt-2 text-xs leading-relaxed text-stone-600">
-              Cada cambio se guarda automáticamente en tu equipo usando <code>localStorage</code> y
-              un espejo automático en <code>IndexedDB</code>. Además puedes descargar una copia de
-              respaldo en JSON al cerrar el torneo para llevar tus datos a otro equipo.
-            </p>
-          </details>
+            <details class="cm-faq-item">
+              <summary class="cm-faq-summary">
+                <span>¿Cuándo hay descansos y cómo se asignan?</span>
+                <span class="cm-faq-plus" aria-hidden="true">+</span>
+              </summary>
+              <p class="cm-faq-answer">
+                Solo hay descansos deportivos cuando el número de jugadores activos no es múltiplo de
+                4 (o hay cantidad impar de parejas). La rotación reparte descansos (+1 punto) con
+                diferencia máxima de 1 y evitando descansos consecutivos siempre que sea posible.
+              </p>
+            </details>
 
-          <details class="group rounded-2xl border border-stone-200 bg-white p-5">
-            <summary class="cursor-pointer list-none font-semibold text-stone-900">
-              ¿Qué ocurre si se agota el reloj de 25 minutos?
-            </summary>
-            <p class="mt-2 text-xs leading-relaxed text-stone-600">
-              Suena una alerta previa a los 2 minutos restantes y otra al llegar a 00:00. Cada mesa
-              termina únicamente la mano en curso y registra sus puntos reales; si terminan empatadas
-              queda registrado empate (0.5 puntos de partida, sin muerte súbita).
-            </p>
-          </details>
+            <details class="cm-faq-item">
+              <summary class="cm-faq-summary">
+                <span>¿Es instalable y funciona sin internet?</span>
+                <span class="cm-faq-plus" aria-hidden="true">+</span>
+              </summary>
+              <p class="cm-faq-answer">
+                Sí. Abre la aplicación en Chrome, Edge o Safari e instálala en tu pantalla de inicio o
+                escritorio. Una vez cargada, las jornadas, el reloj, las tablas y los PDFs funcionan
+                completamente sin internet.
+              </p>
+            </details>
+
+            <details class="cm-faq-item">
+              <summary class="cm-faq-summary">
+                <span>¿Cómo se guardan los torneos si cierro el navegador?</span>
+                <span class="cm-faq-plus" aria-hidden="true">+</span>
+              </summary>
+              <p class="cm-faq-answer">
+                Cada cambio se guarda automáticamente en tu equipo usando <code>localStorage</code> y
+                un espejo en <code>IndexedDB</code> (o <code>SQLite</code> en escritorio), además de
+                permitir descargar una copia JSON de respaldo al cerrar el torneo.
+              </p>
+            </details>
+          </div>
         </div>
       </section>
 
-      <section class="mx-auto max-w-6xl px-4 pb-14 sm:px-6">
-        <div class="rounded-3xl border border-emerald-200 bg-emerald-900 p-8 text-center text-white shadow-lg sm:p-12">
-          <h2 class="text-2xl font-extrabold tracking-tight sm:text-3xl">
-            ¿Listo para tu próximo torneo de dominó?
-          </h2>
-          <p class="mx-auto mt-2 max-w-xl text-sm text-emerald-100/90">
-            Inscribe a tus jugadores, genera mesas justas y dirige toda la jornada directo desde tu
-            teléfono o laptop.
-          </p>
-          <div class="mt-6 flex flex-wrap justify-center gap-3">
-            <a
-              href="./app/?lang=es"
-              data-analytics-cta="create_tournament"
-              data-cta-location="bottom_cta"
-              class="inline-flex items-center rounded-xl bg-amber-400 px-6 py-3 text-sm font-bold text-stone-950 transition hover:bg-amber-300"
-            >
-              Crear torneo gratis
-            </a>
-            <a
-              href="./guia/"
-              class="inline-flex items-center rounded-xl border border-white/25 bg-white/10 px-5 py-3 text-sm font-semibold text-white transition hover:bg-white/20"
-            >
-              Ver guía del método suizo →
-            </a>
+      <section class="cm-callout-wrap">
+        <div class="cm-container">
+          <div class="cm-callout">
+            <h2 class="cm-h2">¿Listo para crear tu torneo de dominó?</h2>
+            <p class="cm-callout-sub">
+              Inscribe a tus jugadores, genera mesas justas y dirige toda la jornada directo desde
+              tu teléfono o laptop.
+            </p>
+            <div class="cm-callout-actions">
+              <a
+                href="./app/?lang=es"
+                data-analytics-cta="create_tournament"
+                data-cta-location="bottom_cta"
+                class="cm-cta-primary"
+              >
+                Crear torneo gratis
+              </a>
+              <a href="./guia/" class="cm-cta-quiet">Ver guía del método suizo →</a>
+            </div>
           </div>
         </div>
       </section>
     </main>
 
-    <footer class="border-t border-stone-200 bg-white">
-      <div class="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-4 py-6 text-center text-xs text-stone-500 sm:flex-row sm:px-6 sm:text-left">
-        <p class="font-medium text-stone-700">
-          Domino Tournament Manager · v1.1.0 · © 2026 Enrique Villasana · Todos los derechos
+    <footer class="cm-footer">
+      <div class="cm-container cm-footer-inner">
+        <p class="cm-footer-meta">
+          Domino Tournament Manager · v1.2.0 · © 2026 Enrique Villasana · Todos los derechos
           reservados
         </p>
-        <div class="flex flex-wrap items-center justify-center gap-4">
-          <a href="./app/?lang=es" class="font-medium text-emerald-800 hover:underline">
-            Abrir app
-          </a>
-          <a href="./guia/" class="hover:text-stone-900 hover:underline">Guía de torneos</a>
-          <button
-            type="button"
-            data-analytics-privacy-trigger
-            class="hover:text-stone-900 hover:underline"
-          >
-            Privacidad y estadísticas
-          </button>
-          <a href="./en/" hreflang="en" class="hover:text-stone-900 hover:underline">English</a>
+        <div class="cm-footer-links">
+          <a href="./app/?lang=es" class="cm-footer-primary">Abrir app</a>
+          <a href="./guia/">Guía de torneos</a>
+          <button type="button" data-analytics-privacy-trigger>Privacidad y estadísticas</button>
+          <a href="./en/" hreflang="en">English</a>
         </div>
       </div>
     </footer>

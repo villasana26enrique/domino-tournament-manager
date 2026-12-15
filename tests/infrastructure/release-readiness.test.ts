@@ -105,13 +105,16 @@ describe('Release Readiness, Multi-page SEO, Landing Assets & Tauri Config (TDD)
     expect(landingEs).toContain('display-mode: standalone');
     expect(landingEs).toContain('view=landing');
     expect(landingEs).toContain(
-      '<title>Organiza torneos de dominó con método suizo | Domino Tournament Manager</title>'
+      '<title>Crear torneo de dominó con método suizo | Domino Tournament Manager</title>'
     );
     expect(landingEs).toContain(
-      'Organiza torneos de dominó con sistema suizo, individual o por parejas.'
+      'Crea y organiza torneos de dominó gratis con método suizo, individual o por parejas'
     );
     expect(landingEs).toContain('hojas imprimibles');
-    expect(landingEs).toContain('Organiza torneos de dominó con método suizo');
+    expect(landingEs).toContain('>Crea y organiza torneos de dominó<');
+    expect(landingEs).toContain('método suizo o clasificatoria');
+    expect(landingEs).toContain('class="club-landing');
+    expect(landingEs).toContain('data-showcase-tab');
     expect(landingEs).toContain('id="que-es-metodo-suizo"');
     expect(landingEs).toContain('¿Qué es el método suizo en dominó?');
     expect(landingEs).toContain('Método suizo Individual');
@@ -123,13 +126,16 @@ describe('Release Readiness, Multi-page SEO, Landing Assets & Tauri Config (TDD)
     expect(landingEs).toContain('data-analytics-cta="create_tournament"');
     expect(landingEs).toContain('data-analytics-privacy-trigger');
     expect(landingEn).toContain(
-      '<title>Organize Swiss System Domino Tournaments | Domino Tournament Manager</title>'
+      '<title>Create &amp; Organize Swiss System Domino Tournaments | Domino Tournament Manager</title>'
     );
     expect(landingEn).toContain(
       'Organize Swiss System domino tournaments, individual or fixed pairs.'
     );
     expect(landingEn).toContain('printable table sheets');
-    expect(landingEn).toContain('Organize Swiss System Domino Tournaments');
+    expect(landingEn).toContain('>Create &amp; Organize Domino Tournaments<');
+    expect(landingEn).toContain('Swiss System or knockout tournaments');
+    expect(landingEn).toContain('class="club-landing');
+    expect(landingEn).toContain('data-showcase-tab');
     expect(landingEn).toContain('id="what-is-swiss-system"');
     expect(landingEn).toContain('What is the Swiss System in Dominoes?');
     expect(landingEn).toContain('Individual Swiss');
@@ -139,6 +145,10 @@ describe('Release Readiness, Multi-page SEO, Landing Assets & Tauri Config (TDD)
     expect(landingEn).toContain('Installable &amp; Works Offline');
     expect(landingEn).toContain('data-analytics-cta="create_tournament"');
     expect(landingEn).toContain('data-analytics-privacy-trigger');
+
+    // /app/ entry metadata should reflect Swiss System v1.2 positioning instead of stale Parejas Rotativas copy
+    expect(appHtml).toMatch(/método suizo/i);
+    expect(appHtml).not.toContain('Parejas Rotativas y Llaves');
 
     expect(guideEs).toContain('href="#parejas-rotativas"');
     expect(guideEs).toContain('id="parejas-rotativas"');
@@ -227,6 +237,7 @@ describe('Release Readiness, Multi-page SEO, Landing Assets & Tauri Config (TDD)
     const cargoToml = readRepoFile('src-tauri/Cargo.toml');
     const cargoMatch = cargoToml.match(/^\[package\][\s\S]*?^version\s*=\s*"([^"]+)"/m);
 
+    expect(pkg.version).toBe('1.2.0');
     expect(pkg.version).toMatch(/^\d+\.\d+\.\d+$/);
     expect(tauriConf.version).toBe(pkg.version);
     expect(cargoMatch?.[1]).toBe(pkg.version);

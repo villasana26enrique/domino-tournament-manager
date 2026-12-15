@@ -30,7 +30,7 @@ export default defineConfig({
         name: 'Domino Tournament Manager',
         short_name: 'Domino TM',
         description:
-          'Organizador gratuito de torneos de dominó con parejas rotativas, mesas automáticas, cronómetro, llave visual y reportes PDF sin internet.',
+          'Organizador gratuito de torneos de dominó con método suizo individual y por parejas, hasta 200+ jugadores, mesas automáticas, cronómetro y hojas de mesa PDF sin internet.',
         start_url: './app/',
         scope: './',
         display: 'standalone',

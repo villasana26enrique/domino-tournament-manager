@@ -18,9 +18,9 @@ test.describe('Spanish-Default Landing, Guides, Dark Mode, SEO & /app/ Navigatio
       {
         path: '/',
         lang: 'es',
-        expectedHeading: 'Organiza torneos de dominó con método suizo',
-        expectedTitlePattern: /Organiza torneos de dominó con método suizo/i,
-        expectedDescriptionPattern: /sistema suizo, individual o por parejas/i,
+        expectedHeading: 'Crea y organiza torneos de dominó',
+        expectedTitlePattern: /Crear torneo de dominó con método suizo/i,
+        expectedDescriptionPattern: /método suizo, individual o por parejas/i,
         canonical: BASE_PROD_URL,
         expectScreenshots: true
       },
@@ -36,8 +36,8 @@ test.describe('Spanish-Default Landing, Guides, Dark Mode, SEO & /app/ Navigatio
       {
         path: '/en/',
         lang: 'en',
-        expectedHeading: 'Organize Swiss System Domino Tournaments',
-        expectedTitlePattern: /Organize Swiss System Domino Tournaments/i,
+        expectedHeading: 'Create & Organize Domino Tournaments',
+        expectedTitlePattern: /Create & Organize Swiss System Domino Tournaments/i,
         expectedDescriptionPattern: /Swiss System domino tournaments, individual or fixed pairs/i,
         canonical: `${BASE_PROD_URL}en/`,
         expectScreenshots: true
@@ -112,6 +112,37 @@ test.describe('Spanish-Default Landing, Guides, Dark Mode, SEO & /app/ Navigatio
             expect(meta.complete && meta.naturalWidth > 0, `Broken image ${meta.src}`).toBe(true);
           }).toPass({ timeout: 3000 });
         }
+        const tabs = page.locator('[data-showcase-tab]');
+        expect(await tabs.count()).toBeGreaterThanOrEqual(5);
+        const secondTab = tabs.nth(1);
+        const expectedSecondSrc = await secondTab.getAttribute('data-src');
+        await secondTab.click();
+        await expect(secondTab).toHaveAttribute('aria-selected', 'true');
+        await expect(page.locator('[data-showcase-stage-img]')).toHaveAttribute(
+          'src',
+          expectedSecondSrc ?? ''
+        );
+
+        // Zero horizontal overflow at mobile 390px in dark & light mode
+        const prevViewport = page.viewportSize();
+        await page.setViewportSize({ width: 390, height: 844 });
+        const mobileDarkOverflow = await page.evaluate(
+          () => document.documentElement.scrollWidth - window.innerWidth
+        );
+        expect(mobileDarkOverflow, `Mobile dark overflow on ${target.path}`).toBeLessThanOrEqual(0);
+        await page.locator('[data-theme-toggle]').first().click();
+        await expect(page.locator('html')).not.toHaveClass(/dark/);
+        const mobileLightOverflow = await page.evaluate(
+          () => document.documentElement.scrollWidth - window.innerWidth
+        );
+        expect(mobileLightOverflow, `Mobile light overflow on ${target.path}`).toBeLessThanOrEqual(
+          0
+        );
+        await page.locator('[data-theme-toggle]').first().click();
+        await expect(page.locator('html')).toHaveClass(/dark/);
+        if (prevViewport) {
+          await page.setViewportSize(prevViewport);
+        }
       }
     }
 
@@ -141,7 +172,7 @@ test.describe('Spanish-Default Landing, Guides, Dark Mode, SEO & /app/ Navigatio
     await page.getByRole('contentinfo').getByRole('link', { name: 'Acerca de' }).click();
     await expect(page).toHaveURL(/\?view=landing$/);
     await expect(page.getByRole('heading', { level: 1 })).toContainText(
-      'Organiza torneos de dominó con método suizo'
+      'Crea y organiza torneos de dominó'
     );
     await expect(page.locator('html')).toHaveClass(/dark/);
 
@@ -221,7 +252,7 @@ test.describe('Spanish-Default Landing, Guides, Dark Mode, SEO & /app/ Navigatio
     await page.goto('/?view=landing');
     await expect(page).toHaveURL(/\?view=landing$/);
     await expect(page.getByRole('heading', { level: 1 })).toContainText(
-      'Organiza torneos de dominó con método suizo'
+      'Crea y organiza torneos de dominó'
     );
 
     await page.goto('/');
